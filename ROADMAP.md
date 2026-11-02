@@ -17,13 +17,13 @@ done and what's next.
 - [x] Account settings: disconnect a mailbox and delete its emails (user-scoped, cascading)
 - [x] Email detail view (slide-over drawer with full message)
 - [x] Incremental sync: after the first backfill, only fetch mail newer than `lastSyncedAt`
-- [x] Unit tests (Vitest, 44 tests): `crypto`, `format`, embeddings, `env`, semantic search wiring, token refresh, incremental-sync query building, and the email APIs (detail + disconnect, incl. user scoping)
+- [x] Clickable `[n]` citations in the answer that jump to and highlight the source email
+- [x] Unit tests (Vitest, 49 tests): `crypto`, `format`, embeddings, `env`, semantic search wiring, token refresh, incremental-sync query building, citation parsing, and the email APIs (detail + disconnect, incl. user scoping)
 
 ## Next up
 
 - [ ] Loading skeletons + polished empty states
 - [ ] Search history and saved searches
-- [ ] Highlight cited emails (`[n]`) inline in the answer
 - [ ] Rate limiting on the search endpoint
 
 ## Later

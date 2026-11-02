@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SearchCitation } from "@/types";
 import { ProviderBadge } from "@/components/provider-badge";
 import { formatEmailDate, displaySender } from "@/lib/format";
+import { parseAnswerCitations } from "@/lib/citations";
 
 type StreamEvent =
   | { type: "sources"; sources: SearchCitation[] }
@@ -18,7 +19,17 @@ export function SearchBar() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [activeSource, setActiveSource] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const sourceRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  // Scroll to and briefly highlight the source behind a clicked [n] citation.
+  const jumpToSource = (index: number) => {
+    const el = sourceRefs.current[index - 1];
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setActiveSource(index);
+  };
 
   // Keyboard shortcuts: "/" or ⌘K / Ctrl+K focuses search, Esc blurs it.
   useEffect(() => {
@@ -49,6 +60,7 @@ export function SearchBar() {
     setError(null);
     setAnswer("");
     setSources([]);
+    setActiveSource(null);
     setOpen(true);
 
     try {
@@ -92,6 +104,7 @@ export function SearchBar() {
     setOpen(false);
     setAnswer("");
     setSources([]);
+    setActiveSource(null);
     setError(null);
     setQuery("");
     inputRef.current?.focus();
@@ -145,7 +158,27 @@ export function SearchBar() {
                 <p className="text-sm text-red-400">{error}</p>
               ) : (
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">
-                  {answer}
+                  {parseAnswerCitations(answer).map((seg, i) => {
+                    if (seg.type === "text") {
+                      return <span key={i}>{seg.value}</span>;
+                    }
+                    const hasSource =
+                      seg.index >= 1 && seg.index <= sources.length;
+                    if (!hasSource) {
+                      return <span key={i}>{`[${seg.index}]`}</span>;
+                    }
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => jumpToSource(seg.index)}
+                        className="mx-0.5 inline-flex -translate-y-px items-center rounded bg-accent/15 px-1 align-baseline font-mono text-2xs font-medium text-accent-bright transition-colors hover:bg-accent/30"
+                        aria-label={`Jump to source ${seg.index}`}
+                      >
+                        {seg.index}
+                      </button>
+                    );
+                  })}
                   {streaming && (
                     <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle" />
                   )}
@@ -162,7 +195,14 @@ export function SearchBar() {
                   {sources.map((s, i) => (
                     <li
                       key={s.id}
-                      className="flex items-center gap-2 text-2xs"
+                      ref={(el) => {
+                        sourceRefs.current[i] = el;
+                      }}
+                      className={`flex items-center gap-2 rounded px-1 text-2xs transition-colors ${
+                        activeSource === i + 1
+                          ? "bg-accent/10 ring-1 ring-accent/40"
+                          : ""
+                      }`}
                     >
                       <span className="w-5 shrink-0 text-right font-mono text-fg-faint">
                         {i + 1}

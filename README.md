@@ -66,6 +66,7 @@ unified/
 │   │       └── inngest/route.ts # Inngest endpoint
 │   ├── components/
 │   │   ├── top-bar.tsx          # Logo + Clerk UserButton
+│   │   ├── dashboard.tsx        # Mailbox state shared by the panels below
 │   │   ├── accounts-panel.tsx   # Connect buttons + live sync status
 │   │   ├── search-bar.tsx       # Streaming NL search + citations
 │   │   ├── email-list.tsx       # Dense, date-sorted, infinite scroll
@@ -78,7 +79,10 @@ unified/
 │   │   ├── prisma.ts
 │   │   ├── crypto.ts            # AES-256-GCM token encryption
 │   │   ├── user.ts              # Clerk <-> User sync helper
-│   │   ├── accounts.ts          # Persist account + enqueue sync
+│   │   ├── accounts.ts          # Persist account + first sync
+│   │   ├── sync.ts              # Queue sync jobs
+│   │   ├── connect-status.ts    # Messages shown after connecting
+│   │   ├── text.ts              # HTML to text + safe truncation
 │   │   ├── tokens.ts            # Decrypt + transparent token refresh
 │   │   ├── embeddings.ts        # OpenAI embeddings + vector literal
 │   │   ├── email-store.ts       # Upsert emails + write pgvector column
@@ -123,7 +127,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 ## Testing
 
-Unit tests run with [Vitest](https://vitest.dev), 67 tests covering the
+Unit tests run with [Vitest](https://vitest.dev), 89 tests covering the
 security- and correctness-critical paths: AES-256-GCM token encryption, env
 validation, date/sender formatting, embedding + pgvector serialization,
 semantic-search query wiring, OAuth token refresh, incremental-sync query

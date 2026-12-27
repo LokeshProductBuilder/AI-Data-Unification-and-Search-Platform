@@ -18,6 +18,13 @@ vi.mock("@/lib/search", () => ({
   ],
 }));
 
+const { takeSearchSlot, searchEntry } = vi.hoisted(() => ({
+  takeSearchSlot: vi.fn(),
+  searchEntry: { upsert: vi.fn(), findMany: vi.fn() },
+}));
+vi.mock("@/lib/rate-limit", () => ({ takeSearchSlot }));
+vi.mock("@/lib/prisma", () => ({ prisma: { searchEntry } }));
+
 const stream = vi.fn();
 vi.mock("@/lib/anthropic", () => ({
   CLAUDE_MODEL: "test-model",
@@ -56,6 +63,9 @@ async function ask() {
 describe("POST /api/search", () => {
   beforeEach(() => {
     stream.mockReset();
+    takeSearchSlot.mockReset().mockResolvedValue(0);
+    searchEntry.upsert.mockReset();
+    searchEntry.findMany.mockReset().mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -106,10 +116,26 @@ describe("POST /api/search", () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it.each([["not json"], [{}], [{ query: "  " }], [{ query: 5 }]])(
+  it.each([["not json"], [{}], [{ query: "  " }], [{ query: 5 }], [{ query: "x".repeat(501) }]])(
     "rejects a request with no usable question: %j",
     async (body) => {
       expect((await POST(request(body))).status).toBe(400);
     },
   );
+
+  it("turns away searches over the limit without calling the model", async () => {
+    takeSearchSlot.mockResolvedValue(12);
+    const res = await POST(request({ query: "hi" }));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("12");
+    expect((await res.json()).error).toContain("12 seconds");
+    expect(stream).not.toHaveBeenCalled();
+    expect(searchEntry.upsert).not.toHaveBeenCalled();
+  });
+
+  it("still answers when the search can't be added to the history", async () => {
+    searchEntry.upsert.mockRejectedValue(new Error("db"));
+    claudeReplies("Yes [1].", "end_turn");
+    expect(await ask()).toContainEqual({ type: "done" });
+  });
 });

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { EmailDetailItem } from "@/types";
 import { ProviderBadge } from "@/components/provider-badge";
+import { MessageSkeleton } from "@/components/skeleton";
 import { formatFullDate, displaySender } from "@/lib/format";
 
 export function EmailDetail({
@@ -76,11 +77,7 @@ export function EmailDetail({
         </header>
 
         <div className="flex-1 overflow-y-auto">
-          {loading && (
-            <div className="px-5 py-16 text-center font-mono text-2xs text-fg-faint">
-              Loading…
-            </div>
-          )}
+          {loading && <MessageSkeleton />}
           {error && (
             <div className="px-5 py-16 text-center font-mono text-2xs text-red-400">
               {error}

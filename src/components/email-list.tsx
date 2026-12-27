@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Provider } from "@prisma/client";
 import type { EmailListItem } from "@/types";
 import { ProviderBadge } from "@/components/provider-badge";
@@ -15,60 +15,82 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "OUTLOOK", label: "Outlook" },
 ];
 
-export function EmailList({ initialTotal }: { initialTotal: number }) {
+type LoadMode = "reset" | "refresh" | "more";
+
+/** `revision` changes whenever stored mail does, which refreshes the list. */
+export function EmailList({ revision }: { revision: string }) {
   const [emails, setEmails] = useState<EmailListItem[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [hasMore, setHasMore] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<LoadMode | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const sentinel = useRef<HTMLDivElement | null>(null);
+  const loadedFilter = useRef<Filter | null>(null);
+  const latestRequest = useRef(0);
 
-  const load = useCallback(
-    async (reset: boolean) => {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (!reset && cursor) params.set("cursor", cursor);
-      if (filter !== "ALL") params.set("provider", filter);
+  const load = async (mode: LoadMode) => {
+    const request = ++latestRequest.current;
+    setLoading(true);
+    setFailed(null);
+    if (mode === "reset") {
+      setEmails([]);
+      setTotal(null);
+      setCursor(null);
+    }
 
+    const params = new URLSearchParams();
+    if (filter !== "ALL") params.set("provider", filter);
+    if (mode === "more" && cursor) params.set("cursor", cursor);
+    // Refresh everything already on screen, so the scroll position holds.
+    if (mode === "refresh") {
+      params.set("limit", String(Math.max(50, emails.length)));
+    }
+
+    try {
       const res = await fetch(`/api/emails?${params.toString()}`);
+      if (!res.ok) throw new Error("Loading emails failed");
       const data = (await res.json()) as {
         emails: EmailListItem[];
+        total: number;
         nextCursor: string | null;
       };
-
-      setEmails((prev) => (reset ? data.emails : [...prev, ...data.emails]));
+      // A newer request, such as another filter, has replaced this one.
+      if (request !== latestRequest.current) return;
+      setEmails((prev) =>
+        mode === "more" ? [...prev, ...data.emails] : data.emails,
+      );
+      setTotal(data.total);
       setCursor(data.nextCursor);
-      setHasMore(Boolean(data.nextCursor));
-      setLoading(false);
-    },
-    [cursor, filter],
-  );
+    } catch {
+      if (request === latestRequest.current) setFailed(mode);
+    } finally {
+      if (request === latestRequest.current) setLoading(false);
+    }
+  };
 
-  // Reload from scratch when the filter changes.
   useEffect(() => {
-    setEmails([]);
-    setCursor(null);
-    setHasMore(true);
-    void load(true);
+    const mode = loadedFilter.current === filter ? "refresh" : "reset";
+    loadedFilter.current = filter;
+    void load(mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [filter, revision]);
 
   // Infinite scroll.
   useEffect(() => {
     const el = sentinel.current;
-    if (!el) return;
+    if (!el || !cursor || loading || failed) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) {
-          void load(false);
-        }
+        if (entries[0].isIntersecting) void load("more");
       },
       { rootMargin: "400px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [hasMore, loading, load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cursor, loading, failed]);
 
   return (
     <section className="flex flex-col">
@@ -78,7 +100,8 @@ export function EmailList({ initialTotal }: { initialTotal: number }) {
             Inbox
           </h2>
           <span className="font-mono text-2xs text-fg-faint">
-            {initialTotal.toLocaleString()} messages
+            {total !== null &&
+              `${total.toLocaleString()} message${total === 1 ? "" : "s"}`}
           </span>
         </div>
         <div className="flex items-center gap-1 rounded-md border border-border bg-bg-raised p-0.5">
@@ -134,9 +157,21 @@ export function EmailList({ initialTotal }: { initialTotal: number }) {
         ))}
       </ul>
 
-      {emails.length === 0 && !loading && (
+      {emails.length === 0 && !loading && !failed && (
         <div className="px-4 py-16 text-center font-mono text-2xs text-fg-faint">
           No emails yet. Connect an account and sync to get started.
+        </div>
+      )}
+
+      {failed && (
+        <div role="alert" className="px-4 py-6 text-center text-sm text-red-400">
+          Couldn&apos;t load your emails.{" "}
+          <button
+            onClick={() => load(failed)}
+            className="text-accent-bright hover:underline"
+          >
+            Try again
+          </button>
         </div>
       )}
 

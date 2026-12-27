@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { encrypt } from "@/lib/crypto";
-import { inngest } from "@/inngest/client";
+import { requestSync } from "@/lib/sync";
 import type { Provider } from "@prisma/client";
 import type { OAuthTokens } from "@/types";
 
@@ -29,7 +29,6 @@ export async function saveConnectedAccount(
       refreshToken: tokens.refreshToken ? encrypt(tokens.refreshToken) : null,
       expiresAt: tokens.expiresAt,
       scope: tokens.scope,
-      syncStatus: "SYNCING",
     },
     update: {
       accessToken: encrypt(tokens.accessToken),
@@ -39,15 +38,15 @@ export async function saveConnectedAccount(
         : {}),
       expiresAt: tokens.expiresAt,
       scope: tokens.scope,
-      syncStatus: "SYNCING",
-      syncError: null,
     },
   });
 
-  await inngest.send({
-    name: "mailbox/sync.requested",
-    data: { accountId: account.id, provider },
-  });
+  // The mailbox is connected either way, and its status shows a failed sync.
+  try {
+    await requestSync([account]);
+  } catch (e) {
+    console.error("Could not queue the first sync:", e);
+  }
 
   return account.id;
 }

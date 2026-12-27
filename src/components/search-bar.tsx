@@ -21,6 +21,7 @@ export function SearchBar() {
   const [open, setOpen] = useState(false);
   const [activeSource, setActiveSource] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const request = useRef<AbortController | null>(null);
   const sourceRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   // Scroll to and briefly highlight the source behind a clicked [n] citation.
@@ -56,6 +57,8 @@ export function SearchBar() {
     const q = query.trim();
     if (!q || streaming) return;
 
+    const controller = new AbortController();
+    request.current = controller;
     setStreaming(true);
     setError(null);
     setAnswer("");
@@ -68,6 +71,7 @@ export function SearchBar() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: q }),
+        signal: controller.signal,
       });
       if (!res.ok || !res.body) {
         throw new Error("Search request failed");
@@ -81,7 +85,7 @@ export function SearchBar() {
       // eslint-disable-next-line no-constant-condition
       while (true) {
         const { value, done } = await reader.read();
-        if (done) break;
+        if (done || controller.signal.aborted) break;
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -94,13 +98,18 @@ export function SearchBar() {
         }
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      if (!controller.signal.aborted) {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
-      setStreaming(false);
+      if (request.current === controller) setStreaming(false);
     }
   };
 
   const reset = () => {
+    request.current?.abort();
+    request.current = null;
+    setStreaming(false);
     setOpen(false);
     setAnswer("");
     setSources([]);

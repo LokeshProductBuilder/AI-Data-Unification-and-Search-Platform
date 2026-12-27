@@ -105,7 +105,7 @@ account settings that let a user disconnect a mailbox and delete its stored data
 ## Results and honest status
 
 The application works from end to end, and there is a clickable demo that shows the full
-experience. On the engineering side I held a real quality bar: 49 unit tests, including the
+experience. On the engineering side I held a real quality bar: 67 unit tests, including the
 security-critical paths like token encryption and per-user data scoping, plus type
 checking, linting, and a production build, all of which run in CI on every push.
 

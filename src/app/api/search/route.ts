@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
 import { semanticSearch } from "@/lib/search";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
+import { safeText } from "@/lib/text";
 import type { SearchCitation } from "@/types";
 
 export const runtime = "nodejs";
@@ -30,7 +31,7 @@ function buildContext(
         ? `${e.fromName} <${e.fromEmail ?? ""}>`
         : e.fromEmail ?? "unknown";
       const date = e.receivedAt.toISOString().slice(0, 10);
-      const body = (e.bodyText ?? e.snippet ?? "").slice(0, 1500);
+      const body = safeText(e.bodyText ?? e.snippet ?? "", 1500);
       return [
         `[${i + 1}] (${e.provider})`,
         `From: ${from}`,

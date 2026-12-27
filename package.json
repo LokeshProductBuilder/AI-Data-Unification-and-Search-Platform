@@ -19,6 +19,7 @@
     "@clerk/nextjs": "^6.9.6",
     "@clerk/themes": "^2.4.57",
     "@prisma/client": "^5.22.0",
+    "entities": "^4.5.0",
     "googleapis": "^144.0.0",
     "inngest": "^3.27.5",
     "next": "^14.2.21",

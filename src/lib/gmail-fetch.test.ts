@@ -62,4 +62,41 @@ describe("gmailFetchRecent", () => {
     const emails = await gmailFetchRecent("token", null);
     expect(emails.map((e) => e.externalId)).toEqual(["a", "c"]);
   });
+
+  describe("message text", () => {
+    const b64 = (text: string) => ({ data: Buffer.from(text).toString("base64url") });
+    async function fetchWith(data: object) {
+      list.mockResolvedValue({ data: { messages: [{ id: "a" }] } });
+      get.mockResolvedValue({ data: { ...message("a").data, ...data } });
+      return (await gmailFetchRecent("token", null))[0];
+    }
+    const plain = { mimeType: "text/plain", body: b64("Hi <sam@x.com>,\n\nSee you") };
+    const html = { mimeType: "text/html", body: b64("<p>It&#39;s on</p>") };
+
+    it("keeps line breaks and angle brackets in plain text", async () => {
+      const payload = { mimeType: "multipart/alternative", parts: [plain, html] };
+      expect((await fetchWith({ payload })).bodyText).toBe("Hi <sam@x.com>,\n\nSee you");
+    });
+
+    it("falls back to HTML, past an attachment with no inline content", async () => {
+      const attachment = { mimeType: "text/plain", filename: "a.txt", body: { attachmentId: "x" } };
+      const payload = {
+        mimeType: "multipart/mixed",
+        parts: [{ mimeType: "multipart/alternative", parts: [html] }, attachment],
+      };
+      expect((await fetchWith({ payload })).bodyText).toBe("It's on");
+    });
+
+    it("decodes entities in the snippet", async () => {
+      expect((await fetchWith({ snippet: "It&#39;s Q&amp;A" })).snippet).toBe("It's Q&A");
+    });
+
+    it("ignores the comma inside a quoted recipient name", async () => {
+      const headers = [{ name: "To", value: '"Doe, Jane" <jane@x.com>, sam@x.com' }];
+      expect((await fetchWith({ payload: { headers } })).toEmails).toEqual([
+        "jane@x.com",
+        "sam@x.com",
+      ]);
+    });
+  });
 });

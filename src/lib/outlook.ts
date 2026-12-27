@@ -1,5 +1,6 @@
 import { serverEnv, redirectUri } from "@/lib/env";
 import { isTransientStatus, withRetry } from "@/lib/retry";
+import { htmlToText } from "@/lib/text";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
 /**
@@ -159,16 +160,6 @@ interface GraphListResponse {
   "@odata.nextLink"?: string;
 }
 
-function stripHtml(text: string): string {
-  return text
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 /**
  * Build the Graph `/me/messages` path. When `since` is given we add a
  * `receivedDateTime gt` filter so incremental syncs only pull new mail.
@@ -204,7 +195,7 @@ export async function outlookFetchRecent(
     for (const m of page.value ?? []) {
       const bodyRaw = m.body?.content ?? m.bodyPreview ?? "";
       const bodyText =
-        m.body?.contentType === "html" ? stripHtml(bodyRaw) : bodyRaw.trim();
+        m.body?.contentType === "html" ? htmlToText(bodyRaw) : bodyRaw.trim();
 
       out.push({
         externalId: m.id,
@@ -216,7 +207,7 @@ export async function outlookFetchRecent(
           .filter((a): a is string => Boolean(a)),
         subject: m.subject ?? null,
         snippet: m.bodyPreview ?? null,
-        bodyText: bodyText.slice(0, 20000) || null,
+        bodyText: bodyText || null,
         receivedAt: m.receivedDateTime
           ? new Date(m.receivedDateTime)
           : new Date(),

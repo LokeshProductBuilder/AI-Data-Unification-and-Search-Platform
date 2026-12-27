@@ -2,6 +2,7 @@ import { google, gmail_v1 } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
 import { serverEnv, redirectUri } from "@/lib/env";
 import { isTransientStatus, withRetry } from "@/lib/retry";
+import { decodeEntities, htmlToText } from "@/lib/text";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
 const GMAIL_SCOPES = [
@@ -90,27 +91,25 @@ function parseAddress(raw?: string): { name: string | null; email: string | null
   return { name: null, email: raw.trim() };
 }
 
-function decodeBody(part: gmail_v1.Schema$MessagePart | undefined): string {
-  if (!part) return "";
-  if (part.body?.data) {
+/** Decode the first part of the given type that has inline content. */
+function findBody(
+  part: gmail_v1.Schema$MessagePart | undefined,
+  mimeType: string,
+): string | null {
+  if (!part) return null;
+  if (part.mimeType === mimeType && part.body?.data) {
     return Buffer.from(part.body.data, "base64url").toString("utf8");
   }
-  if (part.parts) {
-    // Prefer text/plain, fall back to the first text part.
-    const plain = part.parts.find((p) => p.mimeType === "text/plain");
-    return decodeBody(plain ?? part.parts[0]);
+  for (const child of part.parts ?? []) {
+    const body = findBody(child, mimeType);
+    if (body) return body;
   }
-  return "";
+  return null;
 }
 
-function stripHtml(text: string): string {
-  return text
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+function bodyToText(payload: gmail_v1.Schema$MessagePart | undefined): string {
+  const plain = findBody(payload, "text/plain")?.trim();
+  return plain || htmlToText(findBody(payload, "text/html") ?? "");
 }
 
 /**
@@ -222,10 +221,9 @@ export async function gmailFetchRecent(
       const to = (header(headers, "To") ?? "")
         .split(",")
         .map((s) => parseAddress(s).email)
-        .filter((e): e is string => Boolean(e));
+        .filter((e): e is string => Boolean(e?.includes("@")));
       const dateMs = msg.internalDate ? Number(msg.internalDate) : Date.now();
-      const rawBody = decodeBody(msg.payload);
-      const bodyText = stripHtml(rawBody).slice(0, 20000);
+      const bodyText = bodyToText(msg.payload);
 
       out.push({
         externalId: msg.id,
@@ -234,7 +232,7 @@ export async function gmailFetchRecent(
         fromEmail: from.email,
         toEmails: to,
         subject: header(headers, "Subject") ?? null,
-        snippet: msg.snippet ?? null,
+        snippet: msg.snippet ? decodeEntities(msg.snippet) : null,
         bodyText: bodyText || null,
         receivedAt: new Date(dateMs),
         isRead: !(msg.labelIds ?? []).includes("UNREAD"),

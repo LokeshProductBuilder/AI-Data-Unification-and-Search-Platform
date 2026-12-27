@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountSummary } from "@/app/api/accounts/route";
 import { ProviderBadge } from "@/components/provider-badge";
 import { formatFullDate } from "@/lib/format";
@@ -20,18 +19,19 @@ const STATUS_COLOR: Record<AccountSummary["syncStatus"], string> = {
   FAILED: "text-red-400",
 };
 
-export function AccountsPanel({ initial }: { initial: AccountSummary[] }) {
-  const router = useRouter();
-  const [accounts, setAccounts] = useState<AccountSummary[]>(initial);
+export function AccountsPanel({
+  accounts,
+  setAccounts,
+  refresh,
+  onError,
+}: {
+  accounts: AccountSummary[];
+  setAccounts: Dispatch<SetStateAction<AccountSummary[]>>;
+  refresh: () => Promise<void>;
+  onError: (message: string) => void;
+}) {
   const [resyncing, setResyncing] = useState(false);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    const res = await fetch("/api/accounts");
-    if (!res.ok) return;
-    const data = (await res.json()) as { accounts: AccountSummary[] };
-    setAccounts(data.accounts);
-  }, []);
 
   const disconnect = async (account: AccountSummary) => {
     const detail =
@@ -46,38 +46,32 @@ export function AccountsPanel({ initial }: { initial: AccountSummary[] }) {
     if (!ok) return;
 
     setDisconnectingId(account.id);
-    // Optimistically drop it from the list, then reconcile with the server.
-    setAccounts((prev) => prev.filter((a) => a.id !== account.id));
     try {
       const res = await fetch(`/api/accounts/${account.id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Disconnect failed");
-      // Refresh server components (email list + total count) too.
-      router.refresh();
+      // Only drop it once the server has: this also reloads the inbox.
+      setAccounts((prev) => prev.filter((a) => a.id !== account.id));
     } catch {
-      // Re-fetch to restore accurate state if the delete failed.
-      await refresh();
+      onError(`Couldn't disconnect ${account.accountEmail}. Please try again.`);
     } finally {
+      await refresh();
       setDisconnectingId(null);
     }
   };
 
-  // Poll while any account is mid-sync so the UI reflects progress.
-  useEffect(() => {
-    const anySyncing = accounts.some(
-      (a) => a.syncStatus === "SYNCING" || a.syncStatus === "IDLE",
-    );
-    if (!anySyncing) return;
-    const t = setInterval(refresh, 3000);
-    return () => clearInterval(t);
-  }, [accounts, refresh]);
-
   const resync = async () => {
     setResyncing(true);
-    await fetch("/api/sync", { method: "POST" });
-    await refresh();
-    setResyncing(false);
+    try {
+      const res = await fetch("/api/sync", { method: "POST" });
+      if (!res.ok) throw new Error("Sync request failed");
+    } catch {
+      onError("Couldn't start the sync. Please try again.");
+    } finally {
+      await refresh();
+      setResyncing(false);
+    }
   };
 
   return (

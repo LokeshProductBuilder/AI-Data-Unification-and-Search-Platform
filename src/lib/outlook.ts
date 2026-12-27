@@ -1,4 +1,6 @@
 import { serverEnv, redirectUri } from "@/lib/env";
+import { isTransientStatus, withRetry } from "@/lib/retry";
+import { htmlToText } from "@/lib/text";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
 /**
@@ -6,12 +8,20 @@ import type { NormalizedEmail, OAuthTokens } from "@/types";
  * REST API directly via fetch to keep dependencies light.
  */
 
-const GRAPH_SCOPES = [
+const MAIL_SCOPES = [
   "openid",
   "email",
   "profile",
   "offline_access",
   "https://graph.microsoft.com/Mail.Read",
+];
+
+// User.Read is needed once, to look up the mailbox address on connect. Token
+// refreshes only ask for MAIL_SCOPES: Microsoft rejects a refresh that asks for
+// more than the user originally consented to.
+const CONNECT_SCOPES = [
+  ...MAIL_SCOPES,
+  "https://graph.microsoft.com/User.Read",
 ];
 
 function authority(): string {
@@ -24,7 +34,7 @@ export function outlookAuthUrl(state: string): string {
     response_type: "code",
     redirect_uri: redirectUri.outlook(),
     response_mode: "query",
-    scope: GRAPH_SCOPES.join(" "),
+    scope: CONNECT_SCOPES.join(" "),
     state,
   });
   return `${authority()}/oauth2/v2.0/authorize?${params.toString()}`;
@@ -55,14 +65,44 @@ async function requestToken(
   return (await res.json()) as TokenResponse;
 }
 
-async function graphGet<T>(accessToken: string, path: string): Promise<T> {
-  const res = await fetch(`https://graph.microsoft.com/v1.0${path}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) {
-    throw new Error(`Graph request ${path} failed: ${await res.text()}`);
+class GraphError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly retryAfterMs: number | null,
+  ) {
+    super(message);
   }
-  return (await res.json()) as T;
+}
+
+/** GET a Graph path, or a full `@odata.nextLink` URL when paging. */
+async function graphGet<T>(accessToken: string, pathOrUrl: string): Promise<T> {
+  const url = pathOrUrl.startsWith("http")
+    ? pathOrUrl
+    : `https://graph.microsoft.com/v1.0${pathOrUrl}`;
+
+  return withRetry(
+    async () => {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) {
+        const retryAfter = Number(res.headers.get("Retry-After"));
+        throw new GraphError(
+          `Graph request failed (${res.status}): ${await res.text()}`,
+          res.status,
+          retryAfter > 0 ? retryAfter * 1000 : null,
+        );
+      }
+      return (await res.json()) as T;
+    },
+    {
+      isRetryable: (err) =>
+        err instanceof GraphError && isTransientStatus(err.status),
+      retryAfterMs: (err) =>
+        err instanceof GraphError ? err.retryAfterMs : null,
+    },
+  );
 }
 
 export async function outlookExchangeCode(code: string): Promise<OAuthTokens> {
@@ -70,7 +110,7 @@ export async function outlookExchangeCode(code: string): Promise<OAuthTokens> {
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri.outlook(),
-    scope: GRAPH_SCOPES.join(" "),
+    scope: CONNECT_SCOPES.join(" "),
   });
 
   const me = await graphGet<{ mail?: string; userPrincipalName?: string }>(
@@ -82,7 +122,7 @@ export async function outlookExchangeCode(code: string): Promise<OAuthTokens> {
     accessToken: token.access_token,
     refreshToken: token.refresh_token ?? null,
     expiresAt: new Date(Date.now() + token.expires_in * 1000),
-    scope: token.scope ?? GRAPH_SCOPES.join(" "),
+    scope: token.scope ?? CONNECT_SCOPES.join(" "),
     accountEmail: me.mail ?? me.userPrincipalName ?? "unknown",
   };
 }
@@ -93,7 +133,7 @@ export async function outlookRefresh(
   const token = await requestToken({
     grant_type: "refresh_token",
     refresh_token: refreshToken,
-    scope: GRAPH_SCOPES.join(" "),
+    scope: MAIL_SCOPES.join(" "),
   });
   return {
     accessToken: token.access_token,
@@ -118,16 +158,6 @@ interface GraphMessage {
 interface GraphListResponse {
   value: GraphMessage[];
   "@odata.nextLink"?: string;
-}
-
-function stripHtml(text: string): string {
-  return text
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 /**
@@ -157,16 +187,15 @@ export async function outlookFetchRecent(
   let next: string | null = outlookMessagesPath(select, since);
 
   while (next && out.length < max) {
-    const page: GraphListResponse = next.startsWith("http")
-      ? await fetch(next, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }).then((r) => r.json())
-      : await graphGet<GraphListResponse>(accessToken, next);
+    const page: GraphListResponse = await graphGet<GraphListResponse>(
+      accessToken,
+      next,
+    );
 
     for (const m of page.value ?? []) {
       const bodyRaw = m.body?.content ?? m.bodyPreview ?? "";
       const bodyText =
-        m.body?.contentType === "html" ? stripHtml(bodyRaw) : bodyRaw.trim();
+        m.body?.contentType === "html" ? htmlToText(bodyRaw) : bodyRaw.trim();
 
       out.push({
         externalId: m.id,
@@ -178,7 +207,7 @@ export async function outlookFetchRecent(
           .filter((a): a is string => Boolean(a)),
         subject: m.subject ?? null,
         snippet: m.bodyPreview ?? null,
-        bodyText: bodyText.slice(0, 20000) || null,
+        bodyText: bodyText || null,
         receivedAt: m.receivedDateTime
           ? new Date(m.receivedDateTime)
           : new Date(),

@@ -1,6 +1,8 @@
 import { google, gmail_v1 } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
 import { serverEnv, redirectUri } from "@/lib/env";
+import { isTransientStatus, withRetry } from "@/lib/retry";
+import { decodeEntities, htmlToText } from "@/lib/text";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
 const GMAIL_SCOPES = [
@@ -89,27 +91,25 @@ function parseAddress(raw?: string): { name: string | null; email: string | null
   return { name: null, email: raw.trim() };
 }
 
-function decodeBody(part: gmail_v1.Schema$MessagePart | undefined): string {
-  if (!part) return "";
-  if (part.body?.data) {
+/** Decode the first part of the given type that has inline content. */
+function findBody(
+  part: gmail_v1.Schema$MessagePart | undefined,
+  mimeType: string,
+): string | null {
+  if (!part) return null;
+  if (part.mimeType === mimeType && part.body?.data) {
     return Buffer.from(part.body.data, "base64url").toString("utf8");
   }
-  if (part.parts) {
-    // Prefer text/plain, fall back to the first text part.
-    const plain = part.parts.find((p) => p.mimeType === "text/plain");
-    return decodeBody(plain ?? part.parts[0]);
+  for (const child of part.parts ?? []) {
+    const body = findBody(child, mimeType);
+    if (body) return body;
   }
-  return "";
+  return null;
 }
 
-function stripHtml(text: string): string {
-  return text
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+function bodyToText(payload: gmail_v1.Schema$MessagePart | undefined): string {
+  const plain = findBody(payload, "text/plain")?.trim();
+  return plain || htmlToText(findBody(payload, "text/html") ?? "");
 }
 
 /**
@@ -122,6 +122,52 @@ export function gmailSearchQuery(since?: Date | null): string {
   if (!since) return base;
   const afterSeconds = Math.floor(since.getTime() / 1000);
   return `(${base}) after:${afterSeconds}`;
+}
+
+interface GoogleApiError {
+  response?: {
+    status?: number;
+    data?: { error?: { errors?: { reason?: string }[] } };
+  };
+}
+
+function googleStatus(err: unknown): number | undefined {
+  return (err as GoogleApiError | null)?.response?.status;
+}
+
+/** Gmail reports rate limits as 403s as well as 429s. */
+function isRetryableGoogleError(err: unknown): boolean {
+  if (isTransientStatus(googleStatus(err))) return true;
+  const errors = (err as GoogleApiError | null)?.response?.data?.error?.errors;
+  return (errors ?? []).some(
+    (e) =>
+      e.reason === "rateLimitExceeded" || e.reason === "userRateLimitExceeded",
+  );
+}
+
+/**
+ * Fetch one message. Returns null only if it was deleted after we listed it;
+ * any other failure throws, so the sync fails and is retried instead of moving
+ * its cursor past a message we never stored.
+ */
+async function fetchMessage(
+  gmail: gmail_v1.Gmail,
+  id: string,
+): Promise<gmail_v1.Schema$Message | null> {
+  try {
+    const res = await withRetry(
+      () =>
+        gmail.users.messages.get(
+          { userId: "me", id, format: "full" },
+          { retry: false },
+        ),
+      { isRetryable: isRetryableGoogleError },
+    );
+    return res.data;
+  } catch (err) {
+    if (googleStatus(err) === 404) return null;
+    throw err;
+  }
 }
 
 /**
@@ -142,12 +188,19 @@ export async function gmailFetchRecent(
   const ids: string[] = [];
   let pageToken: string | undefined;
   while (ids.length < max) {
-    const res = await gmail.users.messages.list({
-      userId: "me",
-      maxResults: Math.min(100, max - ids.length),
-      pageToken,
-      q,
-    });
+    const res = await withRetry(
+      () =>
+        gmail.users.messages.list(
+          {
+            userId: "me",
+            maxResults: Math.min(100, max - ids.length),
+            pageToken,
+            q,
+          },
+          { retry: false },
+        ),
+      { isRetryable: isRetryableGoogleError },
+    );
     for (const m of res.data.messages ?? []) {
       if (m.id) ids.push(m.id);
     }
@@ -160,14 +213,7 @@ export async function gmailFetchRecent(
   const CHUNK = 20;
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
-    const msgs = await Promise.all(
-      chunk.map((id) =>
-        gmail.users.messages
-          .get({ userId: "me", id, format: "full" })
-          .then((r) => r.data)
-          .catch(() => null),
-      ),
-    );
+    const msgs = await Promise.all(chunk.map((id) => fetchMessage(gmail, id)));
     for (const msg of msgs) {
       if (!msg?.id) continue;
       const headers = msg.payload?.headers;
@@ -175,10 +221,9 @@ export async function gmailFetchRecent(
       const to = (header(headers, "To") ?? "")
         .split(",")
         .map((s) => parseAddress(s).email)
-        .filter((e): e is string => Boolean(e));
+        .filter((e): e is string => Boolean(e?.includes("@")));
       const dateMs = msg.internalDate ? Number(msg.internalDate) : Date.now();
-      const rawBody = decodeBody(msg.payload);
-      const bodyText = stripHtml(rawBody).slice(0, 20000);
+      const bodyText = bodyToText(msg.payload);
 
       out.push({
         externalId: msg.id,
@@ -187,7 +232,7 @@ export async function gmailFetchRecent(
         fromEmail: from.email,
         toEmails: to,
         subject: header(headers, "Subject") ?? null,
-        snippet: msg.snippet ?? null,
+        snippet: msg.snippet ? decodeEntities(msg.snippet) : null,
         bodyText: bodyText || null,
         receivedAt: new Date(dateMs),
         isRead: !(msg.labelIds ?? []).includes("UNREAD"),

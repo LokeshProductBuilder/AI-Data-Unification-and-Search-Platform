@@ -39,12 +39,15 @@ function claudeReplies(text: string, stop_reason: string) {
   });
 }
 
-async function ask() {
-  const req = new Request("http://localhost/api/search", {
+const request = (body: unknown) =>
+  new Request("http://localhost/api/search", {
     method: "POST",
-    body: JSON.stringify({ query: "what happened to my payment?" }),
-  });
-  const body = await (await POST(req as NextRequest)).text();
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  }) as NextRequest;
+
+async function ask() {
+  const res = await POST(request({ query: "what happened to my payment?" }));
+  const body = await res.text();
   const events = body.trim().split("\n").map((line) => JSON.parse(line));
   expect(events[0].type).toBe("sources");
   return events.slice(1);
@@ -84,4 +87,29 @@ describe("POST /api/search", () => {
       { type: "error", message: "The model declined to answer this question." },
     ]);
   });
+
+  it("stops the model when the reader goes away", async () => {
+    let signal: AbortSignal | undefined;
+    stream.mockImplementation((_params, options: { signal: AbortSignal }) => {
+      signal = options.signal;
+      return {
+        on: () => {},
+        finalMessage: () =>
+          new Promise((_, reject) =>
+            options.signal.addEventListener("abort", () => reject(new Error("aborted"))),
+          ),
+      };
+    });
+    const res = await POST(request({ query: "hi" }));
+    await res.body?.cancel();
+    expect(signal?.aborted).toBe(true);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it.each([["not json"], [{}], [{ query: "  " }], [{ query: 5 }]])(
+    "rejects a request with no usable question: %j",
+    async (body) => {
+      expect((await POST(request(body))).status).toBe(400);
+    },
+  );
 });

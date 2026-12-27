@@ -29,7 +29,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 | Database        | Postgres + Prisma + pgvector                      |
 | Email ingest    | Gmail API + Microsoft Graph API                   |
 | Embeddings      | OpenAI `text-embedding-3-small` (1536-dim)        |
-| Search / answer | Anthropic `claude-sonnet-4-20250514` (streaming)  |
+| Search / answer | Anthropic `claude-sonnet-5-6` (streaming)         |
 | Background jobs | Inngest                                           |
 
 ## What it does

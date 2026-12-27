@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { NormalizedEmail } from "@/types";
 
-const upsert = vi.fn();
+const upsert = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/prisma", () => ({
   prisma: { email: { upsert }, $executeRaw: vi.fn(), $transaction: vi.fn() },
 }));

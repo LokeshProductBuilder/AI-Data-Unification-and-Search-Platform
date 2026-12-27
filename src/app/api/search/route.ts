@@ -7,6 +7,10 @@ import type { SearchCitation } from "@/types";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+// Claude's thinking counts toward this limit as well as the visible answer, so
+// it needs headroom beyond the length of answer we expect.
+const MAX_TOKENS = 4096;
+
 const SYSTEM_PROMPT = `You are Unify, an assistant that answers questions about the user's own email.
 You are given the most relevant emails retrieved from their Gmail and Outlook accounts.
 
@@ -86,7 +90,8 @@ export async function POST(req: NextRequest) {
       try {
         const claude = anthropic().messages.stream({
           model: CLAUDE_MODEL,
-          max_tokens: 1024,
+          max_tokens: MAX_TOKENS,
+          output_config: { effort: "low" },
           system: SYSTEM_PROMPT,
           messages: [
             {
@@ -100,8 +105,27 @@ export async function POST(req: NextRequest) {
           controller.enqueue(write({ type: "delta", text }));
         });
 
-        await claude.finalMessage();
-        controller.enqueue(write({ type: "done" }));
+        const message = await claude.finalMessage();
+        const answered = message.content.some(
+          (block) => block.type === "text" && block.text.trim().length > 0,
+        );
+        if (message.stop_reason === "refusal") {
+          controller.enqueue(
+            write({ type: "error", message: "The model declined to answer this question." }),
+          );
+        } else if (!answered) {
+          console.error("Claude returned no answer:", message.stop_reason);
+          controller.enqueue(
+            write({ type: "error", message: "The model failed to respond." }),
+          );
+        } else {
+          if (message.stop_reason === "max_tokens") {
+            controller.enqueue(
+              write({ type: "delta", text: "\n\n(This answer was cut short.)" }),
+            );
+          }
+          controller.enqueue(write({ type: "done" }));
+        }
       } catch (e) {
         console.error("Claude stream failed:", e);
         controller.enqueue(

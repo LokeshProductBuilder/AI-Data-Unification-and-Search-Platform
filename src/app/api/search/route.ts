@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
 import { semanticSearch } from "@/lib/search";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
+import { takeSearchSlot } from "@/lib/rate-limit";
+import { MAX_QUERY_LENGTH, parseQuery, recordSearch } from "@/lib/search-history";
 import { safeText } from "@/lib/text";
 import type { SearchCitation } from "@/types";
 
@@ -48,14 +50,33 @@ export async function POST(req: NextRequest) {
   try {
     userId = await requireUserId();
   } catch {
-    return new Response("Unauthorized", { status: 401 });
+    return Response.json({ error: "Please sign in again." }, { status: 401 });
   }
 
   const body = (await req.json().catch(() => null)) as { query?: unknown } | null;
-  const query = typeof body?.query === "string" ? body.query.trim() : "";
-  if (!query) return new Response("Missing query", { status: 400 });
+  const query = parseQuery(body?.query);
+  if (!query) {
+    return Response.json(
+      { error: `Ask a question of up to ${MAX_QUERY_LENGTH} characters.` },
+      { status: 400 },
+    );
+  }
 
-  const results = await semanticSearch(userId, query, 20);
+  const waitSeconds = await takeSearchSlot(userId);
+  if (waitSeconds > 0) {
+    const unit = waitSeconds === 1 ? "second" : "seconds";
+    return Response.json(
+      { error: `That's a lot of searches at once. Try again in ${waitSeconds} ${unit}.` },
+      { status: 429, headers: { "Retry-After": String(waitSeconds) } },
+    );
+  }
+
+  const [results] = await Promise.all([
+    semanticSearch(userId, query, 20),
+    recordSearch(userId, query).catch((e) => {
+      console.error("Could not record the search:", e);
+    }),
+  ]);
 
   const citations: SearchCitation[] = results.map((e) => ({
     id: e.id,

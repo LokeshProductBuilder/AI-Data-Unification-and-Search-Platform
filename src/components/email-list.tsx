@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Provider } from "@prisma/client";
+import type { AccountSummary } from "@/app/api/accounts/route";
 import type { EmailListItem } from "@/types";
 import { ProviderBadge } from "@/components/provider-badge";
 import { EmailDetail } from "@/components/email-detail";
+import { InboxSkeleton } from "@/components/skeleton";
+import { emptyInbox, type EmptyInbox } from "@/lib/empty-inbox";
 import { formatEmailDate, formatFullDate, displaySender } from "@/lib/format";
 
 type Filter = "ALL" | Provider;
@@ -18,11 +21,17 @@ const FILTERS: { key: Filter; label: string }[] = [
 type LoadMode = "reset" | "refresh" | "more";
 
 /** `revision` changes whenever stored mail does, which refreshes the list. */
-export function EmailList({ revision }: { revision: string }) {
+export function EmailList({
+  accounts,
+  revision,
+}: {
+  accounts: AccountSummary[];
+  revision: string;
+}) {
   const [emails, setEmails] = useState<EmailListItem[]>([]);
   const [total, setTotal] = useState<number | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<LoadMode | null>("reset");
   const [failed, setFailed] = useState<LoadMode | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -32,7 +41,7 @@ export function EmailList({ revision }: { revision: string }) {
 
   const load = async (mode: LoadMode) => {
     const request = ++latestRequest.current;
-    setLoading(true);
+    setLoading(mode);
     setFailed(null);
     if (mode === "reset") {
       setEmails([]);
@@ -66,7 +75,7 @@ export function EmailList({ revision }: { revision: string }) {
     } catch {
       if (request === latestRequest.current) setFailed(mode);
     } finally {
-      if (request === latestRequest.current) setLoading(false);
+      if (request === latestRequest.current) setLoading(null);
     }
   };
 
@@ -133,7 +142,7 @@ export function EmailList({ revision }: { revision: string }) {
             >
               <ProviderBadge provider={email.provider} className="shrink-0" />
               <span
-                className={`w-44 shrink-0 truncate text-sm ${
+                className={`w-24 shrink-0 truncate text-sm sm:w-44 ${
                   email.isRead ? "text-fg-muted" : "font-semibold text-fg"
                 }`}
               >
@@ -157,10 +166,8 @@ export function EmailList({ revision }: { revision: string }) {
         ))}
       </ul>
 
-      {emails.length === 0 && !loading && !failed && (
-        <div className="px-4 py-16 text-center font-mono text-2xs text-fg-faint">
-          No emails yet. Connect an account and sync to get started.
-        </div>
+      {emails.length === 0 && (!loading || loading === "refresh") && !failed && (
+        <EmptyState {...emptyInbox(accounts, filter)} />
       )}
 
       {failed && (
@@ -176,13 +183,40 @@ export function EmailList({ revision }: { revision: string }) {
       )}
 
       <div ref={sentinel} />
-      {loading && (
-        <div className="px-4 py-4 text-center font-mono text-2xs text-fg-faint">
-          Loading…
-        </div>
-      )}
+      {loading === "reset" && <InboxSkeleton rows={12} />}
+      {loading === "more" && <InboxSkeleton rows={3} />}
 
       <EmailDetail emailId={selectedId} onClose={() => setSelectedId(null)} />
     </section>
+  );
+}
+
+const CONNECT = {
+  GMAIL: { href: "/api/connect/gmail", label: "Connect Gmail" },
+  OUTLOOK: { href: "/api/connect/outlook", label: "Connect Outlook" },
+} as const;
+
+function EmptyState({ title, detail, connect, syncing }: EmptyInbox) {
+  return (
+    <div className="flex flex-col items-center px-4 py-16 text-center">
+      {syncing && (
+        <span className="mb-3 h-2 w-2 animate-pulse rounded-full bg-accent" />
+      )}
+      <h3 className="text-sm font-medium text-fg">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-fg-subtle">{detail}</p>
+      {connect.length > 0 && (
+        <div className="mt-4 flex gap-2">
+          {connect.map((provider) => (
+            <a
+              key={provider}
+              href={CONNECT[provider].href}
+              className="rounded-md border border-border bg-bg-raised px-3 py-1.5 font-mono text-2xs text-fg transition-colors hover:border-accent/60"
+            >
+              {CONNECT[provider].label}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

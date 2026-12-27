@@ -36,8 +36,32 @@ model User {
 
   connectedAccounts ConnectedAccount[]
   emails            Email[]
+  searches          SearchEntry[]
+  searchRateLimit   SearchRateLimit?
 
   @@index([clerkId])
+}
+
+/// A question the user has asked. Saved ones are kept until they are removed.
+model SearchEntry {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query      String   @db.Text
+  saved      Boolean  @default(false)
+  lastUsedAt DateTime @default(now())
+
+  @@unique([userId, query])
+  @@index([userId, saved, lastUsedAt])
+}
+
+/// Counts searches in the current window. Kept apart from the history so that
+/// clearing the history doesn't reset the limit.
+model SearchRateLimit {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  windowStart DateTime
+  count       Int
 }
 
 model ConnectedAccount {

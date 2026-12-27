@@ -53,6 +53,13 @@ export interface OAuthTokens {
   accountEmail: string;
 }
 
+/** A past or saved question, as shown under the search box. */
+export interface SearchHistoryItem {
+  id: string;
+  query: string;
+  saved: boolean;
+}
+
 /** A single email cited by the search answer stream. */
 export interface SearchCitation {
   id: string;

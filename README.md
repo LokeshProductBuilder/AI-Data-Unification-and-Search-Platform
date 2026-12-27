@@ -38,7 +38,9 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 2. **Connect an account**: OAuth grants mailbox access; tokens are encrypted at rest.
 3. **Sync**: an Inngest job fetches your last 500 emails, embeds each, and stores them.
 4. **Search**: type a question; we embed it, run a pgvector top-20 similarity search, and
-   stream a Claude answer that cites which emails it used.
+   stream a Claude answer that cites which emails it used. Click a source to open it.
+   Recent questions are remembered, and you can save the ones you ask often.
+   Each user gets 10 searches a minute.
 5. **Browse**: a dense, date-sorted list of every email with a Gmail/Outlook badge.
 6. **Manage**: disconnect a mailbox at any time, which deletes its stored emails.
 
@@ -47,7 +49,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 ```
 unified/
 ├── prisma/
-│   └── schema.prisma            # User, ConnectedAccount, Email (+ vector(1536))
+│   └── schema.prisma            # User, ConnectedAccount, Email (+ vector(1536)), searches
 ├── src/
 │   ├── middleware.ts            # Clerk route protection
 │   ├── app/
@@ -62,6 +64,7 @@ unified/
 │   │       ├── connect/outlook/{route,callback}.ts
 │   │       ├── emails/route.ts  # Paginated email list
 │   │       ├── search/route.ts  # Embed → pgvector → stream Claude
+│   │       ├── searches/route.ts # Recent + saved questions
 │   │       ├── sync/route.ts    # Kick off a sync
 │   │       └── inngest/route.ts # Inngest endpoint
 │   ├── components/
@@ -69,6 +72,8 @@ unified/
 │   │   ├── dashboard.tsx        # Mailbox state shared by the panels below
 │   │   ├── accounts-panel.tsx   # Connect buttons + live sync status
 │   │   ├── search-bar.tsx       # Streaming NL search + citations
+│   │   ├── search-history.tsx   # Saved + recent questions dropdown
+│   │   ├── skeleton.tsx         # Loading placeholders
 │   │   ├── email-list.tsx       # Dense, date-sorted, infinite scroll
 │   │   └── provider-badge.tsx   # Gmail / Outlook colored badge
 │   ├── inngest/
@@ -86,6 +91,9 @@ unified/
 │   │   ├── tokens.ts            # Decrypt + transparent token refresh
 │   │   ├── embeddings.ts        # OpenAI embeddings + vector literal
 │   │   ├── email-store.ts       # Upsert emails + write pgvector column
+│   │   ├── search-history.ts    # Record, save + clear questions
+│   │   ├── rate-limit.ts        # Per-user search limit
+│   │   ├── empty-inbox.ts       # Why the inbox is empty
 │   │   ├── search.ts            # pgvector top-20 cosine search
 │   │   ├── anthropic.ts         # Claude client
 │   │   ├── format.ts            # Date/sender formatting helpers
@@ -104,7 +112,7 @@ npm install
 docker run -d --name unified-pg -p 5432:5432 \
   -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=unified pgvector/pgvector:pg16
 
-npm run db:push               # create tables + enable pgvector
+npm run db:push               # create tables + enable pgvector (re-run after schema changes)
 npm run dev                   # http://localhost:3000
 
 # In a second terminal, run the Inngest dev server for background sync:
@@ -127,7 +135,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 ## Testing
 
-Unit tests run with [Vitest](https://vitest.dev), 89 tests covering the
+Unit tests run with [Vitest](https://vitest.dev), 104 tests covering the
 security- and correctness-critical paths: AES-256-GCM token encryption, env
 validation, date/sender formatting, embedding + pgvector serialization,
 semantic-search query wiring, OAuth token refresh, incremental-sync query

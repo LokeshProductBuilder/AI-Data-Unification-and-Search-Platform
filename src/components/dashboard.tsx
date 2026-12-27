@@ -54,18 +54,16 @@ export function Dashboard({
 
   return (
     <>
-      <div className="border-b border-border bg-bg-subtle px-4 py-2.5">
-        {accounts.length === 0 ? (
-          <EmptyConnect />
-        ) : (
+      {accounts.length > 0 && (
+        <div className="border-b border-border bg-bg-subtle px-4 py-2.5">
           <AccountsPanel
             accounts={accounts}
             setAccounts={setAccounts}
             refresh={refreshAccounts}
             onError={(message) => setNotice({ tone: "error", message })}
           />
-        )}
-      </div>
+        </div>
+      )}
 
       {notice && (
         <div
@@ -89,36 +87,10 @@ export function Dashboard({
 
       <main className="flex-1">
         <EmailList
+          accounts={accounts}
           revision={accounts.map((a) => `${a.id}:${a.emailCount}`).join()}
         />
       </main>
     </>
-  );
-}
-
-function EmptyConnect() {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-        <span className="text-sm text-fg-muted">
-          Connect a mailbox to pull in your last 500 emails and start searching.
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <a
-          href="/api/connect/gmail"
-          className="rounded-md border border-border bg-bg-raised px-3 py-1.5 font-mono text-2xs text-fg transition-colors hover:border-provider-gmail/50"
-        >
-          + Connect Gmail
-        </a>
-        <a
-          href="/api/connect/outlook"
-          className="rounded-md border border-border bg-bg-raised px-3 py-1.5 font-mono text-2xs text-fg transition-colors hover:border-provider-outlook/50"
-        >
-          + Connect Outlook
-        </a>
-      </div>
-    </div>
   );
 }

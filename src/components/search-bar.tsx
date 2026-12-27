@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { SearchCitation } from "@/types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { SearchCitation, SearchHistoryItem } from "@/types";
+import { EmailDetail } from "@/components/email-detail";
 import { ProviderBadge } from "@/components/provider-badge";
 import { formatEmailDate, displaySender } from "@/lib/format";
+import { SaveButton, SearchHistory } from "@/components/search-history";
 import { parseAnswerCitations } from "@/lib/citations";
 
 type StreamEvent =
@@ -11,6 +13,8 @@ type StreamEvent =
   | { type: "delta"; text: string }
   | { type: "done" }
   | { type: "error"; message: string };
+
+const GENERIC_ERROR = "Something went wrong. Please try again.";
 
 export function SearchBar() {
   const [query, setQuery] = useState("");
@@ -20,9 +24,41 @@ export function SearchBar() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [activeSource, setActiveSource] = useState<number | null>(null);
+  const [asked, setAsked] = useState("");
+  const [searches, setSearches] = useState<SearchHistoryItem[]>([]);
+  const [focused, setFocused] = useState(false);
+  const [openEmailId, setOpenEmailId] = useState<string | null>(null);
+  const closeEmail = useCallback(() => setOpenEmailId(null), []);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const request = useRef<AbortController | null>(null);
   const sourceRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  const loadSearches = useCallback(async () => {
+    try {
+      const res = await fetch("/api/searches");
+      if (!res.ok) return;
+      const data = (await res.json()) as { searches: SearchHistoryItem[] };
+      setSearches(data.searches);
+    } catch {
+      // History is a convenience, so search carries on without it.
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSearches();
+  }, [loadSearches]);
+
+  // Reloading afterwards shows the true state whether or not the change worked.
+  const changeSearches = async (url: string, init: RequestInit) => {
+    await fetch(url, init).catch(() => null);
+    await loadSearches();
+  };
+  const setSaved = (q: string, saved: boolean) =>
+    changeSearches("/api/searches", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q, saved }),
+    });
 
   // Scroll to and briefly highlight the source behind a clicked [n] citation.
   const jumpToSource = (index: number) => {
@@ -32,7 +68,7 @@ export function SearchBar() {
     setActiveSource(index);
   };
 
-  // Keyboard shortcuts: "/" or ⌘K / Ctrl+K focuses search, Esc blurs it.
+  // Keyboard shortcuts: "/" or ⌘K / Ctrl+K focuses search.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -44,17 +80,14 @@ export function SearchBar() {
       if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) {
         e.preventDefault();
         inputRef.current?.focus();
-      } else if (e.key === "Escape" && document.activeElement === inputRef.current) {
-        inputRef.current?.blur();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const run = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
+  const ask = async (text: string) => {
+    const q = text.trim();
     if (!q || streaming) return;
 
     const controller = new AbortController();
@@ -65,6 +98,8 @@ export function SearchBar() {
     setSources([]);
     setActiveSource(null);
     setOpen(true);
+    setQuery(text);
+    setAsked(q);
 
     try {
       const res = await fetch("/api/search", {
@@ -74,8 +109,11 @@ export function SearchBar() {
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
-        throw new Error("Search request failed");
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error ?? GENERIC_ERROR);
+        return;
       }
+      void loadSearches();
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -99,7 +137,7 @@ export function SearchBar() {
       }
     } catch {
       if (!controller.signal.aborted) {
-        setError("Something went wrong. Please try again.");
+        setError(GENERIC_ERROR);
       }
     } finally {
       if (request.current === controller) setStreaming(false);
@@ -119,9 +157,24 @@ export function SearchBar() {
     inputRef.current?.focus();
   };
 
+  const isSaved = searches.some((s) => s.saved && s.query === asked);
+
   return (
     <div className="border-b border-border bg-bg-subtle">
-      <form onSubmit={run} className="px-4 py-3">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void ask(query);
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") (document.activeElement as HTMLElement).blur();
+        }}
+        className="relative px-4 py-3"
+      >
         <div className="group flex items-center gap-3 rounded-lg border border-border bg-bg-raised px-3.5 py-2.5 transition-colors focus-within:border-accent/60 focus-within:shadow-glow">
           <SearchGlyph streaming={streaming} />
           <input
@@ -130,6 +183,8 @@ export function SearchBar() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask anything about your email: “what did Stripe say about the failed payment?”"
             className="min-w-0 flex-1 bg-transparent text-sm text-fg placeholder:text-fg-faint focus:outline-none"
+            aria-label="Ask about your email"
+            maxLength={500}
             autoComplete="off"
           />
           {!open && query.length === 0 && (
@@ -154,14 +209,35 @@ export function SearchBar() {
             {streaming ? "Searching…" : "Ask"}
           </button>
         </div>
+        {focused && !open && query === "" && searches.length > 0 && (
+          <SearchHistory
+            searches={searches}
+            onPick={ask}
+            onToggleSaved={(s) => setSaved(s.query, !s.saved)}
+            onRemove={(s) =>
+              changeSearches(`/api/searches/${s.id}`, { method: "DELETE" })
+            }
+            onClearRecent={() =>
+              changeSearches("/api/searches", { method: "DELETE" })
+            }
+          />
+        )}
       </form>
 
       {open && (
         <div className="animate-fade-in px-4 pb-4">
           <div className="rounded-lg border border-border bg-bg-raised">
             <div className="border-b border-border-subtle px-4 py-3">
-              <div className="mb-1 font-mono text-2xs uppercase tracking-widest text-accent-bright">
-                Answer
+              <div className="mb-1 flex items-center justify-between">
+                <span className="font-mono text-2xs uppercase tracking-widest text-accent-bright">
+                  Answer
+                </span>
+                <SaveButton
+                  showText
+                  saved={isSaved}
+                  label={asked}
+                  onClick={() => setSaved(asked, !isSaved)}
+                />
               </div>
               {error ? (
                 <p className="text-sm text-red-400">{error}</p>
@@ -207,28 +283,34 @@ export function SearchBar() {
                       ref={(el) => {
                         sourceRefs.current[i] = el;
                       }}
-                      className={`flex items-center gap-2 rounded px-1 text-2xs transition-colors ${
+                      className={`rounded text-2xs transition-colors ${
                         activeSource === i + 1
                           ? "bg-accent/10 ring-1 ring-accent/40"
                           : ""
                       }`}
                     >
-                      <span className="w-5 shrink-0 text-right font-mono text-fg-faint">
-                        {i + 1}
-                      </span>
-                      <ProviderBadge provider={s.provider} className="shrink-0" />
-                      <span className="w-40 shrink-0 truncate text-fg-muted">
-                        {displaySender(s.fromName, s.fromEmail)}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-fg">
-                        {s.subject || "(no subject)"}
-                      </span>
-                      <span className="shrink-0 font-mono tabular-nums text-fg-subtle">
-                        {formatEmailDate(s.receivedAt)}
-                      </span>
-                      <span className="w-12 shrink-0 text-right font-mono tabular-nums text-fg-faint">
-                        {(s.similarity * 100).toFixed(0)}%
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenEmailId(s.id)}
+                        className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-bg-overlay"
+                      >
+                        <span className="w-5 shrink-0 text-right font-mono text-fg-faint">
+                          {i + 1}
+                        </span>
+                        <ProviderBadge provider={s.provider} className="shrink-0" />
+                        <span className="w-20 shrink-0 truncate text-fg-muted sm:w-40">
+                          {displaySender(s.fromName, s.fromEmail)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-fg">
+                          {s.subject || "(no subject)"}
+                        </span>
+                        <span className="shrink-0 font-mono tabular-nums text-fg-subtle">
+                          {formatEmailDate(s.receivedAt)}
+                        </span>
+                        <span className="w-12 shrink-0 text-right font-mono tabular-nums text-fg-faint">
+                          {(s.similarity * 100).toFixed(0)}%
+                        </span>
+                      </button>
                     </li>
                   ))}
                 </ol>
@@ -237,6 +319,8 @@ export function SearchBar() {
           </div>
         </div>
       )}
+
+      <EmailDetail emailId={openEmailId} onClose={closeEmail} />
     </div>
   );
 }

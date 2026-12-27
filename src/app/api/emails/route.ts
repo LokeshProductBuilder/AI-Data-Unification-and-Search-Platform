@@ -7,10 +7,12 @@ import type { EmailListItem } from "@/types";
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 500;
 
 /**
  * Paginated, date-sorted email list for the signed-in user.
- * Cursor-based: pass ?cursor=<id> to fetch the next page.
+ * Cursor-based: pass ?cursor=<id> to fetch the next page. `total` counts every
+ * matching email. ?limit=<n> lets the client refresh all it has loaded at once.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -23,25 +25,32 @@ export async function GET(req: NextRequest) {
         ? (providerParam as Provider)
         : undefined;
 
-    const rows = await prisma.email.findMany({
-      where: { userId, ...(provider ? { provider } : {}) },
-      orderBy: [{ receivedAt: "desc" }, { id: "desc" }],
-      take: PAGE_SIZE + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: {
-        id: true,
-        provider: true,
-        fromName: true,
-        fromEmail: true,
-        subject: true,
-        snippet: true,
-        receivedAt: true,
-        isRead: true,
-      },
-    });
+    const requested = Math.floor(Number(searchParams.get("limit")));
+    const limit = requested > 0 ? Math.min(requested, MAX_PAGE_SIZE) : PAGE_SIZE;
+    const where = { userId, ...(provider ? { provider } : {}) };
 
-    const hasMore = rows.length > PAGE_SIZE;
-    const page = hasMore ? rows.slice(0, PAGE_SIZE) : rows;
+    const [rows, total] = await Promise.all([
+      prisma.email.findMany({
+        where,
+        orderBy: [{ receivedAt: "desc" }, { id: "desc" }],
+        take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        select: {
+          id: true,
+          provider: true,
+          fromName: true,
+          fromEmail: true,
+          subject: true,
+          snippet: true,
+          receivedAt: true,
+          isRead: true,
+        },
+      }),
+      prisma.email.count({ where }),
+    ]);
+
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
 
     const emails: EmailListItem[] = page.map((e) => ({
       ...e,
@@ -50,6 +59,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       emails,
+      total,
       nextCursor: hasMore ? page[page.length - 1].id : null,
     });
   } catch (e) {

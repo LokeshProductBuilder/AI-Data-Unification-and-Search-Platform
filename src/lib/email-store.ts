@@ -1,14 +1,31 @@
 import { type Provider } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { embedBatch, toVectorLiteral } from "@/lib/embeddings";
+import { safeText } from "@/lib/text";
 import type { NormalizedEmail } from "@/types";
 
-/** The text we embed for each email: subject + body, trimmed. */
+const MAX_BODY_CHARS = 20_000;
+
+function storable(email: NormalizedEmail): NormalizedEmail {
+  const clean = (text: string | null, max?: number) =>
+    text === null ? null : safeText(text, max) || null;
+  return {
+    ...email,
+    fromName: clean(email.fromName),
+    fromEmail: clean(email.fromEmail),
+    toEmails: email.toEmails.map((to) => safeText(to)),
+    subject: clean(email.subject),
+    snippet: clean(email.snippet),
+    bodyText: clean(email.bodyText, MAX_BODY_CHARS),
+    labels: email.labels.map((label) => safeText(label)),
+  };
+}
+
+/** The text we embed for each email: subject + body. */
 function embeddingInput(email: NormalizedEmail): string {
   return [email.subject, email.bodyText ?? email.snippet ?? ""]
     .filter(Boolean)
-    .join("\n\n")
-    .slice(0, 8000);
+    .join("\n\n");
 }
 
 /**
@@ -22,9 +39,10 @@ export async function storeEmails(
   userId: string,
   accountId: string,
   provider: Provider,
-  emails: NormalizedEmail[],
+  fetched: NormalizedEmail[],
 ): Promise<number> {
-  if (emails.length === 0) return 0;
+  if (fetched.length === 0) return 0;
+  const emails = fetched.map(storable);
 
   const embeddings = await embedBatch(emails.map(embeddingInput));
 

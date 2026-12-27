@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { gmailExchangeCode } from "@/lib/gmail";
 import { saveConnectedAccount } from "@/lib/accounts";
 import { requireUserId } from "@/lib/user";
+import { oauthErrorStatus, type ConnectStatus } from "@/lib/connect-status";
 import { appUrl } from "@/lib/env";
 
 export async function GET(req: NextRequest) {
@@ -10,10 +11,10 @@ export async function GET(req: NextRequest) {
   const state = url.searchParams.get("state");
   const error = url.searchParams.get("error");
 
-  const dashboard = (status: string) =>
+  const dashboard = (status: ConnectStatus) =>
     NextResponse.redirect(`${appUrl()}/dashboard?connect=${status}`);
 
-  if (error) return dashboard("error");
+  if (error) return dashboard(oauthErrorStatus(error));
   if (!code) return dashboard("missing_code");
 
   // CSRF: the state must match the cookie we set when starting the flow.

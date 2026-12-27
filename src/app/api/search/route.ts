@@ -2,10 +2,15 @@ import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
 import { semanticSearch } from "@/lib/search";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
+import { safeText } from "@/lib/text";
 import type { SearchCitation } from "@/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
+
+// Claude's thinking counts toward this limit as well as the visible answer, so
+// it needs headroom beyond the length of answer we expect.
+const MAX_TOKENS = 4096;
 
 const SYSTEM_PROMPT = `You are Unify, an assistant that answers questions about the user's own email.
 You are given the most relevant emails retrieved from their Gmail and Outlook accounts.
@@ -26,7 +31,7 @@ function buildContext(
         ? `${e.fromName} <${e.fromEmail ?? ""}>`
         : e.fromEmail ?? "unknown";
       const date = e.receivedAt.toISOString().slice(0, 10);
-      const body = (e.bodyText ?? e.snippet ?? "").slice(0, 1500);
+      const body = safeText(e.bodyText ?? e.snippet ?? "", 1500);
       return [
         `[${i + 1}] (${e.provider})`,
         `From: ${from}`,
@@ -46,12 +51,11 @@ export async function POST(req: NextRequest) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const { query } = (await req.json()) as { query?: string };
-  if (!query || query.trim().length === 0) {
-    return new Response("Missing query", { status: 400 });
-  }
+  const body = (await req.json().catch(() => null)) as { query?: unknown } | null;
+  const query = typeof body?.query === "string" ? body.query.trim() : "";
+  if (!query) return new Response("Missing query", { status: 400 });
 
-  const results = await semanticSearch(userId, query.trim(), 20);
+  const results = await semanticSearch(userId, query, 20);
 
   const citations: SearchCitation[] = results.map((e) => ({
     id: e.id,
@@ -64,52 +68,75 @@ export async function POST(req: NextRequest) {
   }));
 
   const encoder = new TextEncoder();
-  const write = (obj: unknown) => encoder.encode(JSON.stringify(obj) + "\n");
+  // Set when the reader goes away, e.g. the user clears the search.
+  const abort = new AbortController();
 
   const stream = new ReadableStream({
     async start(controller) {
+      const send = (event: unknown) => {
+        if (abort.signal.aborted) return;
+        controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      };
+
       // 1. Emit the sources up front so the UI can render citations immediately.
-      controller.enqueue(write({ type: "sources", sources: citations }));
+      send({ type: "sources", sources: citations });
 
       if (results.length === 0) {
-        controller.enqueue(
-          write({
-            type: "delta",
-            text: "I couldn't find any emails related to that. Try connecting an account or syncing first.",
-          }),
-        );
-        controller.enqueue(write({ type: "done" }));
+        send({
+          type: "delta",
+          text: "I couldn't find any emails related to that. Try connecting an account or syncing first.",
+        });
+        send({ type: "done" });
         controller.close();
         return;
       }
 
       try {
-        const claude = anthropic().messages.stream({
-          model: CLAUDE_MODEL,
-          max_tokens: 1024,
-          system: SYSTEM_PROMPT,
-          messages: [
-            {
-              role: "user",
-              content: `Question: ${query.trim()}\n\nRetrieved emails:\n\n${buildContext(results)}`,
-            },
-          ],
-        });
+        const claude = anthropic().messages.stream(
+          {
+            model: CLAUDE_MODEL,
+            max_tokens: MAX_TOKENS,
+            output_config: { effort: "low" },
+            system: SYSTEM_PROMPT,
+            messages: [
+              {
+                role: "user",
+                content: `Question: ${query}\n\nRetrieved emails:\n\n${buildContext(results)}`,
+              },
+            ],
+          },
+          { signal: abort.signal },
+        );
 
         claude.on("text", (text) => {
-          controller.enqueue(write({ type: "delta", text }));
+          send({ type: "delta", text });
         });
 
-        await claude.finalMessage();
-        controller.enqueue(write({ type: "done" }));
-      } catch (e) {
-        console.error("Claude stream failed:", e);
-        controller.enqueue(
-          write({ type: "error", message: "The model failed to respond." }),
+        const message = await claude.finalMessage();
+        const answered = message.content.some(
+          (block) => block.type === "text" && block.text.trim().length > 0,
         );
+        if (message.stop_reason === "refusal") {
+          send({ type: "error", message: "The model declined to answer this question." });
+        } else if (!answered) {
+          console.error("Claude returned no answer:", message.stop_reason);
+          send({ type: "error", message: "The model failed to respond." });
+        } else {
+          if (message.stop_reason === "max_tokens") {
+            send({ type: "delta", text: "\n\n(This answer was cut short.)" });
+          }
+          send({ type: "done" });
+        }
+      } catch (e) {
+        if (abort.signal.aborted) return;
+        console.error("Claude stream failed:", e);
+        send({ type: "error", message: "The model failed to respond." });
       } finally {
-        controller.close();
+        if (!abort.signal.aborted) controller.close();
       }
+    },
+    cancel() {
+      abort.abort();
     },
   });
 

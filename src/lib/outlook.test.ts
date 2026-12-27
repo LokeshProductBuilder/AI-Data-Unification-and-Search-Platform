@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
+  outlookAuthUrl,
   outlookFetchRecent,
   outlookMessagesPath,
+  outlookRefresh,
 } from "@/lib/outlook";
 
 const SELECT = "id,subject,receivedDateTime";
@@ -26,6 +28,34 @@ describe("outlookMessagesPath", () => {
 
   it("omits the filter when since is null", () => {
     expect(outlookMessagesPath(SELECT, null)).not.toContain("$filter");
+  });
+});
+
+describe("Outlook permissions", () => {
+  beforeEach(() => {
+    vi.stubEnv("MICROSOFT_CLIENT_ID", "id");
+    vi.stubEnv("MICROSOFT_CLIENT_SECRET", "secret");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("asks for User.Read on connect, which the /me lookup needs", () => {
+    const scope = new URL(outlookAuthUrl("state")).searchParams.get("scope");
+    expect(scope).toContain("https://graph.microsoft.com/User.Read");
+    expect(scope).toContain("https://graph.microsoft.com/Mail.Read");
+  });
+
+  it("does not ask for User.Read when refreshing a token", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json({ access_token: "AT", expires_in: 3600 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await outlookRefresh("RT");
+    const scope = (fetchMock.mock.calls[0][1].body as URLSearchParams).get("scope");
+    expect(scope).toContain("https://graph.microsoft.com/Mail.Read");
+    expect(scope).not.toContain("User.Read");
   });
 });
 

@@ -7,12 +7,20 @@ import type { NormalizedEmail, OAuthTokens } from "@/types";
  * REST API directly via fetch to keep dependencies light.
  */
 
-const GRAPH_SCOPES = [
+const MAIL_SCOPES = [
   "openid",
   "email",
   "profile",
   "offline_access",
   "https://graph.microsoft.com/Mail.Read",
+];
+
+// User.Read is needed once, to look up the mailbox address on connect. Token
+// refreshes only ask for MAIL_SCOPES: Microsoft rejects a refresh that asks for
+// more than the user originally consented to.
+const CONNECT_SCOPES = [
+  ...MAIL_SCOPES,
+  "https://graph.microsoft.com/User.Read",
 ];
 
 function authority(): string {
@@ -25,7 +33,7 @@ export function outlookAuthUrl(state: string): string {
     response_type: "code",
     redirect_uri: redirectUri.outlook(),
     response_mode: "query",
-    scope: GRAPH_SCOPES.join(" "),
+    scope: CONNECT_SCOPES.join(" "),
     state,
   });
   return `${authority()}/oauth2/v2.0/authorize?${params.toString()}`;
@@ -101,7 +109,7 @@ export async function outlookExchangeCode(code: string): Promise<OAuthTokens> {
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri.outlook(),
-    scope: GRAPH_SCOPES.join(" "),
+    scope: CONNECT_SCOPES.join(" "),
   });
 
   const me = await graphGet<{ mail?: string; userPrincipalName?: string }>(
@@ -113,7 +121,7 @@ export async function outlookExchangeCode(code: string): Promise<OAuthTokens> {
     accessToken: token.access_token,
     refreshToken: token.refresh_token ?? null,
     expiresAt: new Date(Date.now() + token.expires_in * 1000),
-    scope: token.scope ?? GRAPH_SCOPES.join(" "),
+    scope: token.scope ?? CONNECT_SCOPES.join(" "),
     accountEmail: me.mail ?? me.userPrincipalName ?? "unknown",
   };
 }
@@ -124,7 +132,7 @@ export async function outlookRefresh(
   const token = await requestToken({
     grant_type: "refresh_token",
     refresh_token: refreshToken,
-    scope: GRAPH_SCOPES.join(" "),
+    scope: MAIL_SCOPES.join(" "),
   });
   return {
     accessToken: token.access_token,

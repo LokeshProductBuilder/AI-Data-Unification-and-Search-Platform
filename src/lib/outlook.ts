@@ -1,4 +1,5 @@
 import { serverEnv, redirectUri } from "@/lib/env";
+import { isTransientStatus, withRetry } from "@/lib/retry";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
 /**
@@ -55,14 +56,44 @@ async function requestToken(
   return (await res.json()) as TokenResponse;
 }
 
-async function graphGet<T>(accessToken: string, path: string): Promise<T> {
-  const res = await fetch(`https://graph.microsoft.com/v1.0${path}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) {
-    throw new Error(`Graph request ${path} failed: ${await res.text()}`);
+class GraphError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly retryAfterMs: number | null,
+  ) {
+    super(message);
   }
-  return (await res.json()) as T;
+}
+
+/** GET a Graph path, or a full `@odata.nextLink` URL when paging. */
+async function graphGet<T>(accessToken: string, pathOrUrl: string): Promise<T> {
+  const url = pathOrUrl.startsWith("http")
+    ? pathOrUrl
+    : `https://graph.microsoft.com/v1.0${pathOrUrl}`;
+
+  return withRetry(
+    async () => {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) {
+        const retryAfter = Number(res.headers.get("Retry-After"));
+        throw new GraphError(
+          `Graph request failed (${res.status}): ${await res.text()}`,
+          res.status,
+          retryAfter > 0 ? retryAfter * 1000 : null,
+        );
+      }
+      return (await res.json()) as T;
+    },
+    {
+      isRetryable: (err) =>
+        err instanceof GraphError && isTransientStatus(err.status),
+      retryAfterMs: (err) =>
+        err instanceof GraphError ? err.retryAfterMs : null,
+    },
+  );
 }
 
 export async function outlookExchangeCode(code: string): Promise<OAuthTokens> {
@@ -157,11 +188,10 @@ export async function outlookFetchRecent(
   let next: string | null = outlookMessagesPath(select, since);
 
   while (next && out.length < max) {
-    const page: GraphListResponse = next.startsWith("http")
-      ? await fetch(next, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }).then((r) => r.json())
-      : await graphGet<GraphListResponse>(accessToken, next);
+    const page: GraphListResponse = await graphGet<GraphListResponse>(
+      accessToken,
+      next,
+    );
 
     for (const m of page.value ?? []) {
       const bodyRaw = m.body?.content ?? m.bodyPreview ?? "";

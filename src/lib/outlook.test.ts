@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { outlookMessagesPath } from "@/lib/outlook";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  outlookFetchRecent,
+  outlookMessagesPath,
+} from "@/lib/outlook";
 
 const SELECT = "id,subject,receivedDateTime";
 
@@ -23,5 +26,41 @@ describe("outlookMessagesPath", () => {
 
   it("omits the filter when since is null", () => {
     expect(outlookMessagesPath(SELECT, null)).not.toContain("$filter");
+  });
+});
+
+describe("outlookFetchRecent", () => {
+  const PAGE_2 = "https://graph.microsoft.com/v1.0/me/messages?$skip=1";
+  let page2Failures: Response[];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    page2Failures = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url !== PAGE_2) {
+        return Response.json({ value: [{ id: "a" }], "@odata.nextLink": PAGE_2 });
+      }
+      return page2Failures.shift() ?? Response.json({ value: [{ id: "b" }] });
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("retries a throttled page and keeps every message", async () => {
+    page2Failures = [
+      new Response("slow down", { status: 429, headers: { "Retry-After": "5" } }),
+    ];
+    const result = outlookFetchRecent("token");
+    await vi.runAllTimersAsync();
+    expect((await result).map((e) => e.externalId)).toEqual(["a", "b"]);
+  });
+
+  it("throws rather than returning a partial mailbox", async () => {
+    page2Failures = [new Response("nope", { status: 403 })];
+    await expect(outlookFetchRecent("token")).rejects.toThrow(
+      "Graph request failed (403)",
+    );
   });
 });

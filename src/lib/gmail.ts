@@ -1,6 +1,7 @@
 import { google, gmail_v1 } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
 import { serverEnv, redirectUri } from "@/lib/env";
+import { isTransientStatus, withRetry } from "@/lib/retry";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
 const GMAIL_SCOPES = [
@@ -124,6 +125,52 @@ export function gmailSearchQuery(since?: Date | null): string {
   return `(${base}) after:${afterSeconds}`;
 }
 
+interface GoogleApiError {
+  response?: {
+    status?: number;
+    data?: { error?: { errors?: { reason?: string }[] } };
+  };
+}
+
+function googleStatus(err: unknown): number | undefined {
+  return (err as GoogleApiError | null)?.response?.status;
+}
+
+/** Gmail reports rate limits as 403s as well as 429s. */
+function isRetryableGoogleError(err: unknown): boolean {
+  if (isTransientStatus(googleStatus(err))) return true;
+  const errors = (err as GoogleApiError | null)?.response?.data?.error?.errors;
+  return (errors ?? []).some(
+    (e) =>
+      e.reason === "rateLimitExceeded" || e.reason === "userRateLimitExceeded",
+  );
+}
+
+/**
+ * Fetch one message. Returns null only if it was deleted after we listed it;
+ * any other failure throws, so the sync fails and is retried instead of moving
+ * its cursor past a message we never stored.
+ */
+async function fetchMessage(
+  gmail: gmail_v1.Gmail,
+  id: string,
+): Promise<gmail_v1.Schema$Message | null> {
+  try {
+    const res = await withRetry(
+      () =>
+        gmail.users.messages.get(
+          { userId: "me", id, format: "full" },
+          { retry: false },
+        ),
+      { isRetryable: isRetryableGoogleError },
+    );
+    return res.data;
+  } catch (err) {
+    if (googleStatus(err) === 404) return null;
+    throw err;
+  }
+}
+
 /**
  * Fetch up to `max` of the most recent messages, fully normalised.
  * Uses list + batched get; Gmail has no bulk get, so we parallelise in chunks.
@@ -142,12 +189,19 @@ export async function gmailFetchRecent(
   const ids: string[] = [];
   let pageToken: string | undefined;
   while (ids.length < max) {
-    const res = await gmail.users.messages.list({
-      userId: "me",
-      maxResults: Math.min(100, max - ids.length),
-      pageToken,
-      q,
-    });
+    const res = await withRetry(
+      () =>
+        gmail.users.messages.list(
+          {
+            userId: "me",
+            maxResults: Math.min(100, max - ids.length),
+            pageToken,
+            q,
+          },
+          { retry: false },
+        ),
+      { isRetryable: isRetryableGoogleError },
+    );
     for (const m of res.data.messages ?? []) {
       if (m.id) ids.push(m.id);
     }
@@ -160,14 +214,7 @@ export async function gmailFetchRecent(
   const CHUNK = 20;
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
-    const msgs = await Promise.all(
-      chunk.map((id) =>
-        gmail.users.messages
-          .get({ userId: "me", id, format: "full" })
-          .then((r) => r.data)
-          .catch(() => null),
-      ),
-    );
+    const msgs = await Promise.all(chunk.map((id) => fetchMessage(gmail, id)));
     for (const msg of msgs) {
       if (!msg?.id) continue;
       const headers = msg.payload?.headers;

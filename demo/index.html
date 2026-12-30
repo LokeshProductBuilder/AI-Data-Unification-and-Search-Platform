@@ -723,6 +723,11 @@
       // The website links straight to a question with #q=, which browsers never send to the server
       const linked = (new URLSearchParams(location.hash.slice(1)).get("q") || "").trim().slice(0, 500);
       if (linked) ask(linked);
+
+      navigator.sendBeacon?.(
+        "https://unify-inbox.vercel.app/api/visit",
+        new Blob([JSON.stringify({ page: "demo", referrer: document.referrer })], { type: "text/plain" }),
+      );
     </script>
   </body>
 </html>

@@ -4,7 +4,7 @@
 **Type:** Self-directed product and engineering project
 **Timeframe:** 2026
 
-**Links:** [Live demo](https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/) · [Repository](https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform) · [PRD](../PRD.md) · [Use cases](use-cases.md)
+**Links:** [Website](https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/) · [Live demo](https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/demo/) · [Repository](https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform) · [PRD](../PRD.md) · [Use cases](use-cases.md)
 
 > A quick note on the demo: it runs on sample data so you can click through it without
 > signing in. The full stack (authentication, OAuth, embeddings, vector search, and

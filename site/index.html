@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unify: ask your inbox anything</title>
+    <meta name="description" content="Unify searches Gmail and Outlook together and links every answer to the email it came from. Built by Lokesh Mallagi. Try the demo, no sign-in needed." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Unify: ask your inbox anything" />
+    <meta property="og:description" content="Search Gmail and Outlook together, with every answer linked to the email it came from. Try the demo, no sign-in needed." />
+    <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/" />
+    <meta property="og:image" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg: #eef2f8; --ink: #0c1424; --soft: #475269; --line: #cbd4e3; --blue: #1b5bd7; --blue-dark: #1447ad; --marker: #ffe14d; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { background: var(--bg); color: var(--ink); font: 400 18px/1.55 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+      a { color: var(--blue); text-underline-offset: 3px; }
+      a:hover { color: var(--blue-dark); }
+      button { font: inherit; border: 0; cursor: pointer; }
+      ::selection { background: var(--marker); color: var(--ink); }
+      :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+      h1, h2, h3 { line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+      .btn { display: inline-block; border-radius: 9px; background: var(--marker); color: var(--ink); font-weight: 700; padding: 12px 22px; text-decoration: none; white-space: nowrap; }
+      .btn:hover { background: #ffd61f; color: var(--ink); }
+
+      .hero { background: var(--blue); color: #fff; padding-bottom: 88px; }
+      .hero :focus-visible { outline-color: var(--marker); }
+      header { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; letter-spacing: -.02em; }
+      nav { display: flex; gap: 28px; font-size: 17px; font-weight: 500; }
+      nav a, nav a:hover { color: #fff; text-decoration: none; padding: 6px 0; }
+      nav a:hover { text-decoration: underline; }
+      h1 { font-size: clamp(46px, 8vw, 104px); letter-spacing: -.05em; line-height: .95; margin: 28px 0 44px; }
+      .scene { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; }
+      .lead { font-size: 21px; line-height: 1.45; text-wrap: pretty; }
+      form { display: flex; gap: 8px; background: #fff; border-radius: 13px; padding: 8px; margin: 26px 0 14px; }
+      form:focus-within { box-shadow: 0 0 0 4px var(--marker); }
+      input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; padding: 10px 12px; }
+      input:focus, .hero input:focus-visible { outline: none; }
+      input::placeholder { color: var(--ink); opacity: 1; }
+      input:focus::placeholder { color: transparent; }
+      .try { display: flex; flex-wrap: wrap; gap: 8px; }
+      .try button { background: var(--blue-dark); color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 16px; }
+      .try button:hover { background: var(--ink); }
+      .try button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+      .reply { min-height: 132px; margin-top: 30px; font-size: 25px; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; transition: opacity .25s; }
+      .reply b { padding: 2px 8px; border-radius: 5px; background: var(--marker); color: var(--ink); font-size: 18px; letter-spacing: 0; }
+
+      .mail { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; list-style: none; }
+      .mail li { position: relative; background: #fff; color: var(--ink); border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.5; transition: opacity .4s; }
+      .mail h2 { font-size: 15px; letter-spacing: 0; line-height: 1.4; }
+      .mail small { float: right; font-size: 13px; color: var(--soft); }
+      .mail p { color: var(--soft); }
+      .searching .mail li, .mail li { opacity: .3; }
+      .mail li.hit { opacity: 1; }
+      .mail li.hit::after { content: attr(data-n); position: absolute; top: -8px; left: -8px; min-width: 26px; border-radius: 5px; background: var(--marker); font-weight: 700; line-height: 26px; text-align: center; }
+      mark { color: inherit; background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 0 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 1px 2px; border-radius: 3px; }
+      .hit mark { color: var(--ink); background-size: 100% 100%; transition: background-size .7s .25s ease-out; }
+
+      .product { padding: 104px 0 0; }
+      h2 { font-size: clamp(32px, 4.6vw, 54px); letter-spacing: -.035em; max-width: 17em; }
+      .product p { color: var(--soft); font-size: 20px; max-width: 36em; margin: 18px 0 36px; }
+      .shot { display: block; border-radius: 16px; overflow: hidden; background: var(--blue); }
+      .shot img { display: block; width: 100%; height: auto; }
+
+      .choices { padding: 112px 0; }
+      dl { margin-top: 40px; border-top: 1px solid var(--line); }
+      dl div { display: grid; grid-template-columns: 5fr 7fr; gap: 12px 48px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+      dt { font-weight: 700; font-size: 23px; line-height: 1.25; letter-spacing: -.015em; }
+      dd { color: var(--soft); max-width: 38em; }
+      .more { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+      #call { background: var(--marker); padding: 96px 0; }
+      #call p { max-width: 34em; margin: 20px 0 32px; font-size: 20px; }
+      #call .btn { background: var(--ink); color: #fff; padding: 15px 26px; }
+      #call .btn:hover { background: var(--blue-dark); }
+      #call .btn:focus-visible { outline-color: var(--ink); }
+      #call .note { font-size: 16px; margin: 28px 0 0; }
+
+      @media (max-width: 960px) {
+        .scene { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+        .reply { min-height: 0; }
+      }
+      @media (max-width: 700px) {
+        .wrap { padding: 0 20px; }
+        nav { gap: 18px; font-size: 16px; }
+        nav a:nth-child(2) { display: none; }
+        h1 { margin: 20px 0 26px; }
+        .lead { font-size: 19px; }
+        .hero { padding-bottom: 56px; }
+        form { flex-direction: column; }
+        form .btn { text-align: center; }
+        .reply { font-size: 22px; min-height: 120px; margin-top: 24px; }
+        .mail { grid-template-columns: 1fr; }
+        .mail li:not(.hit) { display: none; }
+        .product { padding-top: 72px; }
+        .choices { padding: 80px 0; }
+        dl div { grid-template-columns: 1fr; }
+        #call { padding: 72px 0; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <header>
+            <div class="brand"><img src="icon-light.svg" width="28" height="28" alt="" />Unify</div>
+            <nav aria-label="Main">
+              <a href="demo/">Demo</a>
+              <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">Code</a>
+              <a href="#call">Set up a call</a>
+            </nav>
+          </header>
+          <h1>Ask your inbox anything.</h1>
+          <div class="scene">
+            <div>
+              <p class="lead">Unify searches Gmail and Outlook together, answers in plain English, and shows you the email each answer came from.</p>
+              <form action="demo/" id="ask">
+                <input name="q" aria-label="Ask the sample inbox a question" maxlength="500" autocomplete="off" placeholder="Did my payment fail?" />
+                <button class="btn" type="submit">Try the demo</button>
+              </form>
+              <div class="try" role="group" aria-label="Example questions">
+                <button type="button" aria-pressed="true">Failed payment</button>
+                <button type="button" aria-pressed="false">My flight</button>
+                <button type="button" aria-pressed="false">Renewal terms</button>
+              </div>
+              <p class="reply" id="reply">Yes, your card ending in 4242 was declined.&nbsp;<b>1</b> Dana offered to switch the invoice to ACH.&nbsp;<b>2</b></p>
+            </div>
+            <ul class="mail" aria-label="Sample emails">
+            <li class="hit" data-n="1"><small>Gmail</small><h2>Stripe</h2>Action needed: your payment failed<p><mark>The card ending in 4242 was declined</mark> due to insufficient funds.</p></li>
+            <li><small>Outlook</small><h2>Sarah Chen</h2>1:1 tomorrow: agenda?<p>I'd like to align on roadmap priorities for next quarter.</p></li>
+            <li><small>Outlook</small><h2>Priya Nair</h2>Renewal terms for next year<p><mark>We've held pricing flat on a 12-month term and added the extra seats</mark> you asked about.</p></li>
+            <li class="hit" data-n="2"><small>Outlook</small><h2>Dana Whitfield</h2>Re: invoice<p><mark>Happy to switch this invoice over to ACH</mark> before the next retry.</p></li>
+            <li><small>Outlook</small><h2>Amazon</h2>Your order has shipped<p>Your USB-C hub is expected to arrive Thursday.</p></li>
+            <li><small>Gmail</small><h2>United Airlines</h2>Your trip is confirmed<p>Confirmation ABC123. <mark>Departs SJC 8:05 AM on <span data-day="9">Friday</span></mark>.</p></li>
+            <li><small>Gmail</small><h2>GitHub</h2>[unify] CI passed on main<p>All checks have passed for the latest push to main.</p></li>
+            <li><small>Outlook</small><h2>DocuSign</h2>Please sign: Mutual NDA<p>This signing link expires in 14 days.</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <section class="product">
+        <div class="wrap">
+          <h2>Two inboxes, one place to ask</h2>
+          <p>This is the demo. Its emails are made up, so there's nothing to sign in to and nothing to set up.</p>
+          <a class="shot" href="demo/#q=What%20did%20Stripe%20say%20about%20the%20failed%20payment%3F"><picture><source media="(max-width: 700px)" srcset="app-phone.png" width="780" height="1240" /><img src="app.png" width="2240" height="1400" alt="The Unify demo answering a question about a failed payment, with the emails it used listed underneath" /></picture></a>
+        </div>
+      </section>
+
+      <section class="choices">
+        <div class="wrap">
+          <h2>Three product choices, and what each one cost</h2>
+          <dl>
+            <div>
+              <dt>Every answer shows its sources</dt>
+              <dd>People need a way to check what an AI says about their own email, so each answer links to the emails it used. That took extra design and prompt work.</dd>
+            </div>
+            <div>
+              <dt>Each mailbox starts with 500 emails</dt>
+              <dd>This keeps the first sync quick and the AI cost predictable. In return, this version doesn't cover your full history.</dd>
+            </div>
+            <div>
+              <dt>The public version is a demo</dt>
+              <dd>Letting anyone connect Gmail means passing a Google security review built for funded companies. I made a demo on sample data instead, and the code that connects real mailboxes is on GitHub.</dd>
+            </div>
+          </dl>
+          <p class="more">
+            <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform/blob/main/docs/case-study.md">Read the case study</a>
+            <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">See the code</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="call">
+        <div class="wrap">
+          <h2>Let me walk you through it</h2>
+          <p>I'm Lokesh Mallagi, a product manager. I planned Unify, wrote the spec and built it. On a 15-minute call I'll show you around and explain how connecting a real Gmail or Outlook account works.</p>
+          <a class="btn" href="https://www.linkedin.com/in/lokeshmallagi">Message me on LinkedIn</a>
+          <p class="note">The full app isn't open to the public yet, so please don't send me any passwords or email logins.</p>
+        </div>
+      </section>
+    </main>
+    <script>
+      const EXAMPLES = [
+        { q: "Did my payment fail?", a: "Yes, your card ending in 4242 was declined. [1] Dana offered to switch the invoice to ACH. [2]", from: [0, 3] },
+        { q: "When is my flight?", a: "You leave San Jose at 8:05 AM on {day}. [1]", from: [5] },
+        { q: "What are the renewal terms?", a: "The price stays the same for 12 months, and the extra seats are included. [1]", from: [2] },
+      ];
+      const form = document.querySelector("#ask"), box = form.q, reply = document.querySelector("#reply");
+      const slips = [...document.querySelectorAll(".mail li")], picks = [...document.querySelectorAll(".try button")];
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Matches the date the demo gives its sample flight.
+      const flight = new Date();
+      flight.setDate(flight.getDate() + 9);
+      const day = flight.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      document.querySelector("[data-day]").textContent = day;
+
+      let current = 0, run = 0;
+      const wait = (ms) => new Promise((done) => setTimeout(done, calm ? 0 : ms));
+
+      async function show(n) {
+        const mine = ++run;
+        const { q, a, from } = EXAMPLES[n];
+        current = n;
+        picks.forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+        slips.forEach((s) => s.classList.remove("hit"));
+        reply.style.opacity = 0;
+        for (let i = calm ? q.length : 1; i <= q.length; i++) {
+          box.placeholder = q.slice(0, i);
+          await wait(28);
+          if (mine !== run) return;
+        }
+        await wait(350);
+        if (mine !== run) return;
+        from.forEach((s, i) => { slips[s].dataset.n = i + 1; slips[s].classList.add("hit"); });
+        reply.innerHTML = a.replace("{day}", day).replace(/ \[(\d)\]/g, "&nbsp;<b>$1</b>");
+        reply.style.opacity = 1;
+      }
+
+      // Plays each example once and then stops. Touching anything stops it sooner.
+      let playing = !calm;
+      (async () => {
+        for (const n of [0, 1, 2]) {
+          if (!playing) return;
+          await show(n);
+          await wait(3600);
+        }
+      })();
+      picks.forEach((b, n) => b.addEventListener("click", () => {
+        playing = false;
+        box.value = "";
+        reply.setAttribute("aria-live", "polite");
+        show(n);
+      }));
+      box.addEventListener("focus", () => { playing = false; });
+
+      // The question goes after # so it stays in the visitor's browser.
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        location.href = "demo/#q=" + encodeURIComponent(box.value.trim() || EXAMPLES[current].q);
+      });
+    </script>
+  </body>
+</html>

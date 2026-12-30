@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /** Shown instead of the inbox until a mailbox is connected. */
 export function ConnectFirst() {
   return (
@@ -26,14 +28,21 @@ export function ConnectFirst() {
         <ul className="mt-4 space-y-4 text-fg-muted">
           <li>Unify can read it. It can&apos;t send, change or delete anything.</li>
           <li>
-            It keeps a copy of your latest 500 emails so it can search them.
-            Disconnecting a mailbox deletes that copy.
+            It saves your latest 500 emails so it can search them. The sender,
+            subject and text are encrypted first.
           </li>
+          <li>Disconnect whenever you like, and that copy is deleted.</li>
           <li>
             To search and answer, it sends email text to two AI services: OpenAI and
             Anthropic&apos;s Claude.
           </li>
         </ul>
+        <Link
+          href="/privacy"
+          className="mt-5 inline-block rounded font-medium text-accent hover:underline"
+        >
+          Read the details
+        </Link>
       </section>
     </main>
   );

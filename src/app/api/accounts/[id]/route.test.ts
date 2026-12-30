@@ -15,6 +15,11 @@ vi.mock("@/lib/user", () => ({
   requireUserId: vi.fn(async () => "user_123"),
 }));
 
+const endProviderAccess = vi.fn();
+vi.mock("@/lib/accounts", () => ({
+  endProviderAccess: (...args: unknown[]) => endProviderAccess(...args),
+}));
+
 import { DELETE } from "@/app/api/accounts/[id]/route";
 
 const makeReq = () =>
@@ -25,6 +30,7 @@ const makeReq = () =>
 beforeEach(() => {
   findFirst.mockReset();
   del.mockReset();
+  endProviderAccess.mockReset().mockResolvedValue(true);
 });
 
 describe("DELETE /api/accounts/[id]", () => {
@@ -58,5 +64,16 @@ describe("DELETE /api/accounts/[id]", () => {
     const res = await DELETE(makeReq(), { params: Promise.resolve({ id: "acc_1" }) });
     expect(res.status).toBe(404);
     expect(del).not.toHaveBeenCalled();
+  });
+
+  it("ends access at the provider, and says so when that fails", async () => {
+    const account = { id: "acc_1", provider: "GMAIL", _count: { emails: 1 } };
+    findFirst.mockResolvedValue(account);
+    endProviderAccess.mockResolvedValue(false);
+
+    const res = await DELETE(makeReq(), { params: Promise.resolve({ id: "acc_1" }) });
+    expect(endProviderAccess).toHaveBeenCalledWith(account);
+    expect(del).toHaveBeenCalled();
+    expect(await res.json()).toMatchObject({ success: true, accessEnded: false });
   });
 });

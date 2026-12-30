@@ -15,6 +15,7 @@ done and what's next.
 - [x] CI (lint, type-check, build) + Docker Compose for local Postgres
 - [x] Keyboard shortcuts for search (`/`, `⌘K`, `Esc`)
 - [x] Account settings: disconnect a mailbox and delete its emails (user-scoped, cascading)
+- [x] Encrypted email text, account deletion and a privacy page
 - [x] Email detail view (slide-over drawer with full message)
 - [x] Incremental sync: after the first backfill, only fetch mail newer than `lastSyncedAt`
 - [x] Clickable `[n]` citations in the answer that jump to and highlight the source email

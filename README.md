@@ -38,13 +38,15 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 
 1. **Sign in** with Google or Microsoft via Clerk.
 2. **Connect an account**: OAuth grants mailbox access; tokens are encrypted at rest.
-3. **Sync**: an Inngest job fetches your last 500 emails, embeds each, and stores them.
+3. **Sync**: an Inngest job fetches your last 500 emails, embeds each, and stores them
+   with the sender, recipients, subject and text encrypted.
 4. **Search**: type a question; we embed it, run a pgvector top-20 similarity search, and
    stream a Claude answer that cites which emails it used. Click a source to open it.
    Recent questions are remembered, and you can save the ones you ask often.
    Each user gets 10 searches a minute.
 5. **Browse**: a date-sorted list of every email with a Gmail/Outlook badge.
-6. **Manage**: disconnect a mailbox at any time, which deletes its stored emails.
+6. **Manage**: disconnect a mailbox at any time, which deletes its stored emails and ends
+   Gmail access. Deleting your account removes everything. `/privacy` has the details.
 
 ## Project structure
 
@@ -61,6 +63,7 @@ unified/
 │   │   ├── sign-in/[[...sign-in]]/page.tsx
 │   │   ├── sign-up/[[...sign-up]]/page.tsx
 │   │   ├── dashboard/page.tsx   # Search bar + connect + email list
+│   │   ├── privacy/page.tsx     # What is stored, who sees it, how to delete it
 │   │   └── api/
 │   │       ├── connect/gmail/{route,callback}.ts
 │   │       ├── connect/outlook/{route,callback}.ts
@@ -68,6 +71,7 @@ unified/
 │   │       ├── search/route.ts  # Embed → pgvector → stream Claude
 │   │       ├── searches/route.ts # Recent + saved questions
 │   │       ├── sync/route.ts    # Kick off a sync
+│   │       ├── me/route.ts      # Delete the account and its data
 │   │       └── inngest/route.ts # Inngest endpoint
 │   ├── components/
 │   │   ├── top-bar.tsx          # Logo + Clerk UserButton
@@ -86,7 +90,8 @@ unified/
 │   ├── lib/
 │   │   ├── env.ts               # Validated env access + redirect URIs
 │   │   ├── prisma.ts
-│   │   ├── crypto.ts            # AES-256-GCM token encryption
+│   │   ├── crypto.ts            # AES-256-GCM encryption
+│   │   ├── email-crypto.ts      # Encrypts the text of stored emails
 │   │   ├── user.ts              # Clerk <-> User sync helper
 │   │   ├── accounts.ts          # Persist account + first sync
 │   │   ├── sync.ts              # Queue sync jobs
@@ -139,8 +144,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 ## Testing
 
-Unit tests run with [Vitest](https://vitest.dev), 105 tests covering the
-security- and correctness-critical paths: AES-256-GCM token encryption, env
+Unit tests run with [Vitest](https://vitest.dev), 113 tests covering the
+security- and correctness-critical paths: AES-256-GCM token and email encryption, env
 validation, date/sender formatting, embedding + pgvector serialization,
 semantic-search query wiring, OAuth token refresh, incremental-sync query
 building (Gmail + Graph), citation parsing, and the email APIs (message detail +

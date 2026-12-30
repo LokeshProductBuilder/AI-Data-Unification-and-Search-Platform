@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/user";
 import { TopBar } from "@/components/top-bar";
 import { Dashboard } from "@/components/dashboard";
+import { DashboardFooter } from "@/components/dashboard-footer";
 import { connectNotice } from "@/lib/connect-status";
 import type { AccountSummary } from "@/app/api/accounts/route";
 
@@ -49,6 +50,8 @@ export default async function DashboardPage({
         initialAccounts={accounts}
         initialNotice={connectNotice(connect)}
       />
+
+      <DashboardFooter />
     </div>
   );
 }

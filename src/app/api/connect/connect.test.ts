@@ -1,0 +1,34 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as connectGmail } from "@/app/api/connect/gmail/route";
+import { GET as connectOutlook } from "@/app/api/connect/outlook/route";
+
+vi.mock("@clerk/nextjs/server", () => ({ auth: async () => ({ userId: "user_1" }) }));
+
+const KEYS = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "MICROSOFT_CLIENT_ID"];
+
+describe("starting a mailbox connection", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.test");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("returns to the dashboard with a message when the keys are missing", async () => {
+    for (const key of KEYS) vi.stubEnv(key, "");
+    for (const connect of [connectGmail, connectOutlook]) {
+      const res = await connect();
+      expect(res.headers.get("location")).toBe(
+        "https://app.test/dashboard?connect=unavailable",
+      );
+    }
+  });
+
+  it("goes to the provider when the keys are set", async () => {
+    for (const key of KEYS) vi.stubEnv(key, "set");
+    expect((await connectGmail()).headers.get("location")).toContain("accounts.google.com");
+    expect((await connectOutlook()).headers.get("location")).toContain("login.microsoftonline.com");
+  });
+});

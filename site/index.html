@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unify: ask your inbox anything</title>
+    <meta name="description" content="Unify searches Gmail and Outlook together and links every answer to the email it came from. Built by Lokesh Mallagi. Try the demo, no sign-in needed." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Unify: ask your inbox anything" />
+    <meta property="og:description" content="Search Gmail and Outlook together, with every answer linked to the email it came from. Try the demo, no sign-in needed." />
+    <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/" />
+    <meta property="og:image" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg: #eef2f8; --ink: #0c1424; --soft: #475269; --line: #cbd4e3; --blue: #1b5bd7; --blue-dark: #1447ad; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { background: var(--bg); color: var(--ink); font: 400 18px/1.55 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+      a { color: var(--blue); text-underline-offset: 3px; }
+      a:hover { color: var(--blue-dark); }
+      :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+      h1, h2, h3 { line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+
+      header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+      .brand i { width: 14px; height: 14px; border-radius: 4px; background: #3b82f6; }
+      nav { display: flex; gap: 28px; font-size: 16px; }
+      nav a { color: var(--ink); text-decoration: none; padding: 6px 0; }
+      nav a:hover { text-decoration: underline; }
+
+      .hero { padding: 56px 0 0; }
+      h1 { font-size: clamp(44px, 7.4vw, 88px); letter-spacing: -.04em; line-height: 1; }
+      .lead { font-size: 21px; color: var(--soft); max-width: 36em; margin: 22px 0 34px; text-wrap: pretty; }
+      form { display: flex; gap: 8px; max-width: 720px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+      form:focus-within { border-color: var(--blue); }
+      input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; padding: 10px 14px; }
+      input:focus { outline: none; }
+      input::placeholder { color: #66718a; }
+      .btn { display: inline-block; border: 0; border-radius: 9px; background: var(--blue); color: #fff; font: inherit; font-weight: 500; padding: 12px 22px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+      .btn:hover { background: var(--blue-dark); color: #fff; }
+      .try { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 18px; font-size: 16px; }
+      .note { color: var(--soft); font-size: 16px; margin-top: 14px; }
+      .shot { display: block; margin-top: 52px; border-radius: 14px; overflow: hidden; background: #08090a; }
+      .shot img { display: block; width: 100%; height: auto; }
+
+      .choices { padding: 104px 0; }
+      h2 { font-size: clamp(30px, 4vw, 44px); max-width: 18em; }
+      dl { margin-top: 40px; border-top: 1px solid var(--line); }
+      dl div { display: grid; grid-template-columns: 5fr 7fr; gap: 12px 48px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+      dt { font-weight: 700; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+      dd { color: var(--soft); max-width: 38em; }
+      .more { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+      #call { background: var(--ink); color: #fff; padding: 88px 0; }
+      #call p { color: #b9c5da; max-width: 34em; margin: 20px 0 32px; font-size: 20px; }
+      #call .btn { background: #fff; color: var(--ink); }
+      #call .btn:hover { background: #d7e3fa; }
+      #call .btn:focus-visible { outline-color: #8ab4ff; }
+      #call .note { font-size: 16px; margin: 28px 0 0; }
+
+      @media (max-width: 700px) {
+        .wrap { padding: 0 20px; }
+        nav { gap: 18px; }
+        .hero { padding-top: 32px; }
+        .lead { font-size: 19px; margin-bottom: 26px; }
+        form { flex-direction: column; }
+        .try { flex-direction: column; }
+        .try a { display: inline-block; padding: 6px 0; }
+        .shot { margin-top: 36px; }
+        .choices { padding: 72px 0; }
+        dl div { grid-template-columns: 1fr; }
+        #call { padding: 64px 0; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand"><i></i>Unify</div>
+        <nav aria-label="Main">
+          <a href="demo/">Demo</a>
+          <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">Code</a>
+          <a href="#call">Set up a call</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <h1>Ask your inbox anything.</h1>
+          <p class="lead">Unify searches Gmail and Outlook together, answers in plain English, and links every answer to the email it came from.</p>
+          <form action="demo/" id="ask">
+            <input name="q" aria-label="Ask the sample inbox a question" maxlength="500" autocomplete="off" placeholder="Ask about the sample inbox" />
+            <button class="btn" type="submit">Open the demo</button>
+          </form>
+          <ul class="try" aria-label="Example questions">
+            <li><a href="demo/#q=What%20did%20Stripe%20say%20about%20the%20failed%20payment%3F">What did Stripe say about the failed payment?</a></li>
+            <li><a href="demo/#q=When%20is%20my%20flight%3F">When is my flight?</a></li>
+            <li><a href="demo/#q=What%20are%20the%20renewal%20terms%3F">What are the renewal terms?</a></li>
+          </ul>
+          <p class="note">The demo uses made-up emails, so there's nothing to sign in to.</p>
+          <a class="shot" href="demo/#q=What%20did%20Stripe%20say%20about%20the%20failed%20payment%3F"><picture><source media="(max-width: 700px)" srcset="app-phone.png" width="780" height="1240" /><img src="app.png" width="2240" height="1240" alt="The Unify demo answering a question about a failed payment, with the source emails listed underneath" /></picture></a>
+        </div>
+      </section>
+
+      <section class="choices">
+        <div class="wrap">
+          <h2>Three product choices, and what each one cost</h2>
+          <dl>
+            <div>
+              <dt>Every answer shows its sources</dt>
+              <dd>People need a way to check what an AI says about their own email, so each answer links to the messages it used. That took extra design and prompt work.</dd>
+            </div>
+            <div>
+              <dt>Each mailbox starts with 500 emails</dt>
+              <dd>This keeps the first sync quick and the AI cost predictable. In return, this version doesn't cover your full history.</dd>
+            </div>
+            <div>
+              <dt>The public version is a demo</dt>
+              <dd>Letting anyone connect Gmail means passing a Google security review built for funded companies. I made a demo on sample data instead, and the code that connects real mailboxes is on GitHub.</dd>
+            </div>
+          </dl>
+          <p class="more">
+            <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform/blob/main/docs/case-study.md">Read the case study</a>
+            <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">See the code</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="call">
+        <div class="wrap">
+          <h2>Let me walk you through it</h2>
+          <p>I'm Lokesh Mallagi, a product manager. I planned Unify, wrote the spec and built it. On a 15-minute call I'll show you around and explain how connecting a real Gmail or Outlook account works.</p>
+          <a class="btn" href="https://www.linkedin.com/in/lokeshmallagi">Message me on LinkedIn</a>
+          <p class="note">The full app isn't open to the public yet, so please don't send me any passwords or email logins.</p>
+        </div>
+      </section>
+    </main>
+    <script>
+      // The question goes after # so it stays in the visitor's browser.
+      document.querySelector("#ask").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = e.target.q.value.trim();
+        location.href = "demo/" + (q ? "#q=" + encodeURIComponent(q) : "");
+      });
+    </script>
+  </body>
+</html>

@@ -1,20 +1,11 @@
 import type { Provider } from "@prisma/client";
 
-const CONFIG: Record<Provider, { label: string; dot: string; text: string; ring: string }> = {
-  GMAIL: {
-    label: "Gmail",
-    dot: "bg-provider-gmail",
-    text: "text-provider-gmail",
-    ring: "ring-provider-gmail/30",
-  },
-  OUTLOOK: {
-    label: "Outlook",
-    dot: "bg-provider-outlook",
-    text: "text-provider-outlook",
-    ring: "ring-provider-outlook/30",
-  },
+const CONFIG: Record<Provider, { label: string; color: string }> = {
+  GMAIL: { label: "Gmail", color: "bg-[#fde8e6] text-[#a3231b]" },
+  OUTLOOK: { label: "Outlook", color: "bg-[#dfeafd] text-[#12479f]" },
 };
 
+/** Fixed width, so whatever follows it lines up from row to row. */
 export function ProviderBadge({
   provider,
   className = "",
@@ -22,13 +13,12 @@ export function ProviderBadge({
   provider: Provider;
   className?: string;
 }) {
-  const c = CONFIG[provider];
+  const { label, color } = CONFIG[provider];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono text-2xs font-medium uppercase tracking-wide ring-1 ring-inset ${c.text} ${c.ring} bg-bg-overlay ${className}`}
+      className={`inline-block w-16 shrink-0 rounded-md py-0.5 text-center text-xs font-medium ${color} ${className}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />
-      {c.label}
+      {label}
     </span>
   );
 }

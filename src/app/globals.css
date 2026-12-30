@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html,
@@ -14,43 +14,68 @@
 
   body {
     @apply bg-bg text-fg antialiased;
-    font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
   }
 
-  /* Thin, unobtrusive scrollbars to match the dense aesthetic. */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: theme("colors.border.strong") transparent;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+
+  :focus-visible {
+    outline: 3px solid theme("colors.accent.DEFAULT");
+    outline-offset: 2px;
   }
-  *::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-border-strong;
-  }
-  *::-webkit-scrollbar-track {
-    background: transparent;
+
+  .on-blue :focus-visible {
+    outline-color: theme("colors.marker.DEFAULT");
   }
 
   ::selection {
-    background: theme("colors.accent.muted");
+    background: theme("colors.marker.DEFAULT");
     color: theme("colors.fg.DEFAULT");
+  }
+
+  dialog::backdrop {
+    background: rgb(12 20 36 / 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  .focus-ring {
-    @apply outline-none ring-1 ring-accent/60 ring-offset-0;
+  .shell {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
   }
 
-  /* Subtle grid texture for the landing / empty states. */
-  .grid-bg {
-    background-image:
-      linear-gradient(theme("colors.border.subtle") 1px, transparent 1px),
-      linear-gradient(90deg, theme("colors.border.subtle") 1px, transparent 1px);
-    background-size: 32px 32px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent);
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-base font-medium transition-colors disabled:cursor-default disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-hover;
+  }
+  .btn-marker {
+    @apply bg-marker text-fg hover:bg-marker-hover;
+  }
+  .btn-plain {
+    @apply border border-border bg-bg-raised text-fg hover:border-border-strong hover:bg-bg-subtle;
+  }
+
+  /* The highlighter: marks the words in an email that an answer came from. */
+  .marked {
+    @apply animate-swipe text-fg;
+    background: linear-gradient(theme("colors.marker.DEFAULT"), theme("colors.marker.DEFAULT")) no-repeat 0 0 / 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    border-radius: 3px;
+    padding: 0.1em 0.2em;
   }
 }

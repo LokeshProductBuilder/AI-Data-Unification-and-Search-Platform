@@ -3,8 +3,8 @@ import type { AccountSummary } from "@/app/api/accounts/route";
 export interface EmptyInbox {
   title: string;
   detail: string;
-  /** Offer to connect these providers. */
-  connect: AccountSummary["provider"][];
+  /** Offer to connect this provider. */
+  connect: AccountSummary["provider"] | null;
   syncing: boolean;
 }
 
@@ -16,41 +16,34 @@ export function emptyInbox(
   filter: "ALL" | AccountSummary["provider"],
 ): EmptyInbox {
   const shown = accounts.filter((a) => filter === "ALL" || a.provider === filter);
-  const base = { connect: [], syncing: false };
+  const base = { connect: null, syncing: false };
 
-  if (shown.length === 0) {
-    return filter === "ALL"
-      ? {
-          ...base,
-          title: "Connect your first mailbox",
-          detail: "Your emails will show up here, ready to search. Access is read-only.",
-          connect: ["GMAIL", "OUTLOOK"],
-        }
-      : {
-          ...base,
-          title: `No ${NAME[filter]} mailbox connected`,
-          detail: "Connect one to see its emails here.",
-          connect: [filter],
-        };
+  if (filter !== "ALL" && shown.length === 0) {
+    return {
+      ...base,
+      title: `No ${NAME[filter]} mailbox connected`,
+      detail: "Connect one to see its emails here.",
+      connect: filter,
+    };
   }
   if (shown.some((a) => a.syncStatus === "SYNCING" || a.syncStatus === "IDLE")) {
     return {
       ...base,
-      title: "Fetching your emails",
-      detail: "The first sync brings in up to 500 emails. They'll appear here on their own.",
+      title: "Getting your emails",
+      detail: "The first time brings in up to 500. They'll appear here on their own, so there's nothing to press.",
       syncing: true,
     };
   }
   if (shown.some((a) => a.syncStatus === "FAILED")) {
     return {
       ...base,
-      title: "The last sync didn't finish",
-      detail: "Press Re-sync to try again. If it keeps failing, disconnect the mailbox and connect it again.",
+      title: "We couldn't get your emails",
+      detail: "Press “Check for new mail” to try again. If it keeps failing, disconnect the mailbox and connect it again.",
     };
   }
   return {
     ...base,
     title: "No emails yet",
-    detail: "This mailbox is empty. New mail will appear after the next sync.",
+    detail: "This mailbox is empty. Press “Check for new mail” when something arrives.",
   };
 }

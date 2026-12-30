@@ -6,6 +6,7 @@ import { EmailDetail } from "@/components/email-detail";
 import { ProviderBadge } from "@/components/provider-badge";
 import { formatEmailDate, displaySender } from "@/lib/format";
 import { SaveButton, SearchHistory } from "@/components/search-history";
+import { SearchIcon } from "@/components/icons";
 import { parseAnswerCitations } from "@/lib/citations";
 
 type StreamEvent =
@@ -28,14 +29,21 @@ async function fetchSearches(): Promise<SearchHistoryItem[] | null> {
   }
 }
 
-export function SearchBar() {
+const SUGGESTIONS = [
+  "What bills do I have coming up?",
+  "Do I have any trips booked?",
+  "What have I ordered recently?",
+];
+
+/** `suggest` offers example questions, once there is email to ask about. */
+export function SearchBar({ suggest }: { suggest: boolean }) {
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState("");
   const [sources, setSources] = useState<SearchCitation[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [activeSource, setActiveSource] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [asked, setAsked] = useState("");
   const [searches, setSearches] = useState<SearchHistoryItem[]>([]);
   const [focused, setFocused] = useState(false);
@@ -43,7 +51,6 @@ export function SearchBar() {
   const closeEmail = useCallback(() => setOpenEmailId(null), []);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const request = useRef<AbortController | null>(null);
-  const sourceRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   const loadSearches = async () => {
     const latest = await fetchSearches();
@@ -67,14 +74,6 @@ export function SearchBar() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: q, saved }),
     });
-
-  // Scroll to and briefly highlight the source behind a clicked [n] citation.
-  const jumpToSource = (index: number) => {
-    const el = sourceRefs.current[index - 1];
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    setActiveSource(index);
-  };
 
   // Keyboard shortcuts: "/" or ⌘K / Ctrl+K focuses search.
   useEffect(() => {
@@ -104,7 +103,7 @@ export function SearchBar() {
     setError(null);
     setAnswer("");
     setSources([]);
-    setActiveSource(null);
+    setShowAll(false);
     setOpen(true);
     setQuery(text);
     setAsked(q);
@@ -158,87 +157,113 @@ export function SearchBar() {
     setOpen(false);
     setAnswer("");
     setSources([]);
-    setActiveSource(null);
+    setShowAll(false);
     setError(null);
     setQuery("");
     inputRef.current?.focus();
   };
 
   const isSaved = searches.some((s) => s.saved && s.query === asked);
+  const segments = parseAnswerCitations(answer);
+  const cited = new Set(segments.map((seg) => (seg.type === "citation" ? seg.index : 0)));
+  // Lead with the emails the answer used. The rest stay one click away.
+  const shownSources = sources
+    .map((source, i) => ({ source, number: i + 1 }))
+    .filter(({ number }) => showAll || cited.has(number));
 
   return (
-    <div className="border-b border-border bg-bg-subtle">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void ask(query);
-        }}
-        onFocus={() => setFocused(true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") (document.activeElement as HTMLElement).blur();
-        }}
-        className="relative px-4 py-3"
-      >
-        <div className="group flex items-center gap-3 rounded-lg border border-border bg-bg-raised px-3.5 py-2.5 transition-colors focus-within:border-accent/60 focus-within:shadow-glow">
-          <SearchGlyph streaming={streaming} />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ask anything about your email: “what did Stripe say about the failed payment?”"
-            className="min-w-0 flex-1 bg-transparent text-sm text-fg placeholder:text-fg-faint focus:outline-none"
-            aria-label="Ask about your email"
-            maxLength={500}
-            autoComplete="off"
-          />
-          {!open && query.length === 0 && (
-            <kbd className="pointer-events-none hidden shrink-0 items-center gap-0.5 rounded border border-border bg-bg-overlay px-1.5 py-0.5 font-mono text-2xs text-fg-subtle sm:inline-flex">
-              ⌘K
-            </kbd>
+    <>
+      <div className="on-blue bg-accent text-white">
+        <div className={`shell ${open ? "pb-6 pt-2" : "pb-10 pt-6 sm:pb-14 sm:pt-10"}`}>
+          {!open && (
+            <h1 className="mb-5 text-4xl font-bold leading-none tracking-tighter sm:mb-7 sm:text-6xl">
+              Ask your inbox anything.
+            </h1>
           )}
-          {open && (
-            <button
-              type="button"
-              onClick={reset}
-              className="shrink-0 rounded px-1.5 py-0.5 font-mono text-2xs text-fg-subtle hover:text-fg"
-            >
-              clear
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={streaming || query.trim().length === 0}
-            className="shrink-0 rounded-md bg-accent px-3 py-1.5 font-mono text-2xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void ask(query);
+            }}
+            onFocus={() => setFocused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") (document.activeElement as HTMLElement).blur();
+            }}
+            className="relative"
           >
-            {streaming ? "Searching…" : "Ask"}
-          </button>
+            <div className="flex items-center gap-2 rounded-xl bg-bg-raised p-2 pl-4 text-fg focus-within:ring-4 focus-within:ring-marker">
+              <span className="hidden text-fg-subtle sm:block">
+                <SearchIcon />
+              </span>
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Ask about your email"
+                className="min-w-0 flex-1 bg-transparent py-2 text-lg placeholder:text-fg-subtle focus:outline-none sm:px-2"
+                aria-label="Ask about your email"
+                maxLength={500}
+                autoComplete="off"
+              />
+              {open && (
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="shrink-0 rounded-md px-2 py-2 text-fg-muted hover:text-fg"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={streaming || query.trim().length === 0}
+                className="btn btn-primary shrink-0 px-5"
+              >
+                {streaming ? "Searching…" : "Ask"}
+              </button>
+            </div>
+            {focused && !open && query === "" && searches.length > 0 && (
+              <SearchHistory
+                searches={searches}
+                onPick={ask}
+                onToggleSaved={(s) => setSaved(s.query, !s.saved)}
+                onRemove={(s) =>
+                  changeSearches(`/api/searches/${s.id}`, { method: "DELETE" })
+                }
+                onClearRecent={() =>
+                  changeSearches("/api/searches", { method: "DELETE" })
+                }
+              />
+            )}
+          </form>
+
+          {suggest && !open && (
+            <ul aria-label="Example questions" className="mt-4 flex flex-wrap gap-2">
+              {SUGGESTIONS.map((question) => (
+                <li key={question}>
+                  <button
+                    type="button"
+                    onClick={() => ask(question)}
+                    className="rounded-lg bg-accent-hover px-3.5 py-2 text-left hover:bg-fg"
+                  >
+                    {question}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {focused && !open && query === "" && searches.length > 0 && (
-          <SearchHistory
-            searches={searches}
-            onPick={ask}
-            onToggleSaved={(s) => setSaved(s.query, !s.saved)}
-            onRemove={(s) =>
-              changeSearches(`/api/searches/${s.id}`, { method: "DELETE" })
-            }
-            onClearRecent={() =>
-              changeSearches("/api/searches", { method: "DELETE" })
-            }
-          />
-        )}
-      </form>
+      </div>
 
       {open && (
-        <div className="animate-fade-in px-4 pb-4">
-          <div className="rounded-lg border border-border bg-bg-raised">
-            <div className="border-b border-border-subtle px-4 py-3">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-mono text-2xs uppercase tracking-widest text-accent-bright">
-                  Answer
-                </span>
+        <div className="shell pt-6 sm:pt-8">
+          <section aria-label="Answer" className="animate-rise rounded-2xl bg-bg-raised">
+            <div className="p-5 sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="pt-1.5 font-medium text-fg-muted">{asked}</h2>
                 <SaveButton
                   showText
                   saved={isSaved}
@@ -247,104 +272,98 @@ export function SearchBar() {
                 />
               </div>
               {error ? (
-                <p className="text-sm text-red-400">{error}</p>
+                <p role="alert" className="mt-2 text-lg text-danger">{error}</p>
+              ) : streaming && answer === "" ? (
+                <p role="status" className="mt-2 text-lg text-fg-muted">
+                  Looking through your emails…
+                </p>
               ) : (
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">
-                  {parseAnswerCitations(answer).map((seg, i) => {
+                <p
+                  data-testid="answer"
+                  className="mt-2 max-w-3xl whitespace-pre-wrap text-pretty text-lg leading-relaxed sm:text-xl sm:leading-relaxed"
+                >
+                  {segments.map((seg, i) => {
                     if (seg.type === "text") {
                       return <span key={i}>{seg.value}</span>;
                     }
-                    const hasSource =
-                      seg.index >= 1 && seg.index <= sources.length;
-                    if (!hasSource) {
+                    const source = sources[seg.index - 1];
+                    if (!source) {
                       return <span key={i}>{`[${seg.index}]`}</span>;
                     }
                     return (
                       <button
                         key={i}
                         type="button"
-                        onClick={() => jumpToSource(seg.index)}
-                        className="mx-0.5 inline-flex -translate-y-px items-center rounded bg-accent/15 px-1 align-baseline font-mono text-2xs font-medium text-accent-bright transition-colors hover:bg-accent/30"
-                        aria-label={`Jump to source ${seg.index}`}
+                        onClick={() => setOpenEmailId(source.id)}
+                        className="mx-0.5 inline-block min-w-6 rounded bg-marker px-1.5 text-center text-base font-bold leading-6 hover:bg-marker-hover"
+                        aria-label={`Open email ${seg.index}`}
                       >
                         {seg.index}
                       </button>
                     );
                   })}
-                  {streaming && (
-                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle" />
-                  )}
                 </p>
               )}
             </div>
 
-            {sources.length > 0 && (
-              <div className="px-4 py-3">
-                <div className="mb-2 font-mono text-2xs uppercase tracking-widest text-fg-subtle">
-                  {sources.length} sources
-                </div>
-                <ol className="space-y-1">
-                  {sources.map((s, i) => (
-                    <li
-                      key={s.id}
-                      ref={(el) => {
-                        sourceRefs.current[i] = el;
-                      }}
-                      className={`rounded text-2xs transition-colors ${
-                        activeSource === i + 1
-                          ? "bg-accent/10 ring-1 ring-accent/40"
-                          : ""
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenEmailId(s.id)}
-                        className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-bg-overlay"
-                      >
-                        <span className="w-5 shrink-0 text-right font-mono text-fg-faint">
-                          {i + 1}
-                        </span>
-                        <ProviderBadge provider={s.provider} className="shrink-0" />
-                        <span className="w-20 shrink-0 truncate text-fg-muted sm:w-40">
-                          {displaySender(s.fromName, s.fromEmail)}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-fg">
-                          {s.subject || "(no subject)"}
-                        </span>
-                        <span className="shrink-0 font-mono tabular-nums text-fg-subtle">
-                          {formatEmailDate(s.receivedAt)}
-                        </span>
-                        <span className="w-12 shrink-0 text-right font-mono tabular-nums text-fg-faint">
-                          {(s.similarity * 100).toFixed(0)}%
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+            {!streaming && sources.length > 0 && (
+              <div className="border-t border-border-subtle p-3 sm:px-6 sm:py-5">
+                {shownSources.length > 0 && (
+                  <>
+                    <h3 className="px-2 font-bold">
+                      {showAll ? "Emails that were checked" : "Where this came from"}
+                    </h3>
+                    <ol className="mt-1">
+                      {shownSources.map(({ source: s, number }) => (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onClick={() => setOpenEmailId(s.id)}
+                            className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-bg-subtle"
+                          >
+                            <span
+                              className={`w-7 shrink-0 rounded text-center font-bold leading-6 ${
+                                cited.has(number) ? "bg-marker" : "text-fg-subtle"
+                              }`}
+                            >
+                              {number}
+                            </span>
+                            <span className="min-w-0 flex-1 sm:flex sm:gap-4">
+                              <span className="block truncate sm:w-40 sm:shrink-0">
+                                {displaySender(s.fromName, s.fromEmail)}
+                              </span>
+                              <span className="block min-w-0 truncate font-medium">
+                                {s.subject || "(no subject)"}
+                              </span>
+                            </span>
+                            <ProviderBadge provider={s.provider} />
+                            <span className="hidden w-20 shrink-0 text-right text-sm tabular-nums text-fg-muted sm:block">
+                              {formatEmailDate(s.receivedAt)}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+                {(showAll || shownSources.length < sources.length) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(!showAll)}
+                    className="mt-1 rounded px-2 py-1 font-medium text-accent hover:underline"
+                  >
+                    {showAll
+                      ? "Show fewer"
+                      : `Show all ${sources.length} emails that were checked`}
+                  </button>
+                )}
               </div>
             )}
-          </div>
+          </section>
         </div>
       )}
 
       {openEmailId && <EmailDetail key={openEmailId} emailId={openEmailId} onClose={closeEmail} />}
-    </div>
-  );
-}
-
-function SearchGlyph({ streaming }: { streaming: boolean }) {
-  return (
-    <svg
-      className={`h-4 w-4 shrink-0 ${streaming ? "animate-pulse text-accent" : "text-fg-subtle"}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
+    </>
   );
 }

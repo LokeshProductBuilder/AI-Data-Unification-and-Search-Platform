@@ -92,7 +92,7 @@ spending weeks on verification paperwork that would not have taught me anything 
 
 ## What I built
 
-The result is a full-stack Next.js 14 application. It uses Clerk for authentication with
+The result is a full-stack Next.js 16 application. It uses Clerk for authentication with
 Google and Microsoft, and it connects mailboxes through the Gmail API and Microsoft Graph
 with OAuth tokens that are encrypted at rest using AES-256-GCM. When an account connects, a
 retriable background job (Inngest) fetches the recent messages, generates an embedding for

@@ -23,7 +23,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 
 | Concern         | Choice                                            |
 | --------------- | ------------------------------------------------- |
-| Framework       | Next.js 14 (App Router) + TypeScript              |
+| Framework       | Next.js 16 (App Router) + TypeScript              |
 | Styling         | Tailwind CSS (dark, electric-blue, dense)         |
 | Auth            | Clerk (Google + Microsoft OAuth)                  |
 | Database        | Postgres + Prisma + pgvector                      |
@@ -51,7 +51,7 @@ unified/
 ├── prisma/
 │   └── schema.prisma            # User, ConnectedAccount, Email (+ vector(1536)), searches
 ├── src/
-│   ├── middleware.ts            # Clerk route protection
+│   ├── proxy.ts                 # Clerk route protection
 │   ├── app/
 │   │   ├── layout.tsx           # ClerkProvider, fonts, global shell
 │   │   ├── globals.css          # Tailwind + design tokens

@@ -7,10 +7,11 @@ export const dynamic = "force-dynamic";
 /** Remove one saved or recent question. */
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const deleted = await deleteSearch(await requireUserId(), params.id);
+    const { id } = await params;
+    const deleted = await deleteSearch(await requireUserId(), id);
     return deleted
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "Not found" }, { status: 404 });

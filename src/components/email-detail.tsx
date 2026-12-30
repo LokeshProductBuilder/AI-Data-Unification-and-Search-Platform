@@ -6,24 +6,20 @@ import { ProviderBadge } from "@/components/provider-badge";
 import { MessageSkeleton } from "@/components/skeleton";
 import { formatFullDate, displaySender } from "@/lib/format";
 
+/** Mount with `key={emailId}` so each email starts from a fresh loading state. */
 export function EmailDetail({
   emailId,
   onClose,
 }: {
-  emailId: string | null;
+  emailId: string;
   onClose: () => void;
 }) {
   const [email, setEmail] = useState<EmailDetailItem | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch the full email whenever the selected id changes.
   useEffect(() => {
-    if (!emailId) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setEmail(null);
 
     fetch(`/api/emails/${emailId}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("not ok"))))
@@ -44,15 +40,12 @@ export function EmailDetail({
 
   // Close on Escape.
   useEffect(() => {
-    if (!emailId) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [emailId, onClose]);
-
-  if (!emailId) return null;
+  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">

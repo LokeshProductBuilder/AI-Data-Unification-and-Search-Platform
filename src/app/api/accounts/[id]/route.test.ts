@@ -32,7 +32,7 @@ describe("DELETE /api/accounts/[id]", () => {
     findFirst.mockResolvedValue({ id: "acc_1", _count: { emails: 42 } });
     del.mockResolvedValue({});
 
-    const res = await DELETE(makeReq(), { params: { id: "acc_1" } });
+    const res = await DELETE(makeReq(), { params: Promise.resolve({ id: "acc_1" }) });
     expect(res.status).toBe(200);
 
     const body = await res.json();
@@ -44,7 +44,7 @@ describe("DELETE /api/accounts/[id]", () => {
     findFirst.mockResolvedValue({ id: "acc_1", _count: { emails: 0 } });
     del.mockResolvedValue({});
 
-    await DELETE(makeReq(), { params: { id: "acc_1" } });
+    await DELETE(makeReq(), { params: Promise.resolve({ id: "acc_1" }) });
 
     const queryArg = findFirst.mock.calls[0][0] as {
       where: Record<string, unknown>;
@@ -55,7 +55,7 @@ describe("DELETE /api/accounts/[id]", () => {
   it("returns 404 and does not delete when the account is not the user's", async () => {
     findFirst.mockResolvedValue(null);
 
-    const res = await DELETE(makeReq(), { params: { id: "acc_1" } });
+    const res = await DELETE(makeReq(), { params: Promise.resolve({ id: "acc_1" }) });
     expect(res.status).toBe(404);
     expect(del).not.toHaveBeenCalled();
   });

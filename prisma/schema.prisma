@@ -55,15 +55,13 @@ model SearchEntry {
   @@index([userId, saved, lastUsedAt])
 }
 
-/// Counts searches in the current minute and day. Kept apart from the history so that
+/// Counts searches in the current window. Kept apart from the history so that
 /// clearing the history doesn't reset the limit.
 model SearchRateLimit {
   userId      String   @id
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   windowStart DateTime
   count       Int
-  dayStart    DateTime @default(now())
-  dayCount    Int      @default(0)
 }
 
 model ConnectedAccount {

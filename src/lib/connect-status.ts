@@ -24,6 +24,10 @@ const NOTICES = {
     tone: "error",
     message: "The sign-in didn't finish. Please try connecting again.",
   },
+  unavailable: {
+    tone: "info",
+    message: "Connecting this kind of mailbox isn't switched on yet. Please check back soon.",
+  },
   error: {
     tone: "error",
     message: "We couldn't connect that mailbox. Please try again.",

@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AccountSummary } from "@/app/api/accounts/route";
 import { AccountsPanel } from "@/components/accounts-panel";
+import { ConnectFirst } from "@/components/connect-first";
+import { CloseIcon } from "@/components/icons";
 import { SearchBar } from "@/components/search-bar";
 import { EmailList } from "@/components/email-list";
 import type { ConnectNotice } from "@/lib/connect-status";
 
 const NOTICE_COLOR: Record<ConnectNotice["tone"], string> = {
-  success: "text-emerald-400",
-  info: "text-fg-muted",
-  error: "text-red-400",
+  success: "bg-[#d9f2e3]",
+  info: "bg-bg-overlay",
+  error: "bg-[#fde8e6] text-danger",
 };
 
 export function Dashboard({
@@ -52,40 +54,44 @@ export function Dashboard({
     return () => clearInterval(t);
   }, [anySyncing, refreshAccounts]);
 
+  const banner = notice && (
+    <div className="shell pt-6">
+      <div
+        role={notice.tone === "error" ? "alert" : "status"}
+        className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 ${NOTICE_COLOR[notice.tone]}`}
+      >
+        <span className="font-medium">{notice.message}</span>
+        <button
+          onClick={() => setNotice(null)}
+          aria-label="Dismiss message"
+          className="rounded p-1 hover:bg-black/5"
+        >
+          <CloseIcon />
+        </button>
+      </div>
+    </div>
+  );
+
+  if (accounts.length === 0) {
+    return (
+      <>
+        {banner}
+        <ConnectFirst />
+      </>
+    );
+  }
+
   return (
     <>
-      {accounts.length > 0 && (
-        <div className="border-b border-border bg-bg-subtle px-4 py-2.5">
-          <AccountsPanel
-            accounts={accounts}
-            setAccounts={setAccounts}
-            refresh={refreshAccounts}
-            onError={(message) => setNotice({ tone: "error", message })}
-          />
-        </div>
-      )}
-
-      {notice && (
-        <div
-          role={notice.tone === "error" ? "alert" : "status"}
-          className="flex items-center justify-between gap-3 border-b border-border bg-bg-raised px-4 py-2"
-        >
-          <span className={`text-sm ${NOTICE_COLOR[notice.tone]}`}>
-            {notice.message}
-          </span>
-          <button
-            onClick={() => setNotice(null)}
-            aria-label="Dismiss message"
-            className="rounded px-1.5 py-0.5 font-mono text-2xs text-fg-subtle transition-colors hover:bg-bg-overlay hover:text-fg"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      <SearchBar />
-
-      <main className="flex-1">
+      <SearchBar suggest={accounts.some((a) => a.emailCount > 0)} />
+      {banner}
+      <main className="shell grid flex-1 content-start items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <AccountsPanel
+          accounts={accounts}
+          setAccounts={setAccounts}
+          refresh={refreshAccounts}
+          onError={(message) => setNotice({ tone: "error", message })}
+        />
         <EmailList
           accounts={accounts}
           revision={accounts.map((a) => `${a.id}:${a.emailCount}`).join()}

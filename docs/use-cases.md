@@ -67,12 +67,12 @@ their trigger, flow, and outcome. These map directly to the requirements in the
 
 ---
 
-## UC-5: Re-sync to pick up new mail
+## UC-5: Check for new mail
 
 **Actor:** Existing user returning after a few days.
 **Trigger:** Wants the latest messages reflected.
 **Flow:**
-1. User clicks **Re-sync**.
+1. User clicks **Check for new mail**.
 2. Sync jobs are queued per account; statuses show **Syncing…**.
 3. New messages are fetched, embedded, and added.
 

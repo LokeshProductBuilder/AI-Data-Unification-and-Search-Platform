@@ -5,58 +5,57 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Near-black surfaces
         bg: {
-          DEFAULT: "#08090a",
-          subtle: "#0c0d0f",
-          raised: "#121316",
-          overlay: "#16181c",
+          DEFAULT: "#eef2f8",
+          subtle: "#f5f7fb",
+          raised: "#ffffff",
+          overlay: "#e4eaf4",
         },
         border: {
-          DEFAULT: "#1f2125",
-          subtle: "#191b1f",
-          strong: "#2a2d33",
+          DEFAULT: "#cbd4e3",
+          subtle: "#e1e7f1",
+          strong: "#9dacc4",
         },
         fg: {
-          DEFAULT: "#e6e8eb",
-          muted: "#9ba1a8",
-          subtle: "#6b7178",
-          faint: "#474c52",
+          DEFAULT: "#0c1424",
+          muted: "#475269",
+          subtle: "#5b667d",
         },
-        // Electric blue accent ramp
         accent: {
-          DEFAULT: "#3b82f6",
-          bright: "#4f9bff",
-          hover: "#1d6fff",
-          muted: "#1e3a8a",
-          soft: "#0f1d3d",
+          DEFAULT: "#1b5bd7",
+          hover: "#1447ad",
+          soft: "#d6e3fb",
         },
-        provider: {
-          gmail: "#ea4335",
-          outlook: "#0a84ff",
+        marker: {
+          DEFAULT: "#ffe14d",
+          hover: "#ffd61f",
         },
+        danger: "#b3261e",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
-      },
-      fontSize: {
-        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
-      },
-      boxShadow: {
-        glow: "0 0 0 1px rgba(59,130,246,0.4), 0 0 24px -4px rgba(59,130,246,0.35)",
       },
       keyframes: {
-        "fade-in": {
-          from: { opacity: "0", transform: "translateY(2px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
+        rise: {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        "slide-in": {
+          from: { transform: "translateX(32px)", opacity: "0" },
+          to: { transform: "none", opacity: "1" },
+        },
+        swipe: {
+          from: { backgroundSize: "0% 100%" },
+          to: { backgroundSize: "100% 100%" },
         },
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
       },
       animation: {
-        "fade-in": "fade-in 0.15s ease-out",
+        rise: "rise 0.25s ease-out",
+        "slide-in": "slide-in 0.2s ease-out",
+        swipe: "swipe 0.5s 0.2s ease-out both",
         shimmer: "shimmer 1.5s infinite",
       },
     },

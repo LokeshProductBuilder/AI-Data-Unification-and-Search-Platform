@@ -1,25 +1,18 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { dark } from "@clerk/ui/themes";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const sans = Inter({
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "Unify",
+  title: "Unify: ask your inbox anything",
   description:
-    "Your personal data platform. Connect Gmail and Outlook, search your email with Claude.",
+    "Search Gmail and Outlook together, with every answer linked to the email it came from.",
 };
 
 export default function RootLayout({
@@ -28,18 +21,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body className="min-h-screen font-sans">
         <ClerkProvider
           afterSignOutUrl="/"
           appearance={{
-            theme: dark,
             variables: {
-              colorPrimary: "#3b82f6",
-              colorBackground: "#0c0d0f",
-              colorInput: "#121316",
-              colorForeground: "#e6e8eb",
-              borderRadius: "0.5rem",
+              colorPrimary: "#1b5bd7",
+              colorForeground: "#0c1424",
+              colorMutedForeground: "#475269",
+              fontFamily: "var(--font-sans), system-ui, sans-serif",
+              borderRadius: "0.625rem",
             },
           }}
         >

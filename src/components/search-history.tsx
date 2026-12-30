@@ -1,4 +1,5 @@
 import type { SearchHistoryItem } from "@/types";
+import { CloseIcon, StarIcon } from "@/components/icons";
 
 /** Saved and recent questions, shown under the empty search box. */
 export function SearchHistory({
@@ -23,21 +24,19 @@ export function SearchHistory({
     <div
       // Keep focus in the search box so clicking here doesn't close the list.
       onMouseDown={(e) => e.preventDefault()}
-      className="absolute inset-x-4 top-full z-30 -mt-1 max-h-80 animate-fade-in overflow-y-auto rounded-lg border border-border-strong bg-bg-raised py-1.5 shadow-2xl"
+      className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 animate-rise overflow-y-auto rounded-xl border border-border bg-bg-raised py-2 text-fg shadow-xl"
     >
       {groups.map(
         ({ label, items }) =>
           items.length > 0 && (
             <section key={label} aria-label={`${label} searches`}>
-              <div className="flex items-center justify-between px-3.5 py-1">
-                <h3 className="font-mono text-2xs uppercase tracking-widest text-fg-subtle">
-                  {label}
-                </h3>
+              <div className="flex items-center justify-between px-4 py-1.5 text-sm text-fg-muted">
+                <h3 className="font-bold">{label}</h3>
                 {label === "Recent" && (
                   <button
                     type="button"
                     onClick={onClearRecent}
-                    className="rounded px-1 font-mono text-2xs text-fg-subtle hover:text-fg"
+                    className="rounded px-1 hover:text-fg hover:underline"
                   >
                     Clear recent
                   </button>
@@ -45,10 +44,7 @@ export function SearchHistory({
               </div>
               <ul>
                 {items.map((s) => (
-                  <li
-                    key={s.id}
-                    className="flex items-center gap-1 px-2 hover:bg-bg-overlay"
-                  >
+                  <li key={s.id} className="flex items-center gap-1 px-2 hover:bg-bg-subtle">
                     <SaveButton
                       saved={s.saved}
                       label={s.query}
@@ -57,7 +53,7 @@ export function SearchHistory({
                     <button
                       type="button"
                       onClick={() => onPick(s.query)}
-                      className="min-w-0 flex-1 truncate py-1.5 text-left text-sm text-fg-muted hover:text-fg"
+                      className="min-w-0 flex-1 truncate py-2.5 text-left"
                     >
                       {s.query}
                     </button>
@@ -65,9 +61,9 @@ export function SearchHistory({
                       type="button"
                       onClick={() => onRemove(s)}
                       aria-label={`Remove “${s.query}”`}
-                      className="rounded px-1.5 py-0.5 font-mono text-2xs text-fg-faint hover:text-red-400"
+                      className="rounded-md p-2 text-fg-subtle hover:text-danger"
                     >
-                      ✕
+                      <CloseIcon />
                     </button>
                   </li>
                 ))}
@@ -96,13 +92,13 @@ export function SaveButton({
       onClick={onClick}
       aria-pressed={saved}
       aria-label={`Save “${label}”`}
-      title={saved ? "Remove from saved" : "Save this search"}
-      className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-2xs transition-colors ${
-        saved ? "text-accent-bright" : "text-fg-subtle hover:text-fg"
+      title={saved ? "Remove from saved" : "Save this question"}
+      className={`flex shrink-0 items-center gap-1.5 rounded-md p-2 font-medium transition-colors hover:bg-bg ${
+        saved ? "text-accent" : "text-fg-muted hover:text-fg"
       }`}
     >
-      {saved ? "★" : "☆"}
-      {showText && (saved ? " Saved" : " Save")}
+      <StarIcon filled={saved} />
+      {showText && (saved ? "Saved" : "Save")}
     </button>
   );
 }

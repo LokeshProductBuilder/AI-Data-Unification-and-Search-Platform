@@ -3,741 +3,255 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Unify: ask your inbox anything (demo)</title>
-    <meta name="description" content="Search Gmail and Outlook together and get answers that link to the exact emails. Try it on a sample inbox, no sign-in needed." />
+    <title>Unify: ask your inbox anything</title>
+    <meta name="description" content="Unify searches Gmail and Outlook together and links every answer to the email it came from. Built by Lokesh Mallagi. Try the demo, no sign-in needed." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Unify: ask your inbox anything" />
-    <meta property="og:description" content="Search Gmail and Outlook together and get answers that link to the exact emails. Try the demo, no sign-in needed." />
+    <meta property="og:description" content="Search Gmail and Outlook together, with every answer linked to the email it came from. Try the demo, no sign-in needed." />
     <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/" />
     <meta property="og:image" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3C/svg%3E" />
+    <link rel="icon" href="icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
     <style>
-      :root {
-        --bg: #08090a; --bg-subtle: #0c0d0f; --bg-raised: #121316; --bg-overlay: #16181c;
-        --border: #1f2125; --border-subtle: #191b1f; --border-strong: #2a2d33;
-        --fg: #e6e8eb; --fg-muted: #9ba1a8; --fg-subtle: #6b7178; --fg-faint: #474c52;
-        --accent: #3b82f6; --accent-bright: #4f9bff; --accent-hover: #1d6fff;
-        --gmail: #ea4335; --outlook: #0a84ff; --emerald: #34d399;
-      }
+      :root { --bg: #eef2f8; --ink: #0c1424; --soft: #475269; --line: #cbd4e3; --blue: #1b5bd7; --blue-dark: #1447ad; --marker: #ffe14d; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { background: var(--bg); color: var(--fg); font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-      button { font-family: inherit; }
-      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
-      ::selection { background: #1e3a8a; }
-      *::-webkit-scrollbar { width: 8px; height: 8px; }
-      *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+      html { scroll-behavior: smooth; }
+      body { background: var(--bg); color: var(--ink); font: 400 18px/1.55 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+      a { color: var(--blue); text-underline-offset: 3px; }
+      a:hover { color: var(--blue-dark); }
+      button { font: inherit; border: 0; cursor: pointer; }
+      ::selection { background: var(--marker); color: var(--ink); }
+      :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+      h1, h2, h3 { line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+      .btn { display: inline-block; border-radius: 9px; background: var(--marker); color: var(--ink); font-weight: 700; padding: 12px 22px; text-decoration: none; white-space: nowrap; }
+      .btn:hover { background: #ffd61f; color: var(--ink); }
 
-      .demo-flag { background: linear-gradient(90deg, #0f1d3d, transparent);
-        border-bottom: 1px solid var(--border); padding: 5px 16px;
-        font-family: "JetBrains Mono"; font-size: 11px; color: var(--accent-bright); }
-      .demo-flag b { color: var(--fg); }
+      .hero { background: var(--blue); color: #fff; padding-bottom: 88px; }
+      .hero :focus-visible { outline-color: var(--marker); }
+      header { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; letter-spacing: -.02em; }
+      nav { display: flex; gap: 28px; font-size: 17px; font-weight: 500; }
+      nav a, nav a:hover { color: #fff; text-decoration: none; padding: 6px 0; }
+      nav a:hover { text-decoration: underline; }
+      h1 { font-size: clamp(46px, 8vw, 104px); letter-spacing: -.05em; line-height: .95; margin: 28px 0 44px; }
+      .scene { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; }
+      .lead { font-size: 21px; line-height: 1.45; text-wrap: pretty; }
+      form { display: flex; gap: 8px; background: #fff; border-radius: 13px; padding: 8px; margin: 26px 0 14px; }
+      form:focus-within { box-shadow: 0 0 0 4px var(--marker); }
+      input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; padding: 10px 12px; }
+      input:focus, .hero input:focus-visible { outline: none; }
+      input::placeholder { color: var(--ink); opacity: 1; }
+      input:focus::placeholder { color: transparent; }
+      .try { display: flex; flex-wrap: wrap; gap: 8px; }
+      .try button { background: var(--blue-dark); color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 16px; }
+      .try button:hover { background: var(--ink); }
+      .try button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+      .reply { min-height: 132px; margin-top: 30px; font-size: 25px; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; transition: opacity .25s; }
+      .reply b { padding: 2px 8px; border-radius: 5px; background: var(--marker); color: var(--ink); font-size: 18px; letter-spacing: 0; }
 
-      .topbar { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--border); }
-      .brand { display: flex; align-items: center; gap: 8px; }
-      .logo { height: 10px; width: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 0 1px rgba(59,130,246,.4), 0 0 24px -4px rgba(59,130,246,.6); }
-      .brand-name { font-family: "JetBrains Mono"; font-size: 14px; font-weight: 500; }
-      .beta { margin-left: 4px; background: var(--bg-raised); color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-      .avatar { height: 28px; width: 28px; border-radius: 999px; background: linear-gradient(135deg, #1d6fff, #6d28d9); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; }
+      .mail { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; list-style: none; }
+      .mail li { position: relative; background: #fff; color: var(--ink); border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.5; transition: opacity .4s; }
+      .mail h2 { font-size: 15px; letter-spacing: 0; line-height: 1.4; }
+      .mail small { float: right; font-size: 13px; color: var(--soft); }
+      .mail p { color: var(--soft); }
+      .searching .mail li, .mail li { opacity: .3; }
+      .mail li.hit { opacity: 1; }
+      .mail li.hit::after { content: attr(data-n); position: absolute; top: -8px; left: -8px; min-width: 26px; border-radius: 5px; background: var(--marker); font-weight: 700; line-height: 26px; text-align: center; }
+      mark { color: inherit; background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 0 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 1px 2px; border-radius: 3px; }
+      .hit mark { color: var(--ink); background-size: 100% 100%; transition: background-size .7s .25s ease-out; }
 
-      .accounts { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-      .acct { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--bg-raised); padding: 6px 10px; border-radius: 6px; }
-      .acct .email { color: var(--fg-muted); font-size: 11px; }
-      .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 2px 6px; font-family: "JetBrains Mono"; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; background: var(--bg-overlay); }
-      .badge.gmail { color: var(--gmail); box-shadow: inset 0 0 0 1px rgba(234,67,53,.3); }
-      .badge.outlook { color: var(--outlook); box-shadow: inset 0 0 0 1px rgba(10,132,255,.3); }
-      .dot { height: 6px; width: 6px; border-radius: 999px; }
-      .dot.gmail { background: var(--gmail); } .dot.outlook { background: var(--outlook); }
-      .status { font-family: "JetBrains Mono"; font-size: 11px; color: var(--emerald); }
-      .status .faint { color: var(--fg-faint); }
-      .spacer { margin-left: auto; display: flex; gap: 8px; }
-      .btn-ghost { border: 1px solid var(--border); background: var(--bg-raised); color: var(--fg-muted); font-family: "JetBrains Mono"; font-size: 11px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
-      .btn-ghost.fg { color: var(--fg); }
-      .btn-ghost:hover { border-color: var(--border-strong); color: var(--fg); }
+      .product { padding: 104px 0 0; }
+      h2 { font-size: clamp(32px, 4.6vw, 54px); letter-spacing: -.035em; max-width: 17em; }
+      .product p { color: var(--soft); font-size: 20px; max-width: 36em; margin: 18px 0 36px; }
+      .shot { display: block; border-radius: 16px; overflow: hidden; background: var(--blue); }
+      .shot img { display: block; width: 100%; height: auto; }
 
-      .search-wrap { position: relative; background: var(--bg-subtle); border-bottom: 1px solid var(--border); padding: 12px 16px; }
-      .search-box { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); background: var(--bg-raised); padding: 10px 14px; border-radius: 10px; transition: border-color .15s, box-shadow .15s; }
-      .search-box:focus-within { border-color: rgba(59,130,246,.6); box-shadow: 0 0 0 1px rgba(59,130,246,.25), 0 0 24px -4px rgba(59,130,246,.35); }
-      .search-icon { color: var(--fg-subtle); display: flex; }
-      .search-box:focus-within .search-icon { color: var(--accent); }
-      #q { flex: 1; background: transparent; border: none; outline: none; color: var(--fg); font-size: 13px; font-family: inherit; }
-      #q::placeholder { color: var(--fg-faint); }
-      kbd { border: 1px solid var(--border); background: var(--bg-overlay); color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-      .ask-btn { background: var(--accent); color: #fff; border: none; font-family: "JetBrains Mono"; font-size: 11px; font-weight: 500; padding: 7px 13px; border-radius: 6px; cursor: pointer; }
-      .ask-btn:hover { background: var(--accent-hover); }
-      .ask-btn:disabled { opacity: .4; cursor: default; }
+      .choices { padding: 112px 0; }
+      dl { margin-top: 40px; border-top: 1px solid var(--line); }
+      dl div { display: grid; grid-template-columns: 5fr 7fr; gap: 12px 48px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+      dt { font-weight: 700; font-size: 23px; line-height: 1.25; letter-spacing: -.015em; }
+      dd { color: var(--soft); max-width: 38em; }
+      .more { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
 
-      .chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-      .chip { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-muted); background: var(--bg-raised); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-      .chip:hover { border-color: var(--border-strong); color: var(--fg); }
+      #call { background: var(--marker); padding: 96px 0; }
+      #call p { max-width: 34em; margin: 20px 0 32px; font-size: 20px; }
+      #call .btn { background: var(--ink); color: #fff; padding: 15px 26px; }
+      #call .btn:hover { background: var(--blue-dark); }
+      #call .btn:focus-visible { outline-color: var(--ink); }
+      #call .note { font-size: 16px; margin: 28px 0 0; }
 
-      .trace { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-subtle); padding: 12px 2px 0; display: none; }
-      .trace.open { display: block; }
-      .trace .line { display: flex; align-items: center; gap: 8px; padding: 1px 0; }
-      .trace .ok { color: var(--emerald); }
-      .trace .run { color: var(--accent-bright); }
-
-      .answer-card { margin-top: 12px; border: 1px solid var(--border); background: var(--bg-raised); border-radius: 10px; display: none; }
-      .answer-card.open { display: block; animation: fade .15s ease-out; }
-      @keyframes fade { from { opacity: 0; transform: translateY(3px);} to {opacity:1; transform:none;} }
-      .answer-body { padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
-      .label { font-family: "JetBrains Mono"; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
-      .label.accent { color: var(--accent-bright); } .label.subtle { color: var(--fg-subtle); }
-      #answerText { font-size: 13px; line-height: 1.6; color: var(--fg); white-space: pre-wrap; }
-      #answerText mark { background: rgba(59,130,246,.20); color: var(--fg); border-radius: 2px; padding: 0 2px; }
-      .plain.cite { color: var(--accent-bright); font-weight: 600; padding: 0 2px; }
-      .caret { display:inline-block; width:7px; height:15px; background:var(--accent); vertical-align:-2px; animation: blink 1s steps(1) infinite; }
-      @keyframes blink { 50% { opacity: 0; } }
-      .sources { padding: 12px 16px; }
-      .src-row { width: 100%; text-align: left; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-size: 11px; padding: 3px 0; cursor: pointer; }
-      .src-num { width: 18px; text-align: right; font-family: "JetBrains Mono"; color: var(--fg-faint); }
-      .src-sender { width: 150px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .src-subj { flex: 1; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .src-meta { font-family: "JetBrains Mono"; color: var(--fg-subtle); }
-
-      .inbox-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 16px; }
-      .inbox-title { display: flex; align-items: center; gap: 8px; }
-      .filters { display: flex; gap: 2px; border: 1px solid var(--border); background: var(--bg-raised); padding: 2px; border-radius: 6px; }
-      .filter { font-family: "JetBrains Mono"; font-size: 11px; padding: 4px 8px; border-radius: 4px; color: var(--fg-muted); background: none; border: none; cursor: pointer; }
-      .filter.active { background: rgba(59,130,246,.15); color: var(--accent-bright); }
-
-      .row { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); width: 100%; background: none; border-left: none; border-right: none; border-top: none; text-align: left; cursor: pointer; }
-      .row:hover { background: var(--bg-subtle); }
-      .row .sender { width: 176px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .row .sender.unread { font-weight: 600; color: var(--fg); } .row .sender.read { color: var(--fg-muted); }
-      .row .mid { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .row .subj { color: var(--fg); } .row .subj.unread { font-weight: 600; }
-      .row .snippet { color: var(--fg-subtle); margin-left: 8px; }
-      .row .date { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-subtle); white-space: nowrap; }
-
-      .drawer-overlay { position: fixed; inset: 0; z-index: 50; display: none; }
-      .drawer-overlay.open { display: flex; justify-content: flex-end; }
-      .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(2px); animation: fade .15s; }
-      .drawer { position: relative; height: 100%; width: 100%; max-width: 640px; background: var(--bg-raised); border-left: 1px solid var(--border); display: flex; flex-direction: column; animation: slidein .18s ease-out; }
-      @keyframes slidein { from { transform: translateX(20px); opacity: .6; } to { transform: none; opacity: 1; } }
-      .drawer-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 20px; }
-      .drawer-close { background: none; border: none; color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
-      .drawer-close:hover { background: var(--bg-overlay); color: var(--fg); }
-      .drawer-content { flex: 1; overflow-y: auto; padding: 16px 20px; }
-      .drawer-subject { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 10px 0; }
-      .meta { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); padding: 12px 0; margin: 8px 0 16px; font-family: "JetBrains Mono"; font-size: 11px; display: grid; gap: 6px; }
-      .meta-row { display: flex; gap: 12px; }
-      .meta-row dt { width: 48px; color: var(--fg-faint); text-transform: uppercase; }
-      .meta-row dd { color: var(--fg-muted); }
-      .body { font-size: 13px; line-height: 1.7; color: var(--fg-muted); white-space: pre-wrap; }
-
-      .modal-overlay { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
-      .modal-overlay.open { display: flex; }
-      .modal { position: relative; width: 100%; max-width: 420px; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 12px; padding: 20px; animation: fade .15s; z-index: 1; }
-      .modal h3 { font-size: 15px; margin-bottom: 4px; }
-      .modal p { font-size: 12px; color: var(--fg-muted); line-height: 1.5; }
-      .modal .provider-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-      .scopes { list-style: none; margin: 14px 0; display: grid; gap: 8px; }
-      .scopes li { font-size: 12px; color: var(--fg-muted); display: flex; gap: 8px; align-items: center; }
-      .scopes li::before { content: "✓"; color: var(--emerald); font-size: 11px; }
-      .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-      .btn-primary { background: var(--accent); color: #fff; border: none; font-size: 12px; font-family: "JetBrains Mono"; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-      .btn-primary:hover { background: var(--accent-hover); }
-      .progress { height: 6px; background: var(--bg-overlay); border-radius: 999px; overflow: hidden; margin: 16px 0 10px; }
-      .progress > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
-      .sync-step { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-muted); min-height: 16px; }
-
-      .history { position: absolute; left: 16px; right: 16px; top: 62px; z-index: 30; max-height: 320px; overflow-y: auto; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 10px; padding: 6px 0; box-shadow: 0 24px 48px rgba(0,0,0,.6); }
-      .history[hidden] { display: none; }
-      .history-head { display: flex; justify-content: space-between; padding: 4px 14px; font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: .1em; }
-      .history-row { display: flex; align-items: center; padding: 0 8px; }
-      .history-row:hover { background: var(--bg-overlay); }
-      .history-row .pick { flex: 1; min-width: 0; text-align: left; font-size: 13px; padding: 7px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .plain { background: none; border: none; color: var(--fg-muted); font: inherit; cursor: pointer; padding: 3px 7px; border-radius: 4px; }
-      .plain:hover { color: var(--fg); }
-      .plain.src-row { font-size: 11px; padding: 4px 6px; }
-      .plain.src-row:hover { background: var(--bg-overlay); }
-      .star { font-family: "JetBrains Mono"; font-size: 12px; }
-      .star[aria-pressed="true"] { color: var(--accent-bright); }
-      .answer-head { display: flex; justify-content: space-between; align-items: flex-start; }
-
-      .top-actions { display: flex; align-items: center; gap: 12px; }
-      dialog { margin: auto; width: calc(100% - 32px); max-width: 440px; color: var(--fg); background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 12px; padding: 20px; }
-      dialog::backdrop { background: rgba(0,0,0,.6); }
-      dialog h3 { font-size: 15px; margin-bottom: 4px; }
-      dialog p { font-size: 12px; color: var(--fg-muted); line-height: 1.5; }
-      dialog label, dialog legend { display: block; font-size: 12px; margin: 14px 0 6px; }
-      dialog fieldset { border: none; }
-      dialog textarea { width: 100%; min-height: 84px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px; font: inherit; font-size: 13px; }
-      .choices { display: flex; gap: 16px; }
-      dialog .choices label { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--fg-muted); }
-      dialog a { color: var(--accent-bright); font-size: 12px; }
-      dialog .modal-actions { align-items: center; }
-
-      button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 1px; }
-
-      @media (max-width: 640px) {
-        kbd { display: none; }
-        #q, dialog textarea { font-size: 16px; } /* Smaller text makes iPhones zoom in. */
-        .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
-        .chip { white-space: nowrap; flex-shrink: 0; }
-        .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 16px; }
-        .row .sender { width: auto; }
-        .row .mid { grid-column: 1 / -1; }
-        .row .date { grid-area: 1 / 3; }
-        .plain.src-row { font-size: 12px; padding: 7px 4px; }
-        .src-sender { width: 84px; }
-        .src-meta { display: none; }
+      @media (max-width: 960px) {
+        .scene { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+        .reply { min-height: 0; }
       }
-      @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-
-      .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bg-overlay); border: 1px solid var(--border-strong); color: var(--fg); font-size: 12px; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: all .2s; z-index: 70; font-family: "JetBrains Mono"; }
-      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (max-width: 700px) {
+        .wrap { padding: 0 20px; }
+        nav { gap: 18px; font-size: 16px; }
+        nav a:nth-child(2) { display: none; }
+        h1 { margin: 20px 0 26px; }
+        .lead { font-size: 19px; }
+        .hero { padding-bottom: 56px; }
+        form { flex-direction: column; }
+        form .btn { text-align: center; }
+        .reply { font-size: 22px; min-height: 120px; margin-top: 24px; }
+        .mail { grid-template-columns: 1fr; }
+        .mail li:not(.hit) { display: none; }
+        .product { padding-top: 72px; }
+        .choices { padding: 80px 0; }
+        dl div { grid-template-columns: 1fr; }
+        #call { padding: 72px 0; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
     </style>
   </head>
   <body>
-    <div class="demo-flag">
-      <b>Demo with a made-up inbox.</b> No sign-in, and nothing you type leaves this page.
-    </div>
-
-    <div class="topbar">
-      <div class="brand"><span class="logo"></span><span class="brand-name">unify</span><span class="beta">demo</span></div>
-      <div class="top-actions">
-        <button class="btn-ghost fg" id="feedbackBtn" type="button">Give feedback</button>
-        <div class="avatar" aria-hidden="true">L</div>
-      </div>
-    </div>
-
-    <div class="accounts" id="accounts"></div>
-
-    <div class="search-wrap">
-      <form id="searchForm" class="search-box" autocomplete="off">
-        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
-        <input id="q" aria-label="Ask about the sample inbox" maxlength="500" placeholder="Ask anything about this inbox…" />
-        <kbd id="kbd">⌘K</kbd>
-        <button class="ask-btn" id="askBtn" type="submit">Ask</button>
-      </form>
-      <div class="history" id="history" hidden></div>
-
-      <div class="chips" id="chips"></div>
-      <div class="trace" id="trace"></div>
-
-      <div class="answer-card" id="answerCard">
-        <div class="answer-body">
-          <div class="answer-head">
-            <div class="label accent">Answer</div>
-            <button class="plain star" id="saveBtn" type="button"></button>
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <header>
+            <div class="brand"><img src="icon-light.svg" width="28" height="28" alt="" />Unify</div>
+            <nav aria-label="Main">
+              <a href="demo/">Demo</a>
+              <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">Code</a>
+              <a href="#call">Set up a call</a>
+            </nav>
+          </header>
+          <h1>Ask your inbox anything.</h1>
+          <div class="scene">
+            <div>
+              <p class="lead">Unify searches Gmail and Outlook together, answers in plain English, and shows you the email each answer came from.</p>
+              <form action="demo/" id="ask">
+                <input name="q" aria-label="Ask the sample inbox a question" maxlength="500" autocomplete="off" placeholder="Did my payment fail?" />
+                <button class="btn" type="submit">Try the demo</button>
+              </form>
+              <div class="try" role="group" aria-label="Example questions">
+                <button type="button" aria-pressed="true">Failed payment</button>
+                <button type="button" aria-pressed="false">My flight</button>
+                <button type="button" aria-pressed="false">Renewal terms</button>
+              </div>
+              <p class="reply" id="reply">Yes, your card ending in 4242 was declined.&nbsp;<b>1</b> Dana offered to switch the invoice to ACH.&nbsp;<b>2</b></p>
+            </div>
+            <ul class="mail" aria-label="Sample emails">
+            <li class="hit" data-n="1"><small>Gmail</small><h2>Stripe</h2>Action needed: your payment failed<p><mark>The card ending in 4242 was declined</mark> due to insufficient funds.</p></li>
+            <li><small>Outlook</small><h2>Sarah Chen</h2>1:1 tomorrow: agenda?<p>I'd like to align on roadmap priorities for next quarter.</p></li>
+            <li><small>Outlook</small><h2>Priya Nair</h2>Renewal terms for next year<p><mark>We've held pricing flat on a 12-month term and added the extra seats</mark> you asked about.</p></li>
+            <li class="hit" data-n="2"><small>Outlook</small><h2>Dana Whitfield</h2>Re: invoice<p><mark>Happy to switch this invoice over to ACH</mark> before the next retry.</p></li>
+            <li><small>Outlook</small><h2>Amazon</h2>Your order has shipped<p>Your USB-C hub is expected to arrive Thursday.</p></li>
+            <li><small>Gmail</small><h2>United Airlines</h2>Your trip is confirmed<p>Confirmation ABC123. <mark>Departs SJC 8:05 AM on <span data-day="9">Friday</span></mark>.</p></li>
+            <li><small>Gmail</small><h2>GitHub</h2>[unify] CI passed on main<p>All checks have passed for the latest push to main.</p></li>
+            <li><small>Outlook</small><h2>DocuSign</h2>Please sign: Mutual NDA<p>This signing link expires in 14 days.</p></li>
+            </ul>
           </div>
-          <div id="answerText"></div>
-        </div>
-        <div class="sources">
-          <div class="label subtle" id="sourcesLabel">Sources</div>
-          <div id="sourcesList"></div>
         </div>
       </div>
-    </div>
 
-    <div class="inbox-head">
-      <div class="inbox-title">
-        <span class="mono" style="font-size:11px;color:var(--fg-subtle);text-transform:uppercase;letter-spacing:.16em;">Inbox</span>
-        <span class="mono" id="count" style="font-size:11px;color:var(--fg-faint);"></span>
-      </div>
-      <div class="filters">
-        <button class="filter active" data-f="ALL">All</button>
-        <button class="filter" data-f="gmail">Gmail</button>
-        <button class="filter" data-f="outlook">Outlook</button>
-      </div>
-    </div>
-
-    <div id="rows"></div>
-
-    <div class="drawer-overlay" id="drawer">
-      <div class="backdrop" id="backdrop"></div>
-      <aside class="drawer">
-        <div class="drawer-head">
-          <span class="mono" style="font-size:11px;color:var(--fg-subtle);text-transform:uppercase;letter-spacing:.16em;">Message</span>
-          <button class="drawer-close" id="drawerClose">Esc ✕</button>
+      <section class="product">
+        <div class="wrap">
+          <h2>Two inboxes, one place to ask</h2>
+          <p>This is the demo. Its emails are made up, so there's nothing to sign in to and nothing to set up.</p>
+          <a class="shot" href="demo/#q=What%20did%20Stripe%20say%20about%20the%20failed%20payment%3F"><picture><source media="(max-width: 700px)" srcset="app-phone.png" width="780" height="1240" /><img src="app.png" width="2240" height="1400" alt="The Unify demo answering a question about a failed payment, with the emails it used listed underneath" /></picture></a>
         </div>
-        <div class="drawer-content" id="drawerContent"></div>
-      </aside>
-    </div>
+      </section>
 
-    <div class="modal-overlay" id="modal">
-      <div class="backdrop" id="modalBackdrop"></div>
-      <div class="modal" id="modalBox"></div>
-    </div>
-
-    <dialog id="feedback" aria-labelledby="feedbackTitle">
-      <h3 id="feedbackTitle">What did you think?</h3>
-      <p>Be blunt, it helps. This page can't send anything by itself, so copy your answer and send it to whoever shared the link.</p>
-      <label for="feedbackText">What confused you, or what would you change?</label>
-      <textarea id="feedbackText" maxlength="2000"></textarea>
-      <fieldset>
-        <legend>Would you use this on your own email?</legend>
-        <div class="choices">
-          <label><input type="radio" name="use" value="Yes" /> Yes</label>
-          <label><input type="radio" name="use" value="Maybe" /> Maybe</label>
-          <label><input type="radio" name="use" value="No" /> No</label>
-        </div>
-      </fieldset>
-      <div class="modal-actions">
-        <a id="feedbackGithub" href="#" target="_blank" rel="noopener" style="margin-right:auto">Post publicly on GitHub</a>
-        <button class="btn-ghost" id="feedbackClose" type="button">Close</button>
-        <button class="btn-primary" id="feedbackCopy" type="button">Copy</button>
-      </div>
-    </dialog>
-
-    <div class="toast" id="toast" role="status"></div>
-
-    <script>
-      const EMAILS = [
-        {p:"outlook",from:"Sarah Chen",email:"sarah@acme.com",subj:"Search launch: clear to ramp to 100%?",snip:"Metrics look healthy and the rollback plan is in. Are we go to ramp search to everyone Monday?",ago:0,unread:true,body:"Hi,\n\nThe search metrics look healthy and Ravi's rollback plan is now in the launch checklist. Unless you see a blocker, I think we're clear to ramp natural-language search to 100% of users on Monday. Shout if not.\n\nSarah"},
-        {p:"gmail",from:"Stripe",email:"billing@stripe.com",subj:"ACH payment cleared: invoice #INV-2043",snip:"The ACH payment Dana set up has cleared. Your Pro plan is paid through the next cycle.",ago:0,unread:false,body:"The ACH payment for invoice #INV-2043 has cleared. Thanks for switching payment methods. Your Pro plan is now paid through the next billing cycle on {day:34}."},
-        {p:"gmail",from:"GitHub",email:"noreply@github.com",subj:"[unify] PR #142 merged: incremental sync",snip:"Merged to main: incremental sync only fetches mail newer than the last cursor.",ago:1,unread:false,body:"Pull request #142 'Add incremental sync so re-syncs only fetch new mail' was merged into main by you.\n\nAfter the first backfill, syncs now use lastSyncedAt as a cursor. 6 new tests added."},
-        {p:"outlook",from:"Maria Gomez",email:"maria@brightpath.io",subj:"Re: product demo, thanks!",snip:"Great demo. SSO looks solid. Sending a short security questionnaire to finish review.",ago:1,unread:true,body:"Hi,\n\nThank you for the demo yesterday. The team was impressed, especially with search and the Okta SSO flow. I'm sending over a short security questionnaire so we can wrap up our review and move to a trial.\n\nBest,\nMaria"},
-        {p:"gmail",from:"Amplitude",email:"insights@amplitude.com",subj:"Activation up 9% after clickable citations",snip:"The week clickable citations shipped, activation rose 9% and cited-source clicks jumped.",ago:2,unread:false,body:"Weekly insight: in the week clickable [n] citations shipped, activation rose 9% and the cited-source click rate more than doubled. Users who click a source are far more likely to run a second search."},
-        {p:"outlook",from:"Ravi Patel",email:"ravi@acme.com",subj:"Rollback plan added to launch checklist",snip:"Added the rollback steps you asked for. Good to flip search to 100% once Sarah signs off.",ago:2,unread:false,body:"Hi,\n\nI've added the rollback plan to the launch checklist in Notion: feature flag off, drain the sync queue, and revert to keyword search if error rate spikes. Once Sarah signs off on metrics, we're good to go to 100%.\n\nRavi"},
-        {p:"gmail",from:"Sentry",email:"alerts@sentry.io",subj:"Resolved + verified: TokenRefreshError",snip:"No new TokenRefreshError events in 7 days after the refresh-rotation fix.",ago:3,unread:false,body:"Good news: the TokenRefreshError issue on /api/search has stayed quiet for 7 days following the refresh-token rotation fix. Marking it verified and closing the alert."},
-        {p:"outlook",from:"Calendar",email:"calendar@outlook.com",subj:"Reminder: Customer demo tomorrow 11:00 AM",snip:"Product demo with Maria Gomez (BrightPath) is tomorrow at 11:00 AM. She wants SSO + search.",ago:3,unread:true,body:"Reminder: 'Product demo' with Maria Gomez (BrightPath) is tomorrow, 11:00 to 11:30 AM. Noted interests: natural-language search and SAML SSO with Okta."},
-        {p:"gmail",from:"Linear",email:"notifications@linear.app",subj:"ENG-210 closed: Token refresh edge case",snip:"You closed ENG-210 'Token refresh edge case' after the Sentry issue was verified.",ago:4,unread:false,body:"Issue ENG-210 'Token refresh edge case' was moved to Done and closed by you. Linked to the resolved Sentry alert on /api/search."},
-        {p:"outlook",from:"Workday",email:"no-reply@workday.com",subj:"Reminder: submit your {quarter:0} self-review",snip:"Your {quarter:0} self-review is due Friday. It takes about 15 minutes to complete.",ago:4,unread:false,body:"A reminder that your {quarter:0} self-review is due this Friday. It should take about 15 minutes. Open the review task in Workday to get started."},
-        {p:"gmail",from:"Stripe",email:"billing@stripe.com",subj:"Action needed: your payment failed",snip:"Your payment for the Pro plan could not be processed, card ending 4242 was declined…",ago:6,unread:true,
-          body:"Hi,\n\nWe were unable to process your most recent payment for the Unify Pro subscription. The card ending in 4242 was declined due to insufficient funds.\n\nWe'll automatically retry the charge on {day:-1}. If it fails again, we'll make a final attempt on {day:3}, after which your subscription will be paused.\n\nYou can update your payment method any time from your billing settings.\n\nThanks,\nThe Stripe team"},
-        {p:"outlook",from:"Dana Whitfield",email:"dana@acme.com",subj:"Re: invoice, happy to switch you to ACH",snip:"Totally understand. I can move this invoice to ACH so you don't hit another decline…",ago:5,unread:true,
-          body:"Hey,\n\nSaw the failed charge come through. Totally understand, happy to switch this invoice over to ACH so you don't run into another card decline before the next retry.\n\nJust let me know and I'll send over the updated invoice.\n\nBest,\nDana"},
-        {p:"gmail",from:"GitHub",email:"noreply@github.com",subj:"[unify] CI passed on main",snip:"All checks have passed for commit 5a115e5: build, lint, type-check and tests are green.",ago:5,unread:false,
-          body:"All checks have passed for the latest push to main.\n\n✓ Lint\n✓ Type-check\n✓ Test (35 passed)\n✓ Build\n\nCommit: 5a115e5, test: expand coverage for env, search, and token refresh"},
-        {p:"outlook",from:"Notion",email:"team@notion.so",subj:"Your weekly workspace digest",snip:"12 pages edited, 3 new comments mention you, and 2 databases were updated this week.",ago:5,unread:false,body:"Here's what happened in your workspace this week: 12 pages edited, 3 comments mention you, 2 databases updated."},
-        {p:"gmail",from:"Vercel",email:"notifications@vercel.com",subj:"Deployment ready: unify-prod",snip:"unify-prod is live. Inspect the deployment and view build logs in your dashboard.",ago:6,unread:false,body:"Your deployment to unify-prod is ready and live. Build completed in 47s. Inspect the deployment and view build logs in your dashboard."},
-        {p:"gmail",from:"Anthropic",email:"team@anthropic.com",subj:"Your API usage summary",snip:"You used 1.2M input tokens and 340K output tokens with Claude Sonnet this week.",ago:6,unread:false,body:"Weekly usage: 1.2M input tokens, 340K output tokens on Claude Sonnet. You're well within your rate limits and monthly budget."},
-        {p:"outlook",from:"Calendar",email:"calendar@outlook.com",subj:"Invitation: Design review @ Thu 2:00 PM",snip:"Sarah invited you to 'Design review' on Thursday from 2:00–2:45 PM. Agenda attached.",ago:7,unread:true,body:"You're invited to 'Design review' on Thursday, 2:00–2:45 PM. Organized by Sarah. Agenda: search UX, empty states, and mobile layout."},
-        {p:"gmail",from:"Linear",email:"notifications@linear.app",subj:"3 issues assigned to you",snip:"ENG-204 Sync pagination, ENG-210 Token refresh edge case, ENG-218 Empty state copy.",ago:7,unread:false,body:"You have 3 open issues assigned to you: ENG-204 Sync pagination, ENG-210 Token refresh edge case, and ENG-218 Empty state copy."},
-        {p:"outlook",from:"AWS",email:"no-reply@aws.amazon.com",subj:"Your monthly bill is available",snip:"Your estimated total for {month:-1} is $214.06. RDS and S3 account for most of the change.",ago:7,unread:false,body:"Your AWS estimated bill for {month:-1} is $214.06. Largest line items: RDS ($121), S3 ($46), and data transfer ($22). This is up 8% from {month:-2}."},
-        {p:"gmail",from:"Postgres Weekly",email:"hi@postgresweekly.com",subj:"Issue #547: pgvector 0.7 and HNSW tuning",snip:"This week: HNSW vs IVFFlat benchmarks, vector quantization, and ef_search tuning tips.",ago:8,unread:false,body:"In this issue: pgvector 0.7 release notes, HNSW vs IVFFlat benchmarks, and how to tune ef_search for better recall in similarity search."},
-        {p:"outlook",from:"Priya Nair (Northwind)",email:"priya@northwind.com",subj:"Renewal terms for next year",snip:"Sharing the updated agreement for your renewal, pricing held flat on a 12-month term…",ago:9,unread:true,body:"Hi,\n\nAhead of your renewal, I'm sharing the updated agreement for next year. We've held pricing flat on a 12-month term and added the extra seats you asked about.\n\nHappy to walk through the details on a call whenever works for you.\n\nBest,\nPriya"},
-        {p:"gmail",from:"Inngest",email:"hello@inngest.com",subj:"Function 'sync-mailbox' completed",snip:"Run finished in 41s: 500 messages fetched, embedded and stored. 0 failures.",ago:10,unread:false,body:"Your background function sync-mailbox completed successfully in 41s. 500 messages fetched, embedded, and stored. 0 failures, 0 retries."},
-        {p:"gmail",from:"Sentry",email:"alerts@sentry.io",subj:"New error spike: TokenRefreshError",snip:"12 events in the last hour on /api/search, a refresh token appears to be expired.",ago:10,unread:true,body:"An error is spiking in production: TokenRefreshError on /api/search, 12 events in the last hour. Likely an expired refresh token that isn't being rotated. View the stack trace in Sentry."},
-        {p:"outlook",from:"Sarah Chen",email:"sarah@acme.com",subj:"1:1 tomorrow: agenda?",snip:"Anything you want to cover in our 1:1 tomorrow? I'd like to talk roadmap priorities.",ago:11,unread:true,body:"Hey, anything you want to cover in our 1:1 tomorrow at 3pm? On my side I'd like to align on roadmap priorities for next quarter and the search feature launch."},
-        {p:"gmail",from:"Figma",email:"no-reply@figma.com",subj:"Sarah commented on 'Search UX v2'",snip:"“Love the inline citations, can we highlight the cited email in the list too?”",ago:11,unread:false,body:"Sarah left a comment on 'Search UX v2': “Love the inline citations, can we highlight the cited email in the list too?” Reply in Figma to continue the thread."},
-        {p:"outlook",from:"Chase",email:"alerts@chase.com",subj:"Statement ready + unusual activity check",snip:"Your {month:-1} statement is ready. We flagged one charge for review, was this you?",ago:12,unread:false,body:"Your {month:-1} statement is now available. We also flagged one charge ($89.00, online electronics) for review as potentially unusual. If this was you, no action is needed."},
-        {p:"gmail",from:"United Airlines",email:"confirm@united.com",subj:"Your trip to SFO is confirmed for {day:9}",snip:"Confirmation ABC123. Departs SJC 8:05 AM, arrives SFO. Check in 24h before.",ago:13,unread:false,body:"Your flight is confirmed. Confirmation ABC123. Departs SJC 8:05 AM on {day:9}. You can check in starting 24 hours before departure."},
-        {p:"outlook",from:"Amazon",email:"ship-confirm@amazon.com",subj:"Your order has shipped",snip:"Your order of 'USB-C hub' has shipped and arrives Thursday. Track your package.",ago:13,unread:false,body:"Good news, your order of 'USB-C hub (7-in-1)' has shipped and is expected to arrive Thursday. Track your package from your orders page."},
-        {p:"gmail",from:"OpenAI",email:"team@openai.com",subj:"Usage report + text-embedding-3 update",snip:"You embedded 1,000 documents this week. Embedding latency improved by 15%.",ago:14,unread:false,body:"Weekly report: you embedded 1,000 documents with text-embedding-3-small. Average embedding latency improved 15% after our latest update."},
-        {p:"outlook",from:"DocuSign",email:"dse@docusign.net",subj:"Please sign: Mutual NDA",snip:"You have a document awaiting your signature: Mutual NDA between both parties.",ago:15,unread:true,body:"You have a document awaiting your signature: Mutual NDA. Please review and sign at your earliest convenience. This signing link expires in 14 days."},
-        {p:"gmail",from:"Zendesk",email:"support@zendesk.com",subj:"Ticket #4821 assigned to you",snip:"A customer reported that search returns no results right after connecting a new mailbox.",ago:16,unread:false,body:"Ticket #4821 has been assigned to you. A customer reports that search returns no results immediately after connecting a new mailbox. Priority: normal. Please respond within 24 hours."},
-        {p:"outlook",from:"Ramp",email:"noreply@ramp.com",subj:"3 expenses need receipts",snip:"Submit receipts for 3 transactions before Friday to stay compliant with policy.",ago:17,unread:false,body:"You have 3 transactions missing receipts. Please submit them before Friday to stay compliant with your company's expense policy."},
-        {p:"gmail",from:"Slack",email:"notifications@slack.com",subj:"5 unread mentions in #product",snip:"You were mentioned in threads about the search launch and empty-state copy.",ago:18,unread:true,body:"You have 5 unread mentions in #product. Most are in threads about the search launch timeline and the empty-state copy review."},
-        {p:"outlook",from:"Zoom",email:"no-reply@zoom.us",subj:"Recording ready: Roadmap sync",snip:"The recording and transcript for 'Roadmap sync' are ready to view.",ago:18,unread:false,body:"Your recording for 'Roadmap sync' is ready. The transcript and chat are attached. The meeting ran 38 minutes."},
-        {p:"gmail",from:"Google Calendar",email:"calendar-notification@google.com",subj:"Reminder: {quarter:1} planning offsite Friday",snip:"{quarter:1} planning offsite is Friday 9:00 AM–3:00 PM. Agenda and pre-reads attached.",ago:19,unread:true,body:"Reminder: the {quarter:1} planning offsite is this Friday, 9:00 AM–3:00 PM. Please review the pre-reads before you arrive. Agenda: roadmap, hiring, and OKRs."},
-        {p:"outlook",from:"Salesforce",email:"noreply@salesforce.com",subj:"Deal moved to Closed Won: Northwind",snip:"The Northwind opportunity ($48k ARR) was marked Closed Won by Priya.",ago:19,unread:false,body:"An opportunity you follow was updated: Northwind ($48k ARR) moved to Closed Won. Owner: Priya Nair. Close date: today."},
-        {p:"gmail",from:"Datadog",email:"alerts@datadoghq.com",subj:"Alert: p95 latency high on api-search",snip:"p95 latency on /api/search exceeded 800ms for 10 minutes, then recovered.",ago:20,unread:true,body:"Monitor triggered: p95 latency on /api/search exceeded 800ms for 10 minutes. Likely cause: an embedding API slowdown. The alert has since recovered."},
-        {p:"outlook",from:"Workday",email:"no-reply@workday.com",subj:"Open enrollment ends {day:67}",snip:"Benefits open enrollment closes {day:67}. Review and confirm your elections.",ago:20,unread:false,body:"Benefits open enrollment is now open and closes {day:67}. Please review and confirm your elections in Workday before the deadline."},
-        {p:"gmail",from:"Jira",email:"jira@atlassian.net",subj:"PROJ-118 moved to In Review",snip:"'Incremental sync: fetch only new messages' is ready for your review.",ago:21,unread:false,body:"PROJ-118 'Incremental sync: fetch only new messages' was moved to In Review and assigned to you for approval."},
-        {p:"outlook",from:"Grant (Legal)",email:"grant@northwind.com",subj:"Reviewed: MSA redlines attached",snip:"I've attached our redlines to the MSA, two changes on liability and data handling.",ago:21,unread:true,body:"Hi,\n\nOur team reviewed the MSA and attached our redlines. Two substantive changes: a liability cap and a clause on data handling and retention. Let me know if these work for you.\n\nThanks,\nGrant"},
-        {p:"gmail",from:"Twilio",email:"no-reply@twilio.com",subj:"Usage at 80% of monthly limit",snip:"Your account has used 80% of its monthly messaging quota.",ago:22,unread:false,body:"Heads up: your account has used 80% of its monthly messaging quota. Consider upgrading your plan to avoid any interruptions this month."},
-        {p:"outlook",from:"Maria Gomez",email:"maria@brightpath.io",subj:"Question about SSO / SAML setup",snip:"Can your team support SAML SSO (Okta) for our 200 users before rollout?",ago:22,unread:true,body:"Hi,\n\nBefore we roll this out to our 200 users, can you confirm you support SAML SSO with Okta? It's a hard requirement from our security team.\n\nThanks,\nMaria"},
-        {p:"gmail",from:"Google Docs",email:"comments-noreply@docs.google.com",subj:"Sarah shared '{quarter:1} OKRs' with you",snip:"Sarah shared '{quarter:1} OKRs (draft)' and left a comment for you.",ago:23,unread:false,body:"Sarah shared '{quarter:1} OKRs (draft)' with you and left a comment: 'Can you own the search activation metric this quarter?'"},
-        {p:"outlook",from:"Microsoft 365",email:"account-security@microsoft.com",subj:"New sign-in from Chrome on macOS",snip:"We noticed a new sign-in to your account. If this was you, no action is needed.",ago:23,unread:true,body:"We noticed a new sign-in to your Microsoft account from Chrome on macOS in San Jose, CA. If this was you, you can ignore this message. If not, secure your account now."},
-        {p:"gmail",from:"Amplitude",email:"insights@amplitude.com",subj:"Weekly product metrics",snip:"WAU up 6%, activation up 3%, and search is now the most-used feature.",ago:24,unread:false,body:"This week: weekly active users up 6%, activation rate up 3%, and natural-language search became the most-used feature by session count."},
-        {p:"outlook",from:"Ravi Patel",email:"ravi@acme.com",subj:"Budget approval: vector DB upgrade",snip:"Approved the $2k/mo budget for the managed pgvector upgrade. Go ahead.",ago:25,unread:true,body:"Hi,\n\nI've approved the $2,000/month budget for the managed Postgres + pgvector upgrade. Go ahead and schedule the migration, and loop me in on timing.\n\nRavi"},
-        {p:"gmail",from:"Sarah Chen",email:"sarah@acme.com",subj:"Feedback on the PRD: a few notes",snip:"Read the search PRD, strong. Two questions on success metrics and scope for v1.",ago:26,unread:true,body:"Hi,\n\nRead through the search PRD, really strong overall. Two things before we lock v1: (1) can we tighten the success metric to activation rather than raw query count, and (2) I'd cut saved searches from the first release. Otherwise ship it.\n\nSarah"},
-        {p:"outlook",from:"Okta",email:"noreply@okta.com",subj:"Your SAML SSO integration is live",snip:"The SAML app for Unify is now active. Test the login flow before enabling for users.",ago:26,unread:false,body:"Your SAML SSO integration is now active. Please run a test login before enabling it for your users. Metadata URL and certificate are in the admin console."},
-        {p:"gmail",from:"Stripe",email:"billing@stripe.com",subj:"Payment received, thanks!",snip:"We successfully charged your updated card. Your Pro plan is active again.",ago:27,unread:false,body:"Good news, we successfully processed the payment on your updated card. Your Pro plan is active again and your next invoice is scheduled for {day:4}."},
-        {p:"outlook",from:"Sentry",email:"alerts@sentry.io",subj:"Resolved: TokenRefreshError",snip:"The TokenRefreshError on /api/search is resolved after the refresh-rotation fix.",ago:27,unread:false,body:"The issue TokenRefreshError on /api/search has been marked resolved. No new events in 24 hours following the refresh-token rotation fix."},
-        {p:"gmail",from:"Calendly",email:"no-reply@calendly.com",subj:"New meeting booked: Customer demo",snip:"Maria Gomez booked a 30-min 'Product demo' for Thursday at 11:00 AM.",ago:28,unread:true,body:"A new event was scheduled: 'Product demo' with Maria Gomez (BrightPath), Thursday 11:00–11:30 AM. She noted her team wants to see search and SSO."},
-        {p:"outlook",from:"Figma",email:"no-reply@figma.com",subj:"Design handoff ready: Empty states",snip:"The empty-state and loading-skeleton designs are marked ready for development.",ago:28,unread:false,body:"The 'Empty states & loading skeletons' frames are marked ready for dev handoff. Specs and exports are attached in the Figma file."},
-        {p:"gmail",from:"Vercel",email:"notifications@vercel.com",subj:"Build failed: unify-prod",snip:"Deployment failed: missing OPENAI_API_KEY environment variable.",ago:29,unread:true,body:"Your deployment to unify-prod failed during the build step. Error: missing required environment variable OPENAI_API_KEY. Add it in Project Settings and redeploy."},
-        {p:"outlook",from:"Priya Nair (Northwind)",email:"priya@northwind.com",subj:"Signed! Looking forward to it",snip:"The agreement is fully signed, excited to get started. When can we kick off?",ago:29,unread:true,body:"Hi,\n\nThe agreement is fully signed on our end, thank you! We're excited to get started. When works for a kickoff call next week?\n\nBest,\nPriya"},
-        {p:"gmail",from:"1Password",email:"support@1password.com",subj:"You were invited to the Engineering vault",snip:"You've been granted access to the 'Engineering' vault with shared credentials.",ago:30,unread:false,body:"You have been invited to the 'Engineering' vault. It contains shared service credentials and API keys for staging. Accept the invitation to gain access."},
-        {p:"outlook",from:"LinkedIn",email:"messages-noreply@linkedin.com",subj:"Your post is performing well",snip:"Your post about building an AI email-search app reached 4,200 people this week.",ago:30,unread:false,body:"Your recent post about building an AI email-search app is performing well, with 4,200 impressions and 38 comments this week. See who engaged."},
-        {p:"gmail",from:"Notion",email:"team@notion.so",subj:"Comment: 'Launch checklist'",snip:"Ravi commented: 'Add a rollback plan before we flip search to 100%.'",ago:31,unread:true,body:"Ravi commented on 'Launch checklist': 'Add a rollback plan before we flip search to 100% of users.' Reply in Notion to continue the thread."},
-        {p:"outlook",from:"IT Helpdesk",email:"it@acme.com",subj:"Scheduled maintenance: Saturday 10 PM",snip:"Postgres will be briefly unavailable during Saturday's maintenance window.",ago:31,unread:false,body:"Heads up: there is scheduled database maintenance this Saturday from 10 PM–11 PM. The Postgres instance may be briefly unavailable during the window."}
-      ];
-
-      const $ = (s) => document.querySelector(s);
-      const esc = (t) => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-      // Sample dates are stored relative to today so the inbox never looks old.
-      function daysFromToday(n){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d; }
-      const fmt = (d, opts) => d.toLocaleDateString("en-US", opts);
-      function fillDates(text, sent){
-        return text.replace(/\{(day|month|quarter):(-?\d+)\}/g, (_, kind, value) => {
-          const n = +value;
-          if (kind === "day") return fmt(daysFromToday(n), {month:"short", day:"numeric"});
-          if (kind === "month") return fmt(new Date(sent.getFullYear(), sent.getMonth()+n, 1), {month:"long"});
-          return "Q" + ((Math.floor(sent.getMonth()/3) + n) % 4 + 1);
-        });
-      }
-      EMAILS.sort((a,b) => a.ago - b.ago);
-      for (const e of EMAILS){
-        const sent = daysFromToday(-e.ago);
-        for (const k of ["subj","snip","body"]) e[k] = fillDates(e[k], sent);
-        e.date = e.ago === 0 ? "Today" : fmt(sent, {month:"short", day:"numeric"});
-        e.fullDate = fmt(sent, {month:"long", day:"numeric", year:"numeric"});
-      }
-
-      const rowsEl = $("#rows");
-      let filter = "ALL";
-
-      const ACCOUNTS = [
-        {p:"gmail", email:"you@gmail.com"},
-        {p:"outlook", email:"you@outlook.com"},
-      ];
-
-      function badge(p){ return `<span class="badge ${p}"><span class="dot ${p}"></span>${p==="gmail"?"Gmail":"Outlook"}</span>`; }
-
-      function renderAccounts(){
-        const acctHtml = ACCOUNTS.map(a =>
-          `<div class="acct">${badge(a.p)}<span class="email mono">${a.email}</span><span class="status">Synced<span class="faint"> · ${EMAILS.filter(e=>e.p===a.p).length}</span></span></div>`
-        ).join("");
-        const btns =
-          `<button class="btn-ghost" id="resyncBtn">Re-sync</button>` +
-          `<button class="btn-ghost fg" data-connect="gmail">+ Gmail</button>` +
-          `<button class="btn-ghost fg" data-connect="outlook">+ Outlook</button>`;
-        $("#accounts").innerHTML = acctHtml + `<div class="spacer">${btns}</div>`;
-        $("#resyncBtn").addEventListener("click", () => runResync());
-        document.querySelectorAll("[data-connect]").forEach(b =>
-          b.addEventListener("click", () => openConnect(b.dataset.connect)));
-      }
-
-      function render(){
-        const list = EMAILS.filter(e => filter==="ALL" || e.p===filter);
-        $("#count").textContent = `${list.length} sample messages`;
-        rowsEl.innerHTML = list.map((e) => `
-          <button class="row" data-i="${EMAILS.indexOf(e)}">
-            ${badge(e.p)}
-            <span class="sender ${e.unread?'unread':'read'}">${e.from}</span>
-            <span class="mid"><span class="subj ${e.unread?'unread':''}">${e.subj}</span><span class="snippet">${e.snip}</span></span>
-            <span class="date">${e.date}</span>
-          </button>`).join("");
-        document.querySelectorAll(".row").forEach(r => r.addEventListener("click", () => openDrawer(+r.dataset.i)));
-      }
-
-      // Filters
-      document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => {
-        document.querySelectorAll(".filter").forEach(x => x.classList.remove("active"));
-        b.classList.add("active"); filter = b.dataset.f; render();
-      }));
-
-      // Drawer
-      function openDrawer(i){
-        const e = EMAILS[i];
-        $("#drawerContent").innerHTML = `
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">${badge(e.p)} ${e.unread?'<span style="background:rgba(59,130,246,.15);color:var(--accent-bright);font-family:JetBrains Mono;font-size:11px;padding:2px 6px;border-radius:4px;">unread</span>':''}</div>
-          <div class="drawer-subject">${e.subj}</div>
-          <dl class="meta">
-            <div class="meta-row"><dt>From</dt><dd><span style="color:var(--fg)">${e.from}</span> · ${e.email}</dd></div>
-            <div class="meta-row"><dt>Date</dt><dd>${e.fullDate}</dd></div>
+      <section class="choices">
+        <div class="wrap">
+          <h2>Three product choices, and what each one cost</h2>
+          <dl>
+            <div>
+              <dt>Every answer shows its sources</dt>
+              <dd>People need a way to check what an AI says about their own email, so each answer links to the emails it used. That took extra design and prompt work.</dd>
+            </div>
+            <div>
+              <dt>Each mailbox starts with 500 emails</dt>
+              <dd>This keeps the first sync quick and the AI cost predictable. In return, this version doesn't cover your full history.</dd>
+            </div>
+            <div>
+              <dt>The public version is a demo</dt>
+              <dd>Letting anyone connect Gmail means passing a Google security review built for funded companies. I made a demo on sample data instead, and the code that connects real mailboxes is on GitHub.</dd>
+            </div>
           </dl>
-          <div class="body">${e.body}</div>`;
-        $("#drawer").classList.add("open");
-      }
-      function closeDrawer(){ $("#drawer").classList.remove("open"); }
-      $("#backdrop").addEventListener("click", closeDrawer);
-      $("#drawerClose").addEventListener("click", closeDrawer);
+          <p class="more">
+            <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform/blob/main/docs/case-study.md">Read the case study</a>
+            <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">See the code</a>
+          </p>
+        </div>
+      </section>
 
-      // ---- Retrieval: keyword ranking over the sample inbox ----
-      const STOP = new Set("a an the is are was were be been of to for on in at and or but with your you my me i it this that about what did do does say said how when who whats tell show find any summarize summary there have has had get got can could will would should from by if so not no our we us they them he she his her its as up out all just now anyone anything email emails mail message messages inbox please give latest recent week today hi hey hello thanks thank".split(" "));
-      const RELATED = {
-        contract:["agreement","renewal","msa"], renew:["renewal"], meet:["invitation","calendar","offsite","1:1"], bug:["error"], production:["prod"], flight:["trip"], travel:["trip","flight"],
-        money:["payment","bill","budget"], expense:["receipts"], owe:["bill","payment"], invoic:["payment"], buy:["order"], packag:["shipped","order"], sign:["signature","signed"],
-      };
-      const words = (t) => t.toLowerCase().match(/[a-z0-9]+(?::\d+)?/g) || [];
-      const queryTerms = (q) => [...new Set(words(q).filter(t => !STOP.has(t) && t.length > 1))];
-      const stem = (w) => w.length > 3 ? w.replace(/(ings?|ed|es|e|s)$/, "") : w;
-      function matches(term, word){
-        const a = stem(term), b = stem(word);
-        return a === b || (a.length >= 5 && b.startsWith(a));
-      }
-      // How well a list of words answers one term: 1 directly, 0.6 through a related word.
-      function strength(term, list){
-        if (list.some(w => matches(term, w))) return 1;
-        return (RELATED[stem(term)] || []).some(r => list.some(w => stem(r) === stem(w))) ? 0.6 : 0;
-      }
-      const INDEX = EMAILS.map(e => ({ subj: words(e.subj), from: words(e.from), text: words(e.body + " " + e.snip) }));
-
-      function retrieve(q){
-        const terms = queryTerms(q);
-        // Words found in fewer emails say more about what was asked.
-        const weight = terms.map(t => {
-          const found = INDEX.filter(d => strength(t, d.subj.concat(d.from, d.text))).length;
-          return Math.log(1 + EMAILS.length / (found || 1));
-        });
-        const hits = INDEX.map((d, i) => ({
-          i, e: EMAILS[i],
-          score: terms.reduce((sum, t, k) => sum + weight[k] * (3*strength(t, d.subj) + 3*strength(t, d.from) + strength(t, d.text)), 0),
-        })).filter(h => h.score > 0).sort((a,b) => b.score - a.score || a.e.ago - b.e.ago);
-        return { terms, hits: hits.filter(h => h.score >= hits[0].score * 0.4).slice(0, 4) };
-      }
-
-      // The part of an email that best matches the question, plus what follows it.
-      function keySentences(e, terms){
-        const all = e.body.replace(/^(hi|hey|hello),?\s*/i, "").replace(/\s+/g, " ").match(/.+?(?:[.!?](?=\s|$)|$)/g).map(t => t.trim()).filter(Boolean);
-        // The sender's own name only points at the sign-off, so leave it out.
-        const topic = terms.filter(t => !strength(t, words(e.from)));
-        const score = (t) => topic.reduce((n, term) => n + strength(term, words(t)), 0);
-        let best = 0;
-        all.forEach((t, i) => { if (score(t) > score(all[best])) best = i; });
-        const three = all.slice(best, best + 3).join(" ");
-        const text = three.length <= 180 ? three : all.slice(best, best + 2).join(" ");
-        return text[0].toUpperCase() + text.slice(1);
-      }
-
-      function synthesize(hits, terms){
-        const s = [`${hits[0].e.from} (${hits[0].e.date}): ${keySentences(hits[0].e, terms)} [1]`];
-        if (hits[1]) s.push(`Also related: ${hits.slice(1).map((h, k) => `“${h.e.subj}” from ${h.e.from} [${k+2}]`).join(", ")}.`);
-        return s.join("\n\n");
-      }
-
-      // Works on plain text and escapes each piece, so no input can become markup.
-      function highlight(text, terms){
-        return text.split(/(\[\d\])/).map(part => {
-          const cite = part.match(/^\[(\d)\]$/);
-          if (cite) return `<button type="button" class="plain cite" data-cite="${cite[1]}" aria-label="Open source ${cite[1]}">[${cite[1]}]</button>`;
-          return part.split(/([A-Za-z0-9]+)/).map(w =>
-            /^[A-Za-z0-9]/.test(w) && terms.some(t => matches(t, w.toLowerCase())) ? `<mark>${w}</mark>` : esc(w)).join("");
-        }).join("");
-      }
-
-      let streaming = false;
-      let asked = "";
-
-      function runTrace(count, done){
-        const trace = $("#trace");
-        trace.classList.add("open");
-        const steps = [
-          `<span class="run">▸</span> Searching ${EMAILS.length} sample emails…`,
-          `<span class="ok">✓</span> ${count} relevant match${count===1?"":"es"} found`,
-        ];
-        trace.innerHTML = "";
-        let k = 0;
-        (function next(){
-          if (k >= steps.length){ setTimeout(done, 180); return; }
-          trace.innerHTML += `<div class="line">${steps[k]}</div>`;
-          k++; setTimeout(next, 300);
-        })();
-      }
-
-      function ask(q){
-        if (streaming) return;
-        streaming = true; $("#askBtn").disabled = true;
-        asked = q; $("#q").value = q;
-        remember(q); hideHistory(); renderSave();
-        $("#answerCard").classList.remove("open");
-        const { terms, hits } = retrieve(q);
-
-        runTrace(hits.length, () => {
-          $("#answerCard").classList.add("open");
-          const at = $("#answerText");
-          $("#sourcesList").innerHTML = "";
-
-          if (!hits.length){
-            at.textContent = "I couldn't find anything about that in this sample inbox. Try a sender like Stripe or Sarah, or a topic like payment, meeting, contract or flight.";
-            $("#sourcesLabel").textContent = "0 sources";
-            streaming = false; $("#askBtn").disabled = false;
-            return;
-          }
-
-          const pieces = synthesize(hits, terms).split(/(?<=\s)/);
-          $("#sourcesLabel").textContent = "Writing…";
-          let n = 0;
-          const tick = setInterval(() => {
-            n++;
-            at.innerHTML = highlight(pieces.slice(0, n).join(""), terms) + '<span class="caret"></span>';
-            if (n < pieces.length) return;
-            clearInterval(tick);
-            at.innerHTML = highlight(pieces.join(""), terms);
-            $("#sourcesLabel").textContent = `${hits.length} source${hits.length===1?"":"s"}`;
-            $("#sourcesList").innerHTML = hits.map((h, k) =>
-              `<button type="button" class="plain src-row" data-i="${h.i}"><span class="src-num">${k+1}</span>${badge(h.e.p)}<span class="src-sender">${h.e.from}</span><span class="src-subj">${h.e.subj}</span><span class="src-meta">${h.e.date}</span></button>`
-            ).join("");
-            document.querySelectorAll(".src-row").forEach(r => r.addEventListener("click", () => openDrawer(+r.dataset.i)));
-            document.querySelectorAll(".cite").forEach(c => c.addEventListener("click", () => openDrawer(hits[c.dataset.cite - 1].i)));
-            streaming = false; $("#askBtn").disabled = false;
-          }, 30);
-        });
-      }
-
-      // ---- Recent + saved searches, kept in this browser only ----
-      const STORE = "unify-demo-searches";
-      let searches = [];
-      try { searches = JSON.parse(localStorage.getItem(STORE)) || []; } catch { /* Start empty if storage is blocked or unreadable. */ }
-
-      function setSearches(next){
-        const recent = next.filter(s => !s.saved).slice(0, 10);
-        searches = next.filter(s => s.saved || recent.includes(s));
-        try { localStorage.setItem(STORE, JSON.stringify(searches)); } catch { /* Works for this visit only. */ }
-        renderSave(); renderHistory();
-      }
-      function remember(q){
-        const old = searches.find(s => s.q === q);
-        setSearches([{ q, saved: !!old?.saved }, ...searches.filter(s => s.q !== q)]);
-      }
-      const toggleSaved = (q) => setSearches(searches.map(s => s.q === q ? { ...s, saved: !s.saved } : s));
-
-      function renderSave(){
-        const saved = searches.some(s => s.q === asked && s.saved);
-        $("#saveBtn").setAttribute("aria-pressed", saved);
-        $("#saveBtn").textContent = saved ? "★ Saved" : "☆ Save";
-      }
-      $("#saveBtn").addEventListener("click", () => {
-        if (!searches.some(s => s.q === asked)) remember(asked);
-        toggleSaved(asked);
-      });
-
-      function renderHistory(){
-        const group = (label, saved) => {
-          const list = searches.filter(s => s.saved === saved);
-          if (!list.length) return "";
-          return `<div class="history-head"><span>${label}</span>${saved ? "" : '<button type="button" class="plain" data-act="clear">Clear recent</button>'}</div>` +
-            list.map(s => `<div class="history-row" data-q="${esc(s.q)}">
-              <button type="button" class="plain star" data-act="save" aria-pressed="${s.saved}" aria-label="Save “${esc(s.q)}”">${s.saved ? "★" : "☆"}</button>
-              <button type="button" class="plain pick" data-act="pick">${esc(s.q)}</button>
-              <button type="button" class="plain" data-act="remove" aria-label="Remove “${esc(s.q)}”">✕</button></div>`).join("");
-        };
-        $("#history").innerHTML = group("Saved", true) + group("Recent", false);
-        if (!searches.length) hideHistory();
-      }
-      function hideHistory(){ $("#history").hidden = true; }
-      function showHistory(){ $("#history").hidden = $("#q").value !== "" || !searches.length; }
-
-      $("#q").addEventListener("focus", showHistory);
-      $("#q").addEventListener("click", showHistory);
-      $("#q").addEventListener("input", showHistory);
-      $(".search-wrap").addEventListener("focusout", (e) => {
-        if (e.relatedTarget !== $("#q") && !$("#history").contains(e.relatedTarget)) hideHistory();
-      });
-      // Keep focus in the search box, so clicking the list doesn't close it first.
-      $("#history").addEventListener("mousedown", (e) => e.preventDefault());
-      $("#history").addEventListener("click", (e) => {
-        const button = e.target.closest("[data-act]");
-        if (!button) return;
-        const q = button.closest(".history-row")?.dataset.q;
-        if (button.dataset.act === "pick") return ask(q);
-        $("#q").focus(); // The list is about to be redrawn, taking its focus with it.
-        if (button.dataset.act === "save") toggleSaved(q);
-        else if (button.dataset.act === "remove") setSearches(searches.filter(s => s.q !== q));
-        else setSearches(searches.filter(s => s.saved));
-      });
-      renderHistory();
-
-      // ---- Feedback: copied by the visitor, never sent from here ----
-      const feedbackText = () => {
-        const use = document.querySelector('[name="use"]:checked')?.value;
-        return ["Feedback on the Unify demo", $("#feedbackText").value.trim(), use && `Would I use it? ${use}`].filter(Boolean).join("\n\n");
-      };
-      $("#feedbackBtn").addEventListener("click", () => $("#feedback").showModal());
-      $("#feedbackClose").addEventListener("click", () => $("#feedback").close());
-      $("#feedbackCopy").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(feedbackText());
-          $("#feedback").close();
-          toast("Copied. Paste it to whoever sent you the link.");
-        } catch {
-          $("#feedbackText").select();
-          $("#feedbackCopy").textContent = "Couldn't copy: please copy it by hand";
-        }
-      });
-      $("#feedbackGithub").addEventListener("click", (e) => {
-        const params = new URLSearchParams({ title: "Demo feedback", body: feedbackText() });
-        e.currentTarget.href = `https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform/issues/new?${params}`;
-      });
-
-      $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value.trim(); if(q) ask(q); });
-
-      // Example query chips
-      const CHIPS = [
-        "What did Stripe say about the failed payment?",
-        "When is my flight?",
-        "Summarize my AWS bill",
-        "Did CI pass on main?",
-        "When does the contract renew?",
-        "Any production errors?",
+      <section id="call">
+        <div class="wrap">
+          <h2>Let me walk you through it</h2>
+          <p>I'm Lokesh Mallagi, a product manager. I planned Unify, wrote the spec and built it. On a 15-minute call I'll show you around and explain how connecting a real Gmail or Outlook account works.</p>
+          <a class="btn" href="https://www.linkedin.com/in/lokeshmallagi">Message me on LinkedIn</a>
+          <p class="note">The full app isn't open to the public yet, so please don't send me any passwords or email logins.</p>
+        </div>
+      </section>
+    </main>
+    <script>
+      const EXAMPLES = [
+        { q: "Did my payment fail?", a: "Yes, your card ending in 4242 was declined. [1] Dana offered to switch the invoice to ACH. [2]", from: [0, 3] },
+        { q: "When is my flight?", a: "You leave San Jose at 8:05 AM on {day}. [1]", from: [5] },
+        { q: "What are the renewal terms?", a: "The price stays the same for 12 months, and the extra seats are included. [1]", from: [2] },
       ];
-      $("#chips").innerHTML = CHIPS.map(c => `<button class="chip" type="button">${c}</button>`).join("");
-      document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
-        ask(b.textContent);
-      }));
+      const form = document.querySelector("#ask"), box = form.q, reply = document.querySelector("#reply");
+      const slips = [...document.querySelectorAll(".mail li")], picks = [...document.querySelectorAll(".try button")];
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ---- Connect flow (simulated OAuth + sync) ----
-      const SCOPES = {
-        gmail: ["Read your email messages and settings", "View your email address", "Read but never send or delete"],
-        outlook: ["Read your mail", "View your basic profile", "Maintain access to sync in the background"],
-      };
-      function closeModal(){ $("#modal").classList.remove("open"); }
-      $("#modalBackdrop").addEventListener("click", closeModal);
+      // Matches the date the demo gives its sample flight.
+      const flight = new Date();
+      flight.setDate(flight.getDate() + 9);
+      const day = flight.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      document.querySelector("[data-day]").textContent = day;
 
-      function openConnect(provider){
-        const name = provider === "gmail" ? "Google" : "Microsoft";
-        $("#modalBox").innerHTML = `
-          <div class="provider-head">${badge(provider)}<h3 style="margin:0">Connect ${provider==="gmail"?"Gmail":"Outlook"}</h3></div>
-          <p><b>Unify</b> wants to access your ${name} account. In the real app, ${name} asks for your permission here. In this demo nothing is connected.</p>
-          <ul class="scopes">${SCOPES[provider].map(s=>`<li>${s}</li>`).join("")}</ul>
-          <div class="modal-actions">
-            <button class="btn-ghost" id="cancelConnect">Cancel</button>
-            <button class="btn-primary" id="allowConnect">Allow access</button>
-          </div>`;
-        $("#modal").classList.add("open");
-        $("#cancelConnect").addEventListener("click", closeModal);
-        $("#allowConnect").addEventListener("click", () => runSync(provider));
-      }
+      let current = 0, run = 0;
+      const wait = (ms) => new Promise((done) => setTimeout(done, calm ? 0 : ms));
 
-      function runSync(provider){
-        const total = 500;
-        $("#modalBox").innerHTML = `
-          <div class="provider-head">${badge(provider)}<h3 style="margin:0">Syncing ${provider==="gmail"?"Gmail":"Outlook"}</h3></div>
-          <p>Fetching messages, generating embeddings, and storing vectors.</p>
-          <div class="progress"><span id="bar"></span></div>
-          <div class="sync-step" id="syncStep">Authorizing…</div>`;
-        const bar = $("#bar"); const step = $("#syncStep");
-        const seq = [
-          {p:8, t:"Authorizing… ✓"},
-          {p:40, t:`Fetching messages… ${Math.round(total*0.4)}/${total}`},
-          {p:72, t:`Embedding with text-embedding-3-small… ${Math.round(total*0.72)}/${total}`},
-          {p:96, t:`Storing vectors in pgvector… ${total}/${total}`},
-          {p:100, t:"Done ✓"},
-        ];
-        let k = 0;
-        (function next(){
-          if (k >= seq.length){
-            closeModal();
-            toast("That's how connecting works. This demo keeps its sample inbox.");
-            return;
-          }
-          bar.style.width = seq[k].p + "%";
-          step.textContent = seq[k].t;
-          k++; setTimeout(next, 480);
-        })();
-      }
-
-      function runResync(){
-        const btn = $("#resyncBtn"); const orig = btn.textContent;
-        btn.textContent = "Syncing…"; btn.disabled = true;
-        setTimeout(() => { btn.textContent = orig; btn.disabled = false; toast("Up to date"); }, 1100);
-      }
-
-      // Toast
-      let toastTimer;
-      function toast(msg){
-        const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-        clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.classList.remove("show"), 2600);
-      }
-
-      // Shortcuts
-      window.addEventListener("keydown", (e) => {
-        if (((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k") || (e.key==="/" && !e.target.matches("input, textarea"))) { e.preventDefault(); $("#q").focus(); }
-        else if (e.key==="Escape" && !$("#feedback").open) {
-          if ($("#modal").classList.contains("open")) closeModal();
-          else if ($("#drawer").classList.contains("open")) closeDrawer();
-          else { hideHistory(); document.activeElement.blur(); }
+      async function show(n) {
+        const mine = ++run;
+        const { q, a, from } = EXAMPLES[n];
+        current = n;
+        picks.forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+        slips.forEach((s) => s.classList.remove("hit"));
+        reply.style.opacity = 0;
+        for (let i = calm ? q.length : 1; i <= q.length; i++) {
+          box.placeholder = q.slice(0, i);
+          await wait(28);
+          if (mine !== run) return;
         }
-      });
+        await wait(350);
+        if (mine !== run) return;
+        from.forEach((s, i) => { slips[s].dataset.n = i + 1; slips[s].classList.add("hit"); });
+        reply.innerHTML = a.replace("{day}", day).replace(/ \[(\d)\]/g, "&nbsp;<b>$1</b>");
+        reply.style.opacity = 1;
+      }
 
-      renderAccounts();
-      render();
+      // Plays each example once and then stops. Touching anything stops it sooner.
+      let playing = !calm;
+      (async () => {
+        for (const n of [0, 1, 2]) {
+          if (!playing) return;
+          await show(n);
+          await wait(3600);
+        }
+      })();
+      picks.forEach((b, n) => b.addEventListener("click", () => {
+        playing = false;
+        box.value = "";
+        reply.setAttribute("aria-live", "polite");
+        show(n);
+      }));
+      box.addEventListener("focus", () => { playing = false; });
+
+      // The question goes after # so it stays in the visitor's browser.
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        location.href = "demo/#q=" + encodeURIComponent(box.value.trim() || EXAMPLES[current].q);
+      });
     </script>
   </body>
 </html>

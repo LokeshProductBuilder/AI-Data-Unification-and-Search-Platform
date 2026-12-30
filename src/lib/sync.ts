@@ -28,7 +28,7 @@ export async function requestSync(
       where,
       data: {
         syncStatus: "FAILED",
-        syncError: "Couldn't start the sync. Press Re-sync to try again.",
+        syncError: "Couldn't start the sync. Press “Check for new mail” to try again.",
       },
     });
     throw err;

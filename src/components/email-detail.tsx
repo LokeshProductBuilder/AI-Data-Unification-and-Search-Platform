@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EmailDetailItem } from "@/types";
+import { CloseIcon } from "@/components/icons";
 import { ProviderBadge } from "@/components/provider-badge";
 import { MessageSkeleton } from "@/components/skeleton";
 import { formatFullDate, displaySender } from "@/lib/format";
@@ -16,7 +17,8 @@ export function EmailDetail({
 }) {
   const [email, setEmail] = useState<EmailDetailItem | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const dialog = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +29,7 @@ export function EmailDetail({
         if (!cancelled) setEmail(data.email);
       })
       .catch(() => {
-        if (!cancelled) setError("Couldn't load this email.");
+        if (!cancelled) setFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -38,108 +40,64 @@ export function EmailDetail({
     };
   }, [emailId]);
 
-  // Close on Escape.
+  // A modal dialog closes on Escape and keeps keyboard focus inside by itself.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in"
-        onClick={onClose}
-      />
-
-      {/* Drawer */}
-      <aside className="relative flex h-full w-full max-w-2xl flex-col border-l border-border bg-bg-raised shadow-2xl animate-fade-in">
-        <header className="flex items-center justify-between border-b border-border px-5 py-3">
-          <span className="font-mono text-2xs uppercase tracking-widest text-fg-subtle">
-            Message
-          </span>
-          <button
-            onClick={onClose}
-            className="rounded-md px-2 py-1 font-mono text-2xs text-fg-subtle transition-colors hover:bg-bg-overlay hover:text-fg"
-          >
-            Esc ✕
+    <dialog
+      ref={dialog}
+      aria-label="Email"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl animate-slide-in overscroll-contain bg-bg-raised text-fg"
+    >
+      <div className="min-h-full">
+        <header className="sticky top-0 flex justify-end border-b border-border-subtle bg-bg-raised px-4 py-2.5">
+          <button onClick={onClose} className="btn px-3 py-1.5 hover:bg-bg">
+            <CloseIcon />
+            Close
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto">
-          {loading && <MessageSkeleton />}
-          {error && (
-            <div className="px-5 py-16 text-center font-mono text-2xs text-red-400">
-              {error}
-            </div>
-          )}
+        {loading && <MessageSkeleton />}
+        {failed && (
+          <p role="alert" className="px-5 py-16 text-center text-danger">
+            Couldn&apos;t load this email. Close it and try again.
+          </p>
+        )}
 
-          {email && (
-            <article className="px-5 py-4">
-              <div className="mb-3 flex items-center gap-2">
-                <ProviderBadge provider={email.provider} />
-                {!email.isRead && (
-                  <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-2xs text-accent-bright">
-                    unread
-                  </span>
-                )}
-              </div>
-
-              <h1 className="text-balance text-lg font-semibold leading-snug text-fg">
-                {email.subject || "(no subject)"}
-              </h1>
-
-              <dl className="mt-4 space-y-1.5 border-y border-border-subtle py-3 font-mono text-2xs">
-                <Row label="From">
-                  <span className="text-fg">
+        {email && (
+          <article className="px-5 py-6 sm:px-8">
+            <h2 className="text-2xl font-bold leading-snug tracking-tight">
+              {email.subject || "(no subject)"}
+            </h2>
+            <div className="mt-4 flex items-start justify-between gap-4 border-b border-border-subtle pb-5">
+              <div className="min-w-0 break-words">
+                <p>
+                  <span className="font-bold">
                     {displaySender(email.fromName, email.fromEmail)}
                   </span>
                   {email.fromName && email.fromEmail && (
-                    <span className="text-fg-subtle"> · {email.fromEmail}</span>
+                    <span className="text-fg-muted"> {email.fromEmail}</span>
                   )}
-                </Row>
+                </p>
                 {email.toEmails.length > 0 && (
-                  <Row label="To">
-                    <span className="text-fg-muted">
-                      {email.toEmails.join(", ")}
-                    </span>
-                  </Row>
+                  <p className="text-fg-muted">To {email.toEmails.join(", ")}</p>
                 )}
-                <Row label="Date">
-                  <span className="text-fg-muted">
-                    {formatFullDate(email.receivedAt)}
-                  </span>
-                </Row>
-                {email.labels.length > 0 && (
-                  <Row label="Labels">
-                    <span className="text-fg-subtle">
-                      {email.labels.join(", ")}
-                    </span>
-                  </Row>
-                )}
-              </dl>
-
-              <div className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-fg-muted">
-                {email.bodyText?.trim() || email.snippet || "(no content)"}
+                <p className="text-fg-muted">{formatFullDate(email.receivedAt)}</p>
               </div>
-            </article>
-          )}
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <dt className="w-12 shrink-0 uppercase tracking-wide text-fg-faint">
-        {label}
-      </dt>
-      <dd className="min-w-0 flex-1 break-words">{children}</dd>
-    </div>
+              <ProviderBadge provider={email.provider} />
+            </div>
+            <div className="mt-6 whitespace-pre-wrap break-words leading-relaxed">
+              {email.bodyText?.trim() || email.snippet || "(no content)"}
+            </div>
+          </article>
+        )}
+      </div>
+    </dialog>
   );
 }

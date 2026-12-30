@@ -7,17 +7,13 @@ const gmail = (syncStatus: "SYNCING" | "COMPLETED" | "FAILED") => ({
 });
 
 describe("emptyInbox", () => {
-  it("offers both providers when nothing is connected", () => {
-    expect(emptyInbox([], "ALL").connect).toEqual(["GMAIL", "OUTLOOK"]);
-  });
-
   it("offers only the filtered provider when that one is missing", () => {
-    expect(emptyInbox([gmail("COMPLETED")], "OUTLOOK").connect).toEqual(["OUTLOOK"]);
+    expect(emptyInbox([gmail("COMPLETED")], "OUTLOOK").connect).toBe("OUTLOOK");
   });
 
   it("tells syncing, failed and empty mailboxes apart", () => {
     expect(emptyInbox([gmail("SYNCING")], "ALL").syncing).toBe(true);
-    expect(emptyInbox([gmail("FAILED")], "ALL").title).toContain("didn't finish");
+    expect(emptyInbox([gmail("FAILED")], "ALL").title).toContain("couldn't get");
     expect(emptyInbox([gmail("COMPLETED")], "ALL").title).toBe("No emails yet");
   });
 });

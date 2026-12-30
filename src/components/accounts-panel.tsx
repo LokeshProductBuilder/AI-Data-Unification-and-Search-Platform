@@ -1,23 +1,15 @@
 "use client";
 
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountSummary } from "@/app/api/accounts/route";
 import { ProviderBadge } from "@/components/provider-badge";
 import { formatFullDate } from "@/lib/format";
 
-const STATUS_LABEL: Record<AccountSummary["syncStatus"], string> = {
-  IDLE: "Queued",
-  SYNCING: "Syncing…",
-  COMPLETED: "Synced",
-  FAILED: "Failed",
-};
-
-const STATUS_COLOR: Record<AccountSummary["syncStatus"], string> = {
-  IDLE: "text-fg-subtle",
-  SYNCING: "text-accent-bright",
-  COMPLETED: "text-emerald-400",
-  FAILED: "text-red-400",
-};
+function statusText({ syncStatus, emailCount }: AccountSummary): string {
+  if (syncStatus === "FAILED") return "Couldn't update";
+  if (syncStatus !== "COMPLETED") return "Getting your emails…";
+  return `${emailCount.toLocaleString()} email${emailCount === 1 ? "" : "s"}`;
+}
 
 export function AccountsPanel({
   accounts,
@@ -32,19 +24,11 @@ export function AccountsPanel({
 }) {
   const [resyncing, setResyncing] = useState(false);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
+  const [asking, setAsking] = useState<AccountSummary | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const confirmDialog = useRef<HTMLDialogElement | null>(null);
 
   const disconnect = async (account: AccountSummary) => {
-    const detail =
-      account.emailCount > 0
-        ? ` This permanently deletes ${account.emailCount} stored email${
-            account.emailCount === 1 ? "" : "s"
-          }.`
-        : "";
-    const ok = window.confirm(
-      `Disconnect ${account.accountEmail}?${detail} This cannot be undone.`,
-    );
-    if (!ok) return;
-
     setDisconnectingId(account.id);
     try {
       const res = await fetch(`/api/accounts/${account.id}`, {
@@ -74,69 +58,108 @@ export function AccountsPanel({
     }
   };
 
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {accounts.map((a) => (
-        <div
-          key={a.id}
-          className="flex items-center gap-2 rounded-md border border-border bg-bg-raised px-2.5 py-1.5"
-        >
-          <ProviderBadge provider={a.provider} />
-          <span className="max-w-[180px] truncate text-2xs text-fg-muted">
-            {a.accountEmail}
-          </span>
-          <span
-            className={`font-mono text-2xs ${STATUS_COLOR[a.syncStatus]}`}
-            title={
-              a.syncError ??
-              (a.lastSyncedAt
-                ? `Last synced ${formatFullDate(a.lastSyncedAt)}`
-                : undefined)
-            }
-          >
-            {a.syncStatus === "SYNCING" && (
-              <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-            )}
-            {STATUS_LABEL[a.syncStatus]}
-            {a.syncStatus === "COMPLETED" && a.emailCount > 0 && (
-              <span className="text-fg-faint"> · {a.emailCount}</span>
-            )}
-          </span>
-          <button
-            onClick={() => disconnect(a)}
-            disabled={disconnectingId === a.id}
-            title={`Disconnect ${a.accountEmail} and delete its emails`}
-            aria-label={`Disconnect ${a.accountEmail}`}
-            className="ml-0.5 rounded p-0.5 font-mono text-2xs text-fg-faint transition-colors hover:bg-bg-overlay hover:text-red-400 disabled:opacity-50"
-          >
-            {disconnectingId === a.id ? "…" : "✕"}
-          </button>
-        </div>
-      ))}
+  // Phones fold the panel away so the inbox isn't pushed down, unless something is wrong.
+  const failed = accounts.some((a) => a.syncStatus === "FAILED");
+  const shown = expanded || failed;
 
-      <div className="ml-auto flex items-center gap-2">
-        {accounts.length > 0 && (
+  return (
+    <aside aria-label="Your mailboxes" className="rounded-2xl bg-bg-raised p-4 sm:p-5 lg:order-last">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold tracking-tight">Your mailboxes</h2>
+        {!failed && (
           <button
-            onClick={resync}
-            disabled={resyncing}
-            className="rounded-md border border-border bg-bg-raised px-2.5 py-1.5 font-mono text-2xs text-fg-muted transition-colors hover:border-border-strong hover:text-fg disabled:opacity-50"
+            onClick={() => setExpanded(!expanded)}
+            aria-expanded={shown}
+            className="rounded px-1 font-medium text-accent hover:underline lg:hidden"
           >
-            {resyncing ? "Queuing…" : "Re-sync"}
+            {shown ? "Hide" : "Manage"}
           </button>
         )}
-        <a
-          href="/api/connect/gmail"
-          className="rounded-md border border-border bg-bg-raised px-2.5 py-1.5 font-mono text-2xs text-fg transition-colors hover:border-provider-gmail/50"
-        >
-          + Gmail
-        </a>
-        <a
-          href="/api/connect/outlook"
-          className="rounded-md border border-border bg-bg-raised px-2.5 py-1.5 font-mono text-2xs text-fg transition-colors hover:border-provider-outlook/50"
-        >
-          + Outlook
-        </a>
       </div>
-    </div>
+      <div className={shown ? "" : "hidden lg:block"}>
+        <ul className="mt-1 divide-y divide-border-subtle">
+          {accounts.map((a) => (
+            <li key={a.id} className="py-3">
+              <div className="flex items-center gap-2.5">
+                <ProviderBadge provider={a.provider} />
+                <span className="min-w-0 flex-1 truncate" title={a.accountEmail}>
+                  {a.accountEmail}
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-sm">
+                <span
+                  className={a.syncStatus === "FAILED" ? "text-danger" : "text-fg-muted"}
+                  title={
+                    a.syncError ??
+                    (a.lastSyncedAt
+                      ? `Last checked ${formatFullDate(a.lastSyncedAt)}`
+                      : undefined)
+                  }
+                >
+                  {(a.syncStatus === "SYNCING" || a.syncStatus === "IDLE") && (
+                    <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-accent" />
+                  )}
+                  {statusText(a)}
+                </span>
+                <button
+                  onClick={() => {
+                    setAsking(a);
+                    confirmDialog.current?.showModal();
+                  }}
+                  disabled={disconnectingId === a.id}
+                  aria-label={`Disconnect ${a.accountEmail}`}
+                  className="rounded px-1 py-0.5 text-fg-muted underline-offset-2 hover:text-danger hover:underline disabled:opacity-50"
+                >
+                  {disconnectingId === a.id ? "Disconnecting…" : "Disconnect"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <button onClick={resync} disabled={resyncing} className="btn btn-plain mt-1 w-full">
+          {resyncing ? "Checking…" : "Check for new mail"}
+        </button>
+        <p className="mt-4 flex justify-center gap-6">
+          <a href="/api/connect/gmail" className="font-medium text-accent hover:underline">
+            Add Gmail
+          </a>
+          <a href="/api/connect/outlook" className="font-medium text-accent hover:underline">
+            Add Outlook
+          </a>
+        </p>
+      </div>
+
+      <dialog
+        ref={confirmDialog}
+        aria-labelledby="disconnect-title"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-6 text-fg"
+      >
+        <h2 id="disconnect-title" className="text-xl font-bold tracking-tight">
+          Disconnect this mailbox?
+        </h2>
+        <p className="mt-2 text-fg-muted">
+          Unify will delete its copy of {asking?.accountEmail}
+          {asking && asking.emailCount > 0
+            ? ` (${asking.emailCount.toLocaleString()} email${asking.emailCount === 1 ? "" : "s"})`
+            : ""}
+          . The emails in the mailbox itself aren&apos;t touched.
+        </p>
+        <div className="mt-6 flex justify-end gap-3">
+          <button onClick={() => confirmDialog.current?.close()} className="btn btn-plain">
+            Keep it
+          </button>
+          <button
+            onClick={() => {
+              confirmDialog.current?.close();
+              if (asking) void disconnect(asking);
+            }}
+            className="btn bg-danger text-white hover:bg-[#8f1d17]"
+          >
+            Disconnect
+          </button>
+        </div>
+      </dialog>
+    </aside>
   );
 }

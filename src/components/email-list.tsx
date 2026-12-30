@@ -102,26 +102,23 @@ export function EmailList({
   }, [cursor, loading, failed]);
 
   return (
-    <section className="flex flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-bg/80 px-4 py-2.5 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <h2 className="font-mono text-2xs uppercase tracking-widest text-fg-subtle">
-            Inbox
-          </h2>
-          <span className="font-mono text-2xs text-fg-faint">
+    <section aria-label="Inbox" className="min-w-0 rounded-2xl bg-bg-raised">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-2xl border-b border-border-subtle bg-bg-raised px-4 py-3 sm:px-5">
+        <h2 className="text-lg font-bold tracking-tight">
+          Inbox{" "}
+          <span className="ml-1 text-base font-normal tracking-normal text-fg-muted">
             {total !== null &&
-              `${total.toLocaleString()} message${total === 1 ? "" : "s"}`}
+              `${total.toLocaleString()} email${total === 1 ? "" : "s"}`}
           </span>
-        </div>
-        <div className="flex items-center gap-1 rounded-md border border-border bg-bg-raised p-0.5">
+        </h2>
+        <div role="group" aria-label="Show emails from" className="flex rounded-lg bg-bg p-1">
           {FILTERS.map((f) => (
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={`rounded px-2 py-1 font-mono text-2xs transition-colors ${
-                filter === f.key
-                  ? "bg-accent/15 text-accent-bright"
-                  : "text-fg-muted hover:text-fg"
+              aria-pressed={filter === f.key}
+              className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${
+                filter === f.key ? "bg-accent text-white" : "text-fg-muted hover:text-fg"
               }`}
             >
               {f.label}
@@ -136,28 +133,27 @@ export function EmailList({
             <button
               type="button"
               onClick={() => setSelectedId(email.id)}
-              className={`group flex w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-bg-subtle ${
-                selectedId === email.id ? "bg-bg-subtle" : ""
-              }`}
+              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors hover:bg-bg-subtle sm:grid-cols-[10rem_minmax(0,1fr)_auto_4.75rem] sm:px-5"
             >
-              <ProviderBadge provider={email.provider} className="shrink-0" />
-              <span
-                className={`w-24 shrink-0 truncate text-sm sm:w-44 ${
-                  email.isRead ? "text-fg-muted" : "font-semibold text-fg"
-                }`}
-              >
+              <span className={`order-1 truncate ${email.isRead ? "" : "font-bold"}`}>
+                {!email.isRead && (
+                  <span className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-accent">
+                    <span className="sr-only">Unread</span>
+                  </span>
+                )}
                 {displaySender(email.fromName, email.fromEmail)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm">
-                <span className={email.isRead ? "text-fg" : "font-semibold text-fg"}>
+              <span className="order-3 truncate sm:order-2">
+                <span className={email.isRead ? "" : "font-bold"}>
                   {email.subject || "(no subject)"}
                 </span>
                 <span className="ml-2 text-fg-subtle">{email.snippet}</span>
               </span>
+              <ProviderBadge provider={email.provider} className="order-4 justify-self-end sm:order-3" />
               <time
                 dateTime={email.receivedAt}
                 title={formatFullDate(email.receivedAt)}
-                className="shrink-0 font-mono text-2xs tabular-nums text-fg-subtle"
+                className="order-2 text-right text-sm tabular-nums text-fg-muted sm:order-4"
               >
                 {formatEmailDate(email.receivedAt)}
               </time>
@@ -171,11 +167,11 @@ export function EmailList({
       )}
 
       {failed && (
-        <div role="alert" className="px-4 py-6 text-center text-sm text-red-400">
+        <div role="alert" className="px-4 py-10 text-center text-danger">
           Couldn&apos;t load your emails.{" "}
           <button
             onClick={() => load(failed)}
-            className="text-accent-bright hover:underline"
+            className="font-medium text-accent underline"
           >
             Try again
           </button>
@@ -201,23 +197,13 @@ const CONNECT = {
 function EmptyState({ title, detail, connect, syncing }: EmptyInbox) {
   return (
     <div className="flex flex-col items-center px-4 py-16 text-center">
-      {syncing && (
-        <span className="mb-3 h-2 w-2 animate-pulse rounded-full bg-accent" />
-      )}
-      <h3 className="text-sm font-medium text-fg">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-fg-subtle">{detail}</p>
-      {connect.length > 0 && (
-        <div className="mt-4 flex gap-2">
-          {connect.map((provider) => (
-            <a
-              key={provider}
-              href={CONNECT[provider].href}
-              className="rounded-md border border-border bg-bg-raised px-3 py-1.5 font-mono text-2xs text-fg transition-colors hover:border-accent/60"
-            >
-              {CONNECT[provider].label}
-            </a>
-          ))}
-        </div>
+      {syncing && <span className="mb-4 h-3 w-3 animate-pulse rounded-full bg-accent" />}
+      <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+      <p className="mt-2 max-w-md text-fg-muted">{detail}</p>
+      {connect && (
+        <a href={CONNECT[connect].href} className="btn btn-primary mt-5">
+          {CONNECT[connect].label}
+        </a>
       )}
     </div>
   );

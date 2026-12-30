@@ -10,7 +10,18 @@ export async function GET() {
   }
 
   const state = crypto.randomBytes(16).toString("hex");
-  const res = NextResponse.redirect(outlookAuthUrl(state));
+  let consentUrl: string;
+  try {
+    consentUrl = outlookAuthUrl(state);
+  } catch (err) {
+    // The provider's keys aren't set, so there is nowhere to send them yet.
+    console.error(err);
+    return NextResponse.redirect(
+      new URL("/dashboard?connect=unavailable", process.env.NEXT_PUBLIC_APP_URL),
+    );
+  }
+
+  const res = NextResponse.redirect(consentUrl);
   res.cookies.set("oauth_state_outlook", state, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

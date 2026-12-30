@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { openEmail } from "@/lib/email-crypto";
 import { requireUserId } from "@/lib/user";
 import type { Provider } from "@prisma/client";
 import type { EmailListItem } from "@/types";
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
     const page = hasMore ? rows.slice(0, limit) : rows;
 
     const emails: EmailListItem[] = page.map((e) => ({
-      ...e,
+      ...openEmail(e),
       receivedAt: e.receivedAt.toISOString(),
     }));
 

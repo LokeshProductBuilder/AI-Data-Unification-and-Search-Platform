@@ -1,9 +1,10 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-// Everything except the landing page, auth pages, and the Inngest webhook
+// Everything except the landing, privacy and auth pages, and the Inngest webhook
 // requires a signed-in user.
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/privacy",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/inngest(.*)",

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { embedText, toVectorLiteral } from "@/lib/embeddings";
+import { openEmail } from "@/lib/email-crypto";
 import type { Provider } from "@prisma/client";
 
 export interface RetrievedEmail {
@@ -45,5 +46,5 @@ export async function semanticSearch(
     LIMIT ${limit}
   `;
 
-  return rows;
+  return rows.map(openEmail);
 }

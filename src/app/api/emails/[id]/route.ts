@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { openEmail } from "@/lib/email-crypto";
 import { requireUserId } from "@/lib/user";
 import type { EmailDetailItem } from "@/types";
 
@@ -37,7 +38,7 @@ export async function GET(
     }
 
     const detail: EmailDetailItem = {
-      ...email,
+      ...openEmail(email),
       receivedAt: email.receivedAt.toISOString(),
     };
 

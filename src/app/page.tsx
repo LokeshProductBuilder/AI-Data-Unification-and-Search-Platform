@@ -30,7 +30,10 @@ export default async function LandingPage() {
             Create your account
           </Link>
           <p className="mt-4 text-white/90">
-            Unify can read your email. It can&apos;t send, change or delete it.
+            Unify can read your email. It can&apos;t send, change or delete it.{" "}
+            <Link href="/privacy" className="rounded underline underline-offset-2">
+              How it&apos;s protected
+            </Link>
           </p>
         </div>
 

@@ -1,4 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
+import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { prisma } from "@/lib/prisma";
 import type { User } from "@prisma/client";
 
@@ -10,16 +11,22 @@ export async function syncCurrentUser(): Promise<User | null> {
   const { userId } = await auth();
   if (!userId) return null;
 
-  const clerkUser = await currentUser();
+  // A deleted login's session stays valid for up to a minute.
+  const clerkUser = await currentUser().catch((e) => {
+    if (isClerkAPIResponseError(e) && e.status === 404) return null;
+    throw e;
+  });
+  if (!clerkUser) return null;
+
   const primaryEmail =
-    clerkUser?.emailAddresses.find(
+    clerkUser.emailAddresses.find(
       (e) => e.id === clerkUser.primaryEmailAddressId,
     )?.emailAddress ??
-    clerkUser?.emailAddresses[0]?.emailAddress ??
+    clerkUser.emailAddresses[0]?.emailAddress ??
     null;
 
   const name =
-    [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ") ||
+    [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
     null;
 
   return prisma.user.upsert({
@@ -28,12 +35,12 @@ export async function syncCurrentUser(): Promise<User | null> {
       clerkId: userId,
       email: primaryEmail,
       name,
-      imageUrl: clerkUser?.imageUrl ?? null,
+      imageUrl: clerkUser.imageUrl ?? null,
     },
     update: {
       email: primaryEmail,
       name,
-      imageUrl: clerkUser?.imageUrl ?? null,
+      imageUrl: clerkUser.imageUrl ?? null,
     },
   });
 }

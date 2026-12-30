@@ -48,6 +48,9 @@
       input:focus, .hero input:focus-visible { outline: none; }
       input::placeholder { color: var(--ink); opacity: 1; }
       input:focus::placeholder { color: transparent; }
+      .own { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 24px; font-size: 16px; }
+      .own .btn { background: none; color: #fff; border: 2px solid #fff; padding: 10px 20px; }
+      .own .btn:hover { background: #fff; color: var(--blue-dark); }
       .try { display: flex; flex-wrap: wrap; gap: 8px; }
       .try button { background: var(--blue-dark); color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 16px; }
       .try button:hover { background: var(--ink); }
@@ -72,6 +75,27 @@
       .shot { display: block; border-radius: 16px; overflow: hidden; background: var(--blue); }
       .shot img { display: block; width: 100%; height: auto; }
 
+      .safe { background: var(--ink); color: #fff; padding: 104px 0; margin-top: 104px; }
+      .safe :focus-visible { outline-color: var(--marker); }
+      .safe .intro { color: #b9c5da; font-size: 20px; max-width: 36em; margin: 18px 0 40px; }
+      .seal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .seal > div { border-radius: 14px; padding: 20px 22px; min-height: 172px; }
+      .seal label, .seal h3 { display: block; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.4; margin-bottom: 10px; }
+      .seal .plain { background: #fff; color: var(--ink); }
+      .seal .plain:focus-within { box-shadow: 0 0 0 4px var(--marker); }
+      .seal label { color: var(--soft); }
+      .seal textarea { display: block; width: 100%; height: 92px; border: 0; outline: 0; resize: none; background: none; color: inherit; font: inherit; font-size: 20px; line-height: 1.4; }
+      .seal .saved { background: #1b2740; }
+      .seal h3 { color: #b9c5da; }
+      .seal output { display: block; height: 92px; overflow: hidden; color: var(--marker); font: 15px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+      .safe .small { color: #b9c5da; font-size: 16px; margin-top: 14px; }
+      .safe dl { border-color: #33415f; margin-top: 56px; }
+      .safe dl div { border-color: #33415f; }
+      .safe dd { color: #b9c5da; }
+      .safe dd a { color: #fff; }
+      .safe .more { align-items: center; margin-top: 40px; }
+      .safe .more a:not(.btn) { color: #fff; }
+
       .choices { padding: 112px 0; }
       dl { margin-top: 40px; border-top: 1px solid var(--line); }
       dl div { display: grid; grid-template-columns: 5fr 7fr; gap: 12px 48px; padding: 28px 0; border-bottom: 1px solid var(--line); }
@@ -93,7 +117,7 @@
       @media (max-width: 700px) {
         .wrap { padding: 0 20px; }
         nav { gap: 18px; font-size: 16px; }
-        nav a:nth-child(2) { display: none; }
+        nav a:nth-child(3), nav a:nth-child(4) { display: none; }
         h1 { margin: 20px 0 26px; }
         .lead { font-size: 19px; }
         .hero { padding-bottom: 56px; }
@@ -103,6 +127,8 @@
         .mail { grid-template-columns: 1fr; }
         .mail li:not(.hit) { display: none; }
         .product { padding-top: 72px; }
+        .safe { padding: 72px 0; margin-top: 72px; }
+        .seal { grid-template-columns: 1fr; }
         .choices { padding: 80px 0; }
         dl div { grid-template-columns: 1fr; }
         #call { padding: 72px 0; }
@@ -118,8 +144,10 @@
             <div class="brand"><img src="icon-light.svg" width="28" height="28" alt="" />Unify</div>
             <nav aria-label="Main">
               <a href="demo/">Demo</a>
+              <a href="#safe">Is it safe?</a>
               <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">Code</a>
               <a href="#call">Set up a call</a>
+              <a href="https://unify-inbox.vercel.app/sign-in">Sign in</a>
             </nav>
           </header>
           <h1>Ask your inbox anything.</h1>
@@ -135,6 +163,7 @@
                 <button type="button" aria-pressed="false">My flight</button>
                 <button type="button" aria-pressed="false">Renewal terms</button>
               </div>
+              <p class="own"><a class="btn" href="https://unify-inbox.vercel.app/sign-up">Use it with your own Gmail</a> Free, and nothing to install.</p>
               <p class="reply" id="reply">Yes, your card ending in 4242 was declined.&nbsp;<b>1</b> Dana offered to switch the invoice to ACH.&nbsp;<b>2</b></p>
             </div>
             <ul class="mail" aria-label="Sample emails">
@@ -159,6 +188,46 @@
         </div>
       </section>
 
+      <section class="safe" id="safe">
+        <div class="wrap">
+          <h2>It's your inbox. Here's how it's protected.</h2>
+          <p class="intro">Unify scrambles the sender, subject and text of every email before saving it. Type something to see what that looks like.</p>
+          <div class="seal">
+            <div class="plain">
+              <label for="secret">An email you'd want kept private</label>
+              <textarea id="secret" maxlength="160" autocomplete="off" spellcheck="false">Your test results are ready. Your code is 48213.</textarea>
+            </div>
+            <div class="saved">
+              <h3>What Unify saves</h3>
+              <output id="sealed" for="secret"></output>
+            </div>
+          </div>
+          <p class="small">This is real encryption (AES-256-GCM, the kind the app uses), running in your browser. Nothing you type here is sent anywhere.</p>
+          <dl>
+            <div>
+              <dt>It can only read</dt>
+              <dd>Google shows you the exact permission before you agree. Unify can't send, change or delete your email, and it never sees your password.</dd>
+            </div>
+            <div>
+              <dt>You can take it all back</dt>
+              <dd>Disconnecting deletes the saved emails and ends Unify's access to your Gmail. You can also remove it yourself from <a href="https://myaccount.google.com/connections">your Google account</a>.</dd>
+            </div>
+            <div>
+              <dt>Two AI companies read some of it</dt>
+              <dd>OpenAI makes your emails searchable, and Anthropic's Claude writes the answers. By default, neither trains its AI on what Unify sends.</dd>
+            </div>
+            <div>
+              <dt>Google will show you a warning</dt>
+              <dd>It says Google hasn't checked this app, and that's true: I built it on my own, and no outside company has audited it. The <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">code is public</a>, so anyone can. If you're unsure, use a spare Gmail or stay with the demo.</dd>
+            </div>
+          </dl>
+          <p class="more">
+            <a class="btn" href="https://unify-inbox.vercel.app/sign-up">Use it with your Gmail</a>
+            <a href="https://unify-inbox.vercel.app/privacy">Read exactly what's saved and who sees it</a>
+          </p>
+        </div>
+      </section>
+
       <section class="choices">
         <div class="wrap">
           <h2>Three product choices, and what each one cost</h2>
@@ -172,8 +241,8 @@
               <dd>This keeps the first sync quick and the AI cost predictable. In return, this version doesn't cover your full history.</dd>
             </div>
             <div>
-              <dt>The public version is a demo</dt>
-              <dd>Letting anyone connect Gmail means passing a Google security review built for funded companies. I made a demo on sample data instead, and the code that connects real mailboxes is on GitHub.</dd>
+              <dt>It's open to the first 100 people</dt>
+              <dd>Google limits apps it hasn't reviewed to 100 people, and the review means paying for a security check every year. I kept the limit for now, and made a demo so everyone else can still try it.</dd>
             </div>
           </dl>
           <p class="more">
@@ -188,7 +257,7 @@
           <h2>Let me walk you through it</h2>
           <p>I'm Lokesh Mallagi, a product manager. I planned Unify, wrote the spec and built it. On a 15-minute call I'll show you around and explain how connecting a real Gmail or Outlook account works.</p>
           <a class="btn" href="https://www.linkedin.com/in/lokeshmallagi">Message me on LinkedIn</a>
-          <p class="note">The full app isn't open to the public yet, so please don't send me any passwords or email logins.</p>
+          <p class="note">Please don't send me any passwords or email logins. You only ever sign in on Google's own page.</p>
         </div>
       </section>
     </main>
@@ -246,6 +315,19 @@
         show(n);
       }));
       box.addEventListener("focus", () => { playing = false; });
+
+      // Same method and layout as src/lib/crypto.ts, with a key made up for this visit.
+      const secret = document.querySelector("#secret"), sealed = document.querySelector("#sealed");
+      const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+      const key = crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+      let latest = 0;
+      async function seal() {
+        const mine = ++latest, iv = crypto.getRandomValues(new Uint8Array(12));
+        const out = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key, new TextEncoder().encode(secret.value)));
+        if (mine === latest) sealed.value = [iv, out.slice(-16), out.slice(0, -16)].map(b64).join(".");
+      }
+      secret.addEventListener("input", seal);
+      seal();
 
       // The question goes after # so it stays in the visitor's browser.
       form.addEventListener("submit", (e) => {

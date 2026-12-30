@@ -35,6 +35,12 @@ export function AccountsPanel({
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Disconnect failed");
+      const { accessEnded } = (await res.json()) as { accessEnded: boolean };
+      if (account.provider === "GMAIL" && !accessEnded) {
+        onError(
+          "Your emails were deleted from Unify, but Google didn't confirm that its access ended. You can remove Unify at myaccount.google.com/connections.",
+        );
+      }
       // Only drop it once the server has: this also reloads the inbox.
       setAccounts((prev) => prev.filter((a) => a.id !== account.id));
     } catch {
@@ -143,7 +149,8 @@ export function AccountsPanel({
           {asking && asking.emailCount > 0
             ? ` (${asking.emailCount.toLocaleString()} email${asking.emailCount === 1 ? "" : "s"})`
             : ""}
-          . The emails in the mailbox itself aren&apos;t touched.
+          {asking?.provider === "GMAIL" ? " and end its access to your Gmail" : ""}. The
+          emails in the mailbox itself aren&apos;t touched.
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={() => confirmDialog.current?.close()} className="btn btn-plain">

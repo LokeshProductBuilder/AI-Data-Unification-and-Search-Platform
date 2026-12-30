@@ -73,6 +73,11 @@ export async function gmailRefresh(
   };
 }
 
+/** End Unify's access at Google. Revoking either token ends the whole grant. */
+export async function gmailRevoke(token: string): Promise<void> {
+  await gmailOAuthClient().revokeToken(token);
+}
+
 function header(
   headers: gmail_v1.Schema$MessagePartHeader[] | undefined,
   name: string,

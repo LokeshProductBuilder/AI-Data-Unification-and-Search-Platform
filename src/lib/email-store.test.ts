@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import type { NormalizedEmail } from "@/types";
 
 const upsert = vi.hoisted(() => vi.fn());
@@ -10,6 +10,7 @@ vi.mock("@/lib/embeddings", () => ({
   toVectorLiteral: () => "[0]",
 }));
 
+import { openEmail } from "@/lib/email-crypto";
 import { storeEmails } from "@/lib/email-store";
 
 const email: NormalizedEmail = {
@@ -26,14 +27,30 @@ const email: NormalizedEmail = {
   labels: [],
 };
 
+beforeEach(() => {
+  upsert.mockReset();
+  vi.stubEnv("TOKEN_ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
+});
+
 describe("storeEmails", () => {
   it("removes text the database would reject", async () => {
     expect(await storeEmails("u", "a", "GMAIL", [email])).toBe(1);
-    expect(upsert.mock.calls[0][0].create).toMatchObject({
+    expect(openEmail(upsert.mock.calls[0][0].create)).toMatchObject({
       fromName: "Ann",
       subject: null,
       snippet: null,
       bodyText: "x".repeat(19_999),
     });
+  });
+
+  it("never writes an email's text in the clear", async () => {
+    await storeEmails("u", "a", "GMAIL", [{ ...email, subject: "Secret plan" }]);
+    const { create, update } = upsert.mock.calls[0][0];
+    for (const written of [create, update]) {
+      const row = JSON.stringify(written);
+      expect(row).not.toContain("Secret plan");
+      expect(row).not.toContain("xxxx");
+      expect(row).not.toContain("@x.com");
+    }
   });
 });

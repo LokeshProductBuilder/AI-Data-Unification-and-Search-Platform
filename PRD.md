@@ -70,7 +70,7 @@ exact words to match. Across two or three mailboxes, the problem compounds:
   filters, infinite scroll, and a detail view for the full message.
 
 ### 6.2 Non-functional
-- **Security:** OAuth tokens encrypted at rest (AES-256-GCM); per-user data
+- **Security:** OAuth tokens and email text encrypted at rest (AES-256-GCM); per-user data
   isolation enforced on every read; least-privilege scopes (`gmail.readonly`,
   `Mail.Read`, plus `User.Read` to identify the connected Outlook mailbox).
 - **Performance:** Search returns first token quickly by streaming; list is

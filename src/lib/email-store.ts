@@ -1,6 +1,7 @@
 import { type Provider } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { embedBatch, toVectorLiteral } from "@/lib/embeddings";
+import { sealEmail } from "@/lib/email-crypto";
 import { safeText } from "@/lib/text";
 import type { NormalizedEmail } from "@/types";
 
@@ -29,7 +30,8 @@ function embeddingInput(email: NormalizedEmail): string {
 }
 
 /**
- * Persist a batch of normalised emails and their embeddings.
+ * Persist a batch of normalised emails and their embeddings. The text is
+ * encrypted here, after embedding, so the database never holds it in the clear.
  *
  * Prisma can't write the `Unsupported("vector")` column directly, so we upsert
  * the scalar fields with the client and then set the embedding via raw SQL.
@@ -49,7 +51,7 @@ export async function storeEmails(
   let written = 0;
   const CHUNK = 25;
   for (let i = 0; i < emails.length; i += CHUNK) {
-    const slice = emails.slice(i, i + CHUNK);
+    const slice = emails.slice(i, i + CHUNK).map(sealEmail);
     const sliceEmbeddings = embeddings.slice(i, i + CHUNK);
 
     await prisma.$transaction(

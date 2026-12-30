@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { encrypt } from "@/lib/crypto";
+import { decrypt, encrypt } from "@/lib/crypto";
+import { gmailRevoke } from "@/lib/gmail";
 import { requestSync } from "@/lib/sync";
-import type { Provider } from "@prisma/client";
+import type { ConnectedAccount, Provider } from "@prisma/client";
 import type { OAuthTokens } from "@/types";
 
 /**
@@ -49,4 +50,22 @@ export async function saveConnectedAccount(
   }
 
   return account.id;
+}
+
+/**
+ * Ask the provider to end Unify's access. Returns whether it did: Microsoft has
+ * no way for an app to do this, so there the person has to remove it themselves.
+ */
+export async function endProviderAccess(
+  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken">,
+): Promise<boolean> {
+  if (account.provider !== "GMAIL") return false;
+  try {
+    await gmailRevoke(decrypt(account.refreshToken ?? account.accessToken));
+    return true;
+  } catch (e) {
+    // Not the error itself: Google's includes the request, which has the token.
+    console.error("Could not end Gmail access:", (e as { status?: number }).status);
+    return false;
+  }
 }

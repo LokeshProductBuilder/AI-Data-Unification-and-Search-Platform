@@ -6,6 +6,8 @@
 
 A personal data platform. Connect Gmail and Outlook, pull your email, and search it with natural language powered by Claude.
 
+**[Visit the website](https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/)**. A quick look at what Unify does, with an example you can try.
+
 **[▶ Try the interactive demo](https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/demo/)**. A clickable front-end prototype with sample data (no sign-in required). The full stack (auth, OAuth, embeddings, vector search, streaming answers) lives in this repo.
 
 ## Product docs

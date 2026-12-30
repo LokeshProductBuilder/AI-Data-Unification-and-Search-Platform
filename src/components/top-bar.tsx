@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
+import { AccountMenu } from "@/components/account-menu";
 import { Brand } from "@/components/brand";
 
 export function TopBar({ activity = false }: { activity?: boolean }) {
@@ -13,7 +13,7 @@ export function TopBar({ activity = false }: { activity?: boolean }) {
               Activity
             </Link>
           )}
-          <UserButton appearance={{ elements: { avatarBox: "h-9 w-9" } }} />
+          <AccountMenu />
         </div>
       </div>
     </header>

@@ -24,6 +24,10 @@ const NOTICES = {
     tone: "error",
     message: "The sign-in didn't finish. Please try connecting again.",
   },
+  outlook_soon: {
+    tone: "info",
+    message: "Outlook is coming soon. For now, Unify works with Gmail.",
+  },
   unavailable: {
     tone: "info",
     message: "Connecting this kind of mailbox isn't switched on yet. Please check back soon.",

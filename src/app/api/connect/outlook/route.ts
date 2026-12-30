@@ -14,10 +14,10 @@ export async function GET() {
   try {
     consentUrl = outlookAuthUrl(state);
   } catch (err) {
-    // The provider's keys aren't set, so there is nowhere to send them yet.
+    // Microsoft's keys aren't set, so there is nowhere to send them yet.
     console.error(err);
     return NextResponse.redirect(
-      new URL("/dashboard?connect=unavailable", process.env.NEXT_PUBLIC_APP_URL),
+      new URL("/dashboard?connect=outlook_soon", process.env.NEXT_PUBLIC_APP_URL),
     );
   }
 

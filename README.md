@@ -137,7 +137,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 ## Testing
 
-Unit tests run with [Vitest](https://vitest.dev), 104 tests covering the
+Unit tests run with [Vitest](https://vitest.dev), 105 tests covering the
 security- and correctness-critical paths: AES-256-GCM token encryption, env
 validation, date/sender formatting, embedding + pgvector serialization,
 semantic-search query wiring, OAuth token refresh, incremental-sync query

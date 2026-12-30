@@ -43,7 +43,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 4. **Search**: type a question; we embed it, run a pgvector top-20 similarity search, and
    stream a Claude answer that cites which emails it used. Click a source to open it.
    Recent questions are remembered, and you can save the ones you ask often.
-   Each user gets 10 searches a minute.
+   Each user gets 10 searches a minute and 30 a day.
 5. **Browse**: a date-sorted list of every email with a Gmail/Outlook badge.
 6. **Manage**: disconnect a mailbox at any time, which deletes its stored emails and ends
    Gmail access. Deleting your account removes everything. `/privacy` has the details.
@@ -144,7 +144,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 ## Testing
 
-Unit tests run with [Vitest](https://vitest.dev), 113 tests covering the
+Unit tests run with [Vitest](https://vitest.dev), 115 tests covering the
 security- and correctness-critical paths: AES-256-GCM token and email encryption, env
 validation, date/sender formatting, embedding + pgvector serialization,
 semantic-search query wiring, OAuth token refresh, incremental-sync query

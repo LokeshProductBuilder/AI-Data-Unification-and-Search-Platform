@@ -80,15 +80,15 @@ them out honestly is more useful than pretending the design was obvious in hinds
 | Cap the first version at 500 messages per account | Keeps embedding and model cost predictable and keeps the initial sync fast | Users do not get their full mailbox history in v1 |
 | Stream the answer token by token | Perceived speed matters, and a fast first token beats a slow but complete one | More complex streaming logic on both the client and the server |
 | Encrypt tokens and offer one-click disconnect and delete | Connecting a personal inbox makes privacy non-negotiable | Additional encryption and data-lifecycle work |
-| Ship a prototype demo instead of live OAuth for everyone | Google's restricted-scope verification takes weeks and is the wrong investment for a portfolio project | The public demo runs on sample data rather than a live inbox |
+| Open live Gmail to 100 people instead of paying for Google's review | The review needs a yearly paid security assessment, which is the wrong investment for a portfolio project | People see Google's "unverified app" warning, and only 100 can ever connect |
 
-The last decision is the one I would flag most in an interview. Wiring up production OAuth
-so that anyone can connect their real Gmail would have meant going through Google's
-security assessment for restricted scopes, which is a multi-week process built for funded
-companies, not portfolio projects. Rather than let that block the whole thing, I built a
-faithful interactive prototype on sample data and kept the real integration code in the
-repository. That let me demonstrate the product experience and the engineering without
-spending weeks on verification paperwork that would not have taught me anything new.
+The last decision is the one I would flag most in an interview. Removing the 100-person
+limit would have meant going through Google's security assessment for restricted scopes,
+which is a yearly paid process built for funded companies, not portfolio projects. Rather
+than let that block the whole thing, I built an interactive demo on sample data that anyone
+can try, and opened the real app to the first 100 people. To make that a fair choice for
+them, email text is encrypted before it is saved, the privacy page says plainly what has
+not been reviewed, and anyone can delete everything in one step.
 
 ## What I built
 
@@ -104,13 +104,14 @@ account settings that let a user disconnect a mailbox and delete its stored data
 
 ## Results and honest status
 
-The application works from end to end, and there is a clickable demo that shows the full
-experience. On the engineering side I held a real quality bar: 104 unit tests, including the
+The application works from end to end with Gmail, and there is a clickable demo that shows
+the full experience. The Outlook connection is built but not switched on in the live app
+yet, so it shows as coming soon. On the engineering side I held a real quality bar: 122 unit tests, including the
 security-critical paths like token encryption and per-user data scoping, plus type
 checking, linting, and a production build, all of which run in CI on every push.
 
 I want to be straightforward about status, because I think that matters more than
-overselling. This is a self-directed project, not a product with real users, so the metrics
+overselling. This is a self-directed project, not a product with an established user base, so the metrics
 I described earlier are the framework I would measure, not results I am claiming. The demo
 is a prototype on sample data, and its search uses lightweight ranking rather than the live
 vector-and-Claude pipeline that the real code implements. Framed that way, it is an honest

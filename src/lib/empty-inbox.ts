@@ -30,7 +30,7 @@ export function emptyInbox(
     return {
       ...base,
       title: "Getting your emails",
-      detail: "The first time brings in up to 500. They'll appear here on their own, so there's nothing to press.",
+      detail: "The newest appear here on their own in under a minute. Getting all 500 can take about 6 minutes, and you can close this page.",
       syncing: true,
     };
   }

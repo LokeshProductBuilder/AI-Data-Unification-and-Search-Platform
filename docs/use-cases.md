@@ -17,7 +17,7 @@ their trigger, flow, and outcome. These map directly to the requirements in the
 4. A background job fetches the last 500 messages, embeds, and stores them.
 5. Status flips to **Synced · 500**.
 
-**Outcome:** The user's recent email is searchable within a minute or two.
+**Outcome:** The user's recent email is searchable within a minute, and the full 500 within about 6.
 **Requirements:** F1, F2, F3.
 
 ---

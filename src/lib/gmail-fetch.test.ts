@@ -9,7 +9,7 @@ vi.mock("googleapis", () => ({
   },
 }));
 
-import { gmailFetchRecent } from "@/lib/gmail";
+import { gmailFetchMessages, gmailListRecent } from "@/lib/gmail";
 
 const apiError = (status: number, reason?: string) =>
   Object.assign(new Error(`HTTP ${status}`), {
@@ -26,14 +26,11 @@ function failB(...errors: Error[]) {
   });
 }
 
-describe("gmailFetchRecent", () => {
+describe("gmailFetchMessages", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubEnv("GOOGLE_CLIENT_ID", "id");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
-    list.mockReset().mockResolvedValue({
-      data: { messages: [{ id: "a" }, { id: "b" }, { id: "c" }] },
-    });
     get.mockReset();
   });
   afterEach(() => {
@@ -47,28 +44,27 @@ describe("gmailFetchRecent", () => {
     ["403 rate limit", apiError(403, "rateLimitExceeded")],
   ])("retries a message that hits a %s", async (_name, err) => {
     failB(err);
-    const result = gmailFetchRecent("token", null);
+    const result = gmailFetchMessages("token", null, ["a", "b", "c"]);
     await vi.runAllTimersAsync();
     expect((await result).map((e) => e.externalId)).toEqual(["a", "b", "c"]);
   });
 
   it("throws rather than dropping a message it cannot fetch", async () => {
     failB(apiError(403, "domainPolicy"));
-    await expect(gmailFetchRecent("token", null)).rejects.toThrow("HTTP 403");
+    await expect(gmailFetchMessages("token", null, ["a", "b", "c"])).rejects.toThrow("HTTP 403");
   });
 
   it("skips a message deleted since it was listed", async () => {
     failB(apiError(404));
-    const emails = await gmailFetchRecent("token", null);
+    const emails = await gmailFetchMessages("token", null, ["a", "b", "c"]);
     expect(emails.map((e) => e.externalId)).toEqual(["a", "c"]);
   });
 
   describe("message text", () => {
     const b64 = (text: string) => ({ data: Buffer.from(text).toString("base64url") });
     async function fetchWith(data: object) {
-      list.mockResolvedValue({ data: { messages: [{ id: "a" }] } });
       get.mockResolvedValue({ data: { ...message("a").data, ...data } });
-      return (await gmailFetchRecent("token", null))[0];
+      return (await gmailFetchMessages("token", null, ["a"]))[0];
     }
     const plain = { mimeType: "text/plain", body: b64("Hi <sam@x.com>,\n\nSee you") };
     const html = { mimeType: "text/html", body: b64("<p>It&#39;s on</p>") };
@@ -98,5 +94,22 @@ describe("gmailFetchRecent", () => {
         "sam@x.com",
       ]);
     });
+  });
+});
+
+describe("gmailListRecent", () => {
+  beforeEach(() => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "id");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
+  });
+  afterEach(() => void vi.unstubAllEnvs());
+
+  it("follows pages in order and stops at the maximum", async () => {
+    list
+      .mockReset()
+      .mockResolvedValueOnce({ data: { messages: [{ id: "a" }, { id: "b" }], nextPageToken: "2" } })
+      .mockResolvedValueOnce({ data: { messages: [{ id: "c" }], nextPageToken: "3" } });
+    expect(await gmailListRecent("token", null, 3)).toEqual(["a", "b", "c"]);
+    expect(list.mock.calls[1][0]).toMatchObject({ pageToken: "2", maxResults: 1 });
   });
 });

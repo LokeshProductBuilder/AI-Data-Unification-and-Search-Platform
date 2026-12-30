@@ -176,20 +176,25 @@ async function fetchMessage(
 }
 
 /**
- * Fetch up to `max` of the most recent messages, fully normalised.
- * Uses list + batched get; Gmail has no bulk get, so we parallelise in chunks.
- * Pass `since` to fetch only messages newer than a previous sync.
+ * Google allows 6,000 quota units per person per minute, and reading a full
+ * message costs 60. Fetch at most this many messages a minute, which leaves
+ * some room for listing and retries.
  */
-export async function gmailFetchRecent(
+export const GMAIL_MESSAGES_PER_MINUTE = 90;
+
+/**
+ * List the ids of up to `max` of the most recent messages, newest first.
+ * Pass `since` to list only messages newer than a previous sync.
+ */
+export async function gmailListRecent(
   accessToken: string,
   refreshToken: string | null,
   max = 500,
   since?: Date | null,
-): Promise<NormalizedEmail[]> {
+): Promise<string[]> {
   const gmail = gmailClientFor(accessToken, refreshToken);
   const q = gmailSearchQuery(since);
 
-  // 1. Collect message ids (paginated, newest first).
   const ids: string[] = [];
   let pageToken: string | undefined;
   while (ids.length < max) {
@@ -212,8 +217,19 @@ export async function gmailFetchRecent(
     pageToken = res.data.nextPageToken ?? undefined;
     if (!pageToken) break;
   }
+  return ids;
+}
 
-  // 2. Fetch each message in bounded-concurrency chunks.
+/**
+ * Fetch messages by id, fully normalised. Gmail has no bulk get, so we
+ * parallelise in chunks. Callers keep to GMAIL_MESSAGES_PER_MINUTE.
+ */
+export async function gmailFetchMessages(
+  accessToken: string,
+  refreshToken: string | null,
+  ids: string[],
+): Promise<NormalizedEmail[]> {
+  const gmail = gmailClientFor(accessToken, refreshToken);
   const out: NormalizedEmail[] = [];
   const CHUNK = 20;
   for (let i = 0; i < ids.length; i += CHUNK) {

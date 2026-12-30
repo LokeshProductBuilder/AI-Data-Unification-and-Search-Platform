@@ -8,14 +8,15 @@ export const dynamic = "force-dynamic";
 /** Full content of a single email, scoped to the signed-in user. */
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const { id } = await params;
     const userId = await requireUserId();
 
     // Scope by userId so one user can never read another's email by id.
     const email = await prisma.email.findFirst({
-      where: { id: params.id, userId },
+      where: { id, userId },
       select: {
         id: true,
         provider: true,

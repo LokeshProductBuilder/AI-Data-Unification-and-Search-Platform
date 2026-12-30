@@ -13,13 +13,14 @@ export const dynamic = "force-dynamic";
  */
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const { id } = await params;
     const userId = await requireUserId();
 
     const account = await prisma.connectedAccount.findFirst({
-      where: { id: params.id, userId },
+      where: { id, userId },
       select: { id: true, _count: { select: { emails: true } } },
     });
 

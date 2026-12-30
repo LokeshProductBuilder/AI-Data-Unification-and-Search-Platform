@@ -5,7 +5,7 @@ done and what's next.
 
 ## Shipped
 
-- [x] Project scaffold (Next.js 14, TypeScript, Tailwind)
+- [x] Project scaffold (Next.js 16, TypeScript, Tailwind)
 - [x] Prisma schema with `User`, `ConnectedAccount`, `Email` + pgvector
 - [x] Clerk auth (Google + Microsoft)
 - [x] Gmail + Outlook OAuth connect flow with encrypted tokens

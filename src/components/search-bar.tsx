@@ -16,6 +16,18 @@ type StreamEvent =
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
+/** History is a convenience, so a failure returns null and search carries on. */
+async function fetchSearches(): Promise<SearchHistoryItem[] | null> {
+  try {
+    const res = await fetch("/api/searches");
+    if (!res.ok) return null;
+    const data = (await res.json()) as { searches: SearchHistoryItem[] };
+    return data.searches;
+  } catch {
+    return null;
+  }
+}
+
 export function SearchBar() {
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState("");
@@ -33,20 +45,16 @@ export function SearchBar() {
   const request = useRef<AbortController | null>(null);
   const sourceRefs = useRef<(HTMLLIElement | null)[]>([]);
 
-  const loadSearches = useCallback(async () => {
-    try {
-      const res = await fetch("/api/searches");
-      if (!res.ok) return;
-      const data = (await res.json()) as { searches: SearchHistoryItem[] };
-      setSearches(data.searches);
-    } catch {
-      // History is a convenience, so search carries on without it.
-    }
-  }, []);
+  const loadSearches = async () => {
+    const latest = await fetchSearches();
+    if (latest) setSearches(latest);
+  };
 
   useEffect(() => {
-    void loadSearches();
-  }, [loadSearches]);
+    void fetchSearches().then((latest) => {
+      if (latest) setSearches(latest);
+    });
+  }, []);
 
   // Reloading afterwards shows the true state whether or not the change worked.
   const changeSearches = async (url: string, init: RequestInit) => {
@@ -120,7 +128,6 @@ export function SearchBar() {
       let buffer = "";
 
       // Parse newline-delimited JSON events as they arrive.
-      // eslint-disable-next-line no-constant-condition
       while (true) {
         const { value, done } = await reader.read();
         if (done || controller.signal.aborted) break;
@@ -320,7 +327,7 @@ export function SearchBar() {
         </div>
       )}
 
-      <EmailDetail emailId={openEmailId} onClose={closeEmail} />
+      {openEmailId && <EmailDetail key={openEmailId} emailId={openEmailId} onClose={closeEmail} />}
     </div>
   );
 }

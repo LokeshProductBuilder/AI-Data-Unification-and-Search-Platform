@@ -13,257 +13,255 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3C/svg%3E" />
+    <link rel="icon" href="../icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --bg: #08090a; --bg-subtle: #0c0d0f; --bg-raised: #121316; --bg-overlay: #16181c;
-        --border: #1f2125; --border-subtle: #191b1f; --border-strong: #2a2d33;
-        --fg: #e6e8eb; --fg-muted: #9ba1a8; --fg-subtle: #6b7178; --fg-faint: #474c52;
-        --accent: #3b82f6; --accent-bright: #4f9bff; --accent-hover: #1d6fff;
-        --gmail: #ea4335; --outlook: #0a84ff; --emerald: #34d399;
+        --bg: #eef2f8; --subtle: #f5f7fb; --card: #fff; --line: #cbd4e3; --line-soft: #e1e7f1;
+        --ink: #0c1424; --soft: #475269; --blue: #1b5bd7; --blue-dark: #1447ad; --marker: #ffe14d;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { background: var(--bg); color: var(--fg); font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-      button { font-family: inherit; }
-      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
-      ::selection { background: #1e3a8a; }
-      *::-webkit-scrollbar { width: 8px; height: 8px; }
-      *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+      body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; text-align: left; }
+      h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+      ::selection { background: var(--marker); }
+      .shell { max-width: 1152px; margin: 0 auto; padding: 0 32px; }
+      a:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+      .band :focus-visible { outline-color: var(--marker); }
+      .band #q:focus-visible { outline: none; }
 
-      .demo-flag { background: linear-gradient(90deg, #0f1d3d, transparent);
-        border-bottom: 1px solid var(--border); padding: 5px 16px;
-        font-family: "JetBrains Mono"; font-size: 11px; color: var(--accent-bright); }
-      .demo-flag b { color: var(--fg); }
+      .demo-flag { background: var(--ink); color: #fff; font-size: 14px; padding: 8px 0; }
+      .demo-flag b { color: var(--marker); font-weight: 500; }
 
-      .topbar { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--border); }
-      .topbar a { color: var(--fg); text-decoration: none; }
-      .brand { display: flex; align-items: center; gap: 8px; }
-      .logo { height: 10px; width: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 0 1px rgba(59,130,246,.4), 0 0 24px -4px rgba(59,130,246,.6); }
-      .brand-name { font-family: "JetBrains Mono"; font-size: 14px; font-weight: 500; }
-      .beta { margin-left: 4px; background: var(--bg-raised); color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-      .avatar { height: 28px; width: 28px; border-radius: 999px; background: linear-gradient(135deg, #1d6fff, #6d28d9); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; }
+      .band { background: var(--blue); color: #fff; padding-bottom: 48px; }
+      .topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+      .topbar a { color: #fff; text-decoration: none; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+      .top-actions { display: flex; align-items: center; gap: 8px; }
+      .top-actions > * { padding: 8px 12px; border-radius: 8px; font-weight: 500; }
+      .top-actions > *:hover { background: var(--blue-dark); }
+      h1 { font-size: 60px; letter-spacing: -.045em; line-height: 1; margin: 28px 0; }
 
-      .accounts { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-      .acct { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--bg-raised); padding: 6px 10px; border-radius: 6px; }
-      .acct .email { color: var(--fg-muted); font-size: 11px; }
-      .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 2px 6px; font-family: "JetBrains Mono"; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; background: var(--bg-overlay); }
-      .badge.gmail { color: var(--gmail); box-shadow: inset 0 0 0 1px rgba(234,67,53,.3); }
-      .badge.outlook { color: var(--outlook); box-shadow: inset 0 0 0 1px rgba(10,132,255,.3); }
-      .dot { height: 6px; width: 6px; border-radius: 999px; }
-      .dot.gmail { background: var(--gmail); } .dot.outlook { background: var(--outlook); }
-      .status { font-family: "JetBrains Mono"; font-size: 11px; color: var(--emerald); }
-      .status .faint { color: var(--fg-faint); }
-      .spacer { margin-left: auto; display: flex; gap: 8px; }
-      .btn-ghost { border: 1px solid var(--border); background: var(--bg-raised); color: var(--fg-muted); font-family: "JetBrains Mono"; font-size: 11px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
-      .btn-ghost.fg { color: var(--fg); }
-      .btn-ghost:hover { border-color: var(--border-strong); color: var(--fg); }
+      .asked h1 { display: none; }
+      .search-wrap { position: relative; }
+      .search-box { display: flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); padding: 8px 8px 8px 16px; border-radius: 12px; }
+      .search-box:focus-within { box-shadow: 0 0 0 4px var(--marker); }
+      .search-icon { color: var(--soft); display: flex; }
+      #q { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: inherit; font: inherit; font-size: 18px; padding: 8px; }
+      #q::placeholder { color: #5b667d; }
+      .btn { background: var(--blue); color: #fff; border-radius: 8px; font-weight: 500; padding: 10px 20px; }
+      .btn:hover { background: var(--blue-dark); }
+      .btn:disabled { opacity: .5; cursor: default; }
+      .btn-ghost { border: 1px solid var(--line); background: #fff; font-weight: 500; padding: 10px 16px; border-radius: 8px; }
+      .btn-ghost:hover { background: var(--subtle); border-color: #9dacc4; }
+      .btn-ghost:disabled { opacity: .5; }
 
-      .search-wrap { position: relative; background: var(--bg-subtle); border-bottom: 1px solid var(--border); padding: 12px 16px; }
-      .search-box { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); background: var(--bg-raised); padding: 10px 14px; border-radius: 10px; transition: border-color .15s, box-shadow .15s; }
-      .search-box:focus-within { border-color: rgba(59,130,246,.6); box-shadow: 0 0 0 1px rgba(59,130,246,.25), 0 0 24px -4px rgba(59,130,246,.35); }
-      .search-icon { color: var(--fg-subtle); display: flex; }
-      .search-box:focus-within .search-icon { color: var(--accent); }
-      #q { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--fg); font-size: 13px; font-family: inherit; }
-      #q::placeholder { color: var(--fg-faint); }
-      kbd { border: 1px solid var(--border); background: var(--bg-overlay); color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-      .ask-btn { background: var(--accent); color: #fff; border: none; font-family: "JetBrains Mono"; font-size: 11px; font-weight: 500; padding: 7px 13px; border-radius: 6px; cursor: pointer; }
-      .ask-btn:hover { background: var(--accent-hover); }
-      .ask-btn:disabled { opacity: .4; cursor: default; }
+      .chips { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+      .chip { background: var(--blue-dark); padding: 8px 14px; border-radius: 8px; }
+      .chip:hover { background: var(--ink); }
 
-      .chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-      .chip { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-muted); background: var(--bg-raised); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-      .chip:hover { border-color: var(--border-strong); color: var(--fg); }
+      .history { position: absolute; left: 0; right: 0; top: 68px; z-index: 30; max-height: 384px; overflow-y: auto; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 8px 0; box-shadow: 0 20px 40px rgb(12 20 36 / .22); }
+      .history[hidden] { display: none; }
+      .history-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; font-size: 14px; font-weight: 700; color: var(--soft); }
+      .history-row { display: flex; align-items: center; padding: 0 8px; }
+      .history-row:hover { background: var(--subtle); }
+      .history-row .pick { flex: 1; min-width: 0; padding: 10px 4px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .history :focus-visible { outline-color: var(--blue); }
+      .plain { color: var(--soft); padding: 6px 8px; border-radius: 6px; }
+      .plain:hover { color: var(--ink); }
+      .star { font-weight: 500; white-space: nowrap; }
+      .star[aria-pressed="true"] { color: var(--blue); }
 
-      .trace { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-subtle); padding: 12px 2px 0; display: none; }
-      .trace.open { display: block; }
-      .trace .line { display: flex; align-items: center; gap: 8px; padding: 1px 0; }
-      .trace .ok { color: var(--emerald); }
-      .trace .run { color: var(--accent-bright); }
+      .card { background: #fff; border-radius: 16px; }
+      .answer { display: none; margin-top: 32px; }
+      .answer.open { display: block; animation: rise .25s ease-out; }
+      @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+      .answer-body { padding: 28px 32px; }
+      .answer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+      #askedText { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--soft); padding-top: 6px; overflow-wrap: anywhere; }
+      #answerText { max-width: 768px; margin-top: 8px; font-size: 20px; line-height: 1.6; white-space: pre-wrap; text-wrap: pretty; }
+      #answerText.waiting { color: var(--soft); }
+      .cite { background: var(--marker); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 24px; min-width: 24px; text-align: center; padding: 0 6px; margin: 0 2px; border-radius: 4px; }
+      .keep { white-space: nowrap; }
+      .cite:hover { background: #ffd61f; }
+      .sources { border-top: 1px solid var(--line-soft); padding: 20px 24px; }
+      .sources[hidden] { display: none; }
+      .sources h3 { font-size: 16px; letter-spacing: 0; padding: 0 8px 4px; }
+      .src-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px; }
+      .src-row:hover { background: var(--subtle); }
+      .src-num { flex-shrink: 0; width: 28px; line-height: 24px; text-align: center; font-weight: 700; background: var(--marker); border-radius: 4px; }
+      .src-text { flex: 1; min-width: 0; display: flex; gap: 16px; }
+      .src-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .src-sender { width: 160px; flex-shrink: 0; }
+      .src-subj { font-weight: 500; }
+      .src-meta { width: 80px; text-align: right; font-size: 14px; color: var(--soft); }
 
-      .answer-card { margin-top: 12px; border: 1px solid var(--border); background: var(--bg-raised); border-radius: 10px; display: none; }
-      .answer-card.open { display: block; animation: fade .15s ease-out; }
-      @keyframes fade { from { opacity: 0; transform: translateY(3px);} to {opacity:1; transform:none;} }
-      .answer-body { padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
-      .label { font-family: "JetBrains Mono"; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
-      .label.accent { color: var(--accent-bright); } .label.subtle { color: var(--fg-subtle); }
-      #answerText { font-size: 13px; line-height: 1.6; color: var(--fg); white-space: pre-wrap; }
-      #answerText mark { background: rgba(59,130,246,.20); color: var(--fg); border-radius: 2px; padding: 0 2px; }
-      .plain.cite { color: var(--accent-bright); font-weight: 600; padding: 0 2px; }
-      .caret { display:inline-block; width:7px; height:15px; background:var(--accent); vertical-align:-2px; animation: blink 1s steps(1) infinite; }
-      @keyframes blink { 50% { opacity: 0; } }
-      .sources { padding: 12px 16px; }
-      .src-row { width: 100%; text-align: left; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-size: 11px; padding: 3px 0; cursor: pointer; }
-      .src-num { width: 18px; text-align: right; font-family: "JetBrains Mono"; color: var(--fg-faint); }
-      .src-sender { width: 150px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .src-subj { flex: 1; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .src-meta { font-family: "JetBrains Mono"; color: var(--fg-subtle); }
+      .badge { display: inline-block; flex-shrink: 0; width: 64px; text-align: center; border-radius: 6px; padding: 3px 0; font-size: 12px; line-height: 16px; font-weight: 500; }
+      .badge.gmail { background: #fde8e6; color: #a3231b; }
+      .badge.outlook { background: #dfeafd; color: #12479f; }
 
-      .inbox-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 16px; }
-      .inbox-title { display: flex; align-items: center; gap: 8px; }
-      .filters { display: flex; gap: 2px; border: 1px solid var(--border); background: var(--bg-raised); padding: 2px; border-radius: 6px; }
-      .filter { font-family: "JetBrains Mono"; font-size: 11px; padding: 4px 8px; border-radius: 4px; color: var(--fg-muted); background: none; border: none; cursor: pointer; }
-      .filter.active { background: rgba(59,130,246,.15); color: var(--accent-bright); }
+      .page { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 24px; align-items: start; padding-top: 32px; padding-bottom: 48px; }
+      .accounts { grid-column: 2; padding: 20px; }
+      .accounts h2, .inbox-title { font-size: 18px; }
+      .acct { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+      .acct:last-of-type { border: none; }
+      .acct div { display: flex; align-items: center; gap: 10px; }
+      .status { display: block; margin-top: 4px; font-size: 14px; color: var(--soft); }
+      #resyncBtn { width: 100%; text-align: center; }
+      .add { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+      .add button, dialog a { color: var(--blue); font-weight: 500; }
+      .add button:hover { text-decoration: underline; }
 
-      .row { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); width: 100%; background: none; border-left: none; border-right: none; border-top: none; text-align: left; cursor: pointer; }
-      .row:hover { background: var(--bg-subtle); }
-      .row .sender { width: 176px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .row .sender.unread { font-weight: 600; color: var(--fg); } .row .sender.read { color: var(--fg-muted); }
-      .row .mid { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .row .subj { color: var(--fg); } .row .subj.unread { font-weight: 600; }
-      .row .snippet { color: var(--fg-subtle); margin-left: 8px; }
-      .row .date { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-subtle); white-space: nowrap; }
+      .inbox { grid-column: 1; grid-row: 1; min-width: 0; }
+      .inbox-head { position: sticky; top: 0; background: #fff; border-radius: 16px 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line-soft); padding: 12px 20px; }
+      #count { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--soft); margin-left: 6px; }
+      .filters { display: flex; background: var(--bg); padding: 4px; border-radius: 8px; }
+      .filter { font-size: 14px; font-weight: 500; padding: 4px 12px; border-radius: 6px; color: var(--soft); }
+      .filter:hover { color: var(--ink); }
+      .filter.active { background: var(--blue); color: #fff; }
+      .row { width: 100%; display: grid; grid-template-columns: 160px minmax(0, 1fr) auto 60px; gap: 4px 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
+      .row:hover { background: var(--subtle); }
+      .row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .row .unread { font-weight: 700; }
+      .row .sender.unread::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--blue); }
+      .row .snippet { color: #5b667d; margin-left: 8px; }
+      .row .date { font-size: 14px; color: var(--soft); text-align: right; }
 
       .drawer-overlay { position: fixed; inset: 0; z-index: 50; display: none; }
       .drawer-overlay.open { display: flex; justify-content: flex-end; }
-      .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(2px); animation: fade .15s; }
-      .drawer { position: relative; height: 100%; width: 100%; max-width: 640px; background: var(--bg-raised); border-left: 1px solid var(--border); display: flex; flex-direction: column; animation: slidein .18s ease-out; }
-      @keyframes slidein { from { transform: translateX(20px); opacity: .6; } to { transform: none; opacity: 1; } }
-      .drawer-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 20px; }
-      .drawer-close { background: none; border: none; color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
-      .drawer-close:hover { background: var(--bg-overlay); color: var(--fg); }
-      .drawer-content { flex: 1; overflow-y: auto; padding: 16px 20px; }
-      .drawer-subject { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 10px 0; }
-      .meta { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); padding: 12px 0; margin: 8px 0 16px; font-family: "JetBrains Mono"; font-size: 11px; display: grid; gap: 6px; }
-      .meta-row { display: flex; gap: 12px; }
-      .meta-row dt { width: 48px; color: var(--fg-faint); text-transform: uppercase; }
-      .meta-row dd { color: var(--fg-muted); }
-      .body { font-size: 13px; line-height: 1.7; color: var(--fg-muted); white-space: pre-wrap; }
+      .backdrop { position: absolute; inset: 0; background: rgb(12 20 36 / .45); }
+      .drawer { position: relative; height: 100%; width: 100%; max-width: 672px; background: #fff; display: flex; flex-direction: column; animation: slidein .2s ease-out; }
+      @keyframes slidein { from { transform: translateX(32px); opacity: 0; } }
+      .drawer-head { display: flex; justify-content: flex-end; border-bottom: 1px solid var(--line-soft); padding: 10px 16px; }
+      .drawer-close { font-weight: 500; padding: 6px 12px; border-radius: 8px; }
+      .drawer-close:hover { background: var(--bg); }
+      .drawer-content { flex: 1; overflow-y: auto; padding: 24px 32px; }
+      .drawer-content h2 { font-size: 24px; }
+      .meta { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line-soft); padding: 16px 0 20px; margin-bottom: 24px; color: var(--soft); overflow-wrap: anywhere; }
+      .meta b { color: var(--ink); }
+      .body { line-height: 1.65; white-space: pre-wrap; }
 
       .modal-overlay { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
       .modal-overlay.open { display: flex; }
-      .modal { position: relative; width: 100%; max-width: 420px; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 12px; padding: 20px; animation: fade .15s; z-index: 1; }
-      .modal h3 { font-size: 15px; margin-bottom: 4px; }
-      .modal p { font-size: 12px; color: var(--fg-muted); line-height: 1.5; }
-      .modal .provider-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-      .scopes { list-style: none; margin: 14px 0; display: grid; gap: 8px; }
-      .scopes li { font-size: 12px; color: var(--fg-muted); display: flex; gap: 8px; align-items: center; }
-      .scopes li::before { content: "✓"; color: var(--emerald); font-size: 11px; }
-      .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-      .btn-primary { background: var(--accent); color: #fff; border: none; font-size: 12px; font-family: "JetBrains Mono"; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-      .btn-primary:hover { background: var(--accent-hover); }
-      .progress { height: 6px; background: var(--bg-overlay); border-radius: 999px; overflow: hidden; margin: 16px 0 10px; }
-      .progress > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
-      .sync-step { font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-muted); min-height: 16px; }
+      .modal { position: relative; width: 100%; max-width: 448px; background: #fff; border-radius: 16px; padding: 24px; animation: rise .2s ease-out; }
+      .modal h3, dialog h3 { font-size: 20px; margin-bottom: 8px; }
+      .modal p, dialog p { color: var(--soft); }
+      .scopes { margin: 14px 0 0 20px; display: grid; gap: 6px; }
+      .modal-actions { display: flex; align-items: center; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+      .progress { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 20px 0 10px; }
+      .progress > span { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s ease; }
+      .sync-step { color: var(--soft); min-height: 24px; }
 
-      .history { position: absolute; left: 16px; right: 16px; top: 62px; z-index: 30; max-height: 320px; overflow-y: auto; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 10px; padding: 6px 0; box-shadow: 0 24px 48px rgba(0,0,0,.6); }
-      .history[hidden] { display: none; }
-      .history-head { display: flex; justify-content: space-between; padding: 4px 14px; font-family: "JetBrains Mono"; font-size: 11px; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: .1em; }
-      .history-row { display: flex; align-items: center; padding: 0 8px; }
-      .history-row:hover { background: var(--bg-overlay); }
-      .history-row .pick { flex: 1; min-width: 0; text-align: left; font-size: 13px; padding: 7px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .plain { background: none; border: none; color: var(--fg-muted); font: inherit; cursor: pointer; padding: 3px 7px; border-radius: 4px; }
-      .plain:hover { color: var(--fg); }
-      .plain.src-row { font-size: 11px; padding: 4px 6px; }
-      .plain.src-row:hover { background: var(--bg-overlay); }
-      .star { font-family: "JetBrains Mono"; font-size: 12px; }
-      .star[aria-pressed="true"] { color: var(--accent-bright); }
-      .answer-head { display: flex; justify-content: space-between; align-items: flex-start; }
-
-      .top-actions { display: flex; align-items: center; gap: 12px; }
-      dialog { margin: auto; width: calc(100% - 32px); max-width: 440px; color: var(--fg); background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 12px; padding: 20px; }
-      dialog::backdrop { background: rgba(0,0,0,.6); }
-      dialog h3 { font-size: 15px; margin-bottom: 4px; }
-      dialog p { font-size: 12px; color: var(--fg-muted); line-height: 1.5; }
-      dialog label, dialog legend { display: block; font-size: 12px; margin: 14px 0 6px; }
+      dialog { margin: auto; width: calc(100% - 32px); max-width: 480px; color: var(--ink); background: #fff; border: none; border-radius: 16px; padding: 24px; }
+      dialog::backdrop { background: rgb(12 20 36 / .45); }
+      dialog label, dialog legend { display: block; font-weight: 500; margin: 18px 0 6px; }
       dialog fieldset { border: none; }
-      dialog textarea { width: 100%; min-height: 84px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px; font: inherit; font-size: 13px; }
-      .choices { display: flex; gap: 16px; }
-      dialog .choices label { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--fg-muted); }
-      dialog a { color: var(--accent-bright); font-size: 12px; }
-      dialog .modal-actions { align-items: center; }
+      dialog textarea { width: 100%; min-height: 96px; resize: vertical; background: #fff; color: var(--ink); border: 1px solid #9dacc4; border-radius: 8px; padding: 10px; font: inherit; }
+      .choices { display: flex; gap: 20px; }
+      dialog .choices label { margin: 0; display: flex; gap: 6px; align-items: center; font-weight: 400; }
 
-      button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 1px; }
+      .toast { position: fixed; bottom: 24px; left: 50%; width: max-content; max-width: calc(100% - 32px); transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; opacity: 0; transition: all .2s; z-index: 70; pointer-events: none; }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+      @media (max-width: 1000px) {
+        .page { grid-template-columns: minmax(0, 1fr); }
+        .accounts { grid-column: 1; }
+      }
       @media (max-width: 640px) {
-        kbd, .avatar { display: none; }
-        #q, dialog textarea { font-size: 16px; } /* Smaller text makes iPhones zoom in. */
+        .shell { padding: 0 16px; }
+        .band { padding-bottom: 28px; }
+        h1 { font-size: 40px; margin: 16px 0 20px; }
+        .search-icon { display: none; }
+        .search-box { padding-left: 8px; }
         .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
         .chip { white-space: nowrap; flex-shrink: 0; }
-        .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 16px; }
-        .row .sender { width: auto; }
-        .row .mid { grid-column: 1 / -1; }
-        .row .date { grid-area: 1 / 3; }
-        .plain.src-row { font-size: 12px; padding: 7px 4px; }
-        .src-sender { width: 84px; }
+        .top-actions { gap: 0; margin-right: -10px; }
+        .top-actions > * { padding: 8px 10px; }
+        .answer { margin-top: 24px; }
+        .answer-body { padding: 20px; }
+        #answerText { font-size: 18px; }
+        .sources { padding: 12px; }
+        .src-text { display: block; }
+        .src-text span { display: block; width: auto; }
         .src-meta { display: none; }
+        .page { padding-top: 24px; }
+        .inbox-head { padding: 12px 16px; }
+        .row { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+        .row .date { grid-area: 1 / 2; }
+        .row .mid { grid-area: 2 / 1; }
+        .drawer-content { padding: 24px 20px; }
       }
-      @media (max-width: 370px) { .beta { display: none; } .topbar .btn-ghost { padding: 6px 7px; } .top-actions { gap: 8px; } }
+      @media (max-width: 370px) { .brand-name { display: none; } }
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-
-      .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bg-overlay); border: 1px solid var(--border-strong); color: var(--fg); font-size: 12px; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: all .2s; z-index: 70; font-family: "JetBrains Mono"; }
-      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
   </head>
   <body>
     <div class="demo-flag">
-      <b>Demo with a made-up inbox.</b> No sign-in, and nothing you type leaves this page.
+      <div class="shell"><b>This is a demo with a made-up inbox.</b> No sign-in, and nothing you type leaves this page.</div>
     </div>
 
-    <div class="topbar">
-      <a class="brand" href="../" aria-label="Unify, about this project"><span class="logo"></span><span class="brand-name">unify</span><span class="beta">demo</span></a>
-      <div class="top-actions">
-        <a class="btn-ghost fg" href="../#call">Set up a call</a>
-        <button class="btn-ghost fg" id="feedbackBtn" type="button">Give feedback</button>
-        <div class="avatar" aria-hidden="true">L</div>
+    <div class="band">
+      <div class="shell">
+        <header class="topbar">
+          <a class="brand" href="../" aria-label="Unify, about this project"><img src="../icon-light.svg" width="26" height="26" alt="" /><span class="brand-name">Unify</span></a>
+          <div class="top-actions">
+            <a href="../#call">Set up a call</a>
+            <button id="feedbackBtn" type="button">Give feedback</button>
+          </div>
+        </header>
+        <h1>Ask your inbox anything.</h1>
+        <div class="search-wrap">
+          <form id="searchForm" class="search-box" autocomplete="off">
+            <span class="search-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+            <input id="q" aria-label="Ask about the sample inbox" maxlength="500" placeholder="Ask about this inbox" />
+            <button class="btn" id="askBtn" type="submit">Ask</button>
+          </form>
+          <div class="history" id="history" hidden></div>
+        </div>
+        <div class="chips" id="chips"></div>
       </div>
     </div>
 
-    <div class="accounts" id="accounts"></div>
-
-    <div class="search-wrap">
-      <form id="searchForm" class="search-box" autocomplete="off">
-        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
-        <input id="q" aria-label="Ask about the sample inbox" maxlength="500" placeholder="Ask anything about this inbox…" />
-        <kbd id="kbd">⌘K</kbd>
-        <button class="ask-btn" id="askBtn" type="submit">Ask</button>
-      </form>
-      <div class="history" id="history" hidden></div>
-
-      <div class="chips" id="chips"></div>
-      <div class="trace" id="trace"></div>
-
-      <div class="answer-card" id="answerCard">
+    <div class="shell">
+      <section class="card answer" id="answerCard" aria-label="Answer">
         <div class="answer-body">
           <div class="answer-head">
-            <div class="label accent">Answer</div>
+            <h2 id="askedText"></h2>
             <button class="plain star" id="saveBtn" type="button"></button>
           </div>
           <div id="answerText"></div>
         </div>
-        <div class="sources">
-          <div class="label subtle" id="sourcesLabel">Sources</div>
+        <div class="sources" id="sources" hidden>
+          <h3>Where this came from</h3>
           <div id="sourcesList"></div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div class="inbox-head">
-      <div class="inbox-title">
-        <span class="mono" style="font-size:11px;color:var(--fg-subtle);text-transform:uppercase;letter-spacing:.16em;">Inbox</span>
-        <span class="mono" id="count" style="font-size:11px;color:var(--fg-faint);"></span>
-      </div>
-      <div class="filters">
-        <button class="filter active" data-f="ALL">All</button>
-        <button class="filter" data-f="gmail">Gmail</button>
-        <button class="filter" data-f="outlook">Outlook</button>
-      </div>
-    </div>
-
-    <div id="rows"></div>
+    <main class="shell page">
+      <section class="card inbox" aria-label="Inbox">
+        <div class="inbox-head">
+          <h2 class="inbox-title">Inbox <span id="count"></span></h2>
+          <div class="filters" role="group" aria-label="Show emails from">
+            <button class="filter active" data-f="ALL" aria-pressed="true">All</button>
+            <button class="filter" data-f="gmail" aria-pressed="false">Gmail</button>
+            <button class="filter" data-f="outlook" aria-pressed="false">Outlook</button>
+          </div>
+        </div>
+        <div id="rows"></div>
+      </section>
+      <aside class="card accounts" id="accounts" aria-label="Your mailboxes"></aside>
+    </main>
 
     <div class="drawer-overlay" id="drawer">
       <div class="backdrop" id="backdrop"></div>
-      <aside class="drawer">
-        <div class="drawer-head">
-          <span class="mono" style="font-size:11px;color:var(--fg-subtle);text-transform:uppercase;letter-spacing:.16em;">Message</span>
-          <button class="drawer-close" id="drawerClose">Esc ✕</button>
-        </div>
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Email">
+        <div class="drawer-head"><button class="drawer-close" id="drawerClose" type="button">Close</button></div>
         <div class="drawer-content" id="drawerContent"></div>
       </aside>
     </div>
@@ -289,7 +287,7 @@
       <div class="modal-actions">
         <a id="feedbackGithub" href="#" target="_blank" rel="noopener" style="margin-right:auto">Post publicly on GitHub</a>
         <button class="btn-ghost" id="feedbackClose" type="button">Close</button>
-        <button class="btn-primary" id="feedbackCopy" type="button">Copy</button>
+        <button class="btn" id="feedbackCopy" type="button">Copy</button>
       </div>
     </dialog>
 
@@ -390,17 +388,14 @@
         {p:"outlook", email:"you@outlook.com"},
       ];
 
-      function badge(p){ return `<span class="badge ${p}"><span class="dot ${p}"></span>${p==="gmail"?"Gmail":"Outlook"}</span>`; }
+      function badge(p){ return `<span class="badge ${p}">${p==="gmail"?"Gmail":"Outlook"}</span>`; }
 
       function renderAccounts(){
-        const acctHtml = ACCOUNTS.map(a =>
-          `<div class="acct">${badge(a.p)}<span class="email mono">${a.email}</span><span class="status">Synced<span class="faint"> · ${EMAILS.filter(e=>e.p===a.p).length}</span></span></div>`
-        ).join("");
-        const btns =
-          `<button class="btn-ghost" id="resyncBtn">Re-sync</button>` +
-          `<button class="btn-ghost fg" data-connect="gmail">+ Gmail</button>` +
-          `<button class="btn-ghost fg" data-connect="outlook">+ Outlook</button>`;
-        $("#accounts").innerHTML = acctHtml + `<div class="spacer">${btns}</div>`;
+        $("#accounts").innerHTML = `<h2>Your mailboxes</h2>` + ACCOUNTS.map(a =>
+          `<div class="acct"><div>${badge(a.p)}<span>${a.email}</span></div><span class="status">${EMAILS.filter(e=>e.p===a.p).length} emails</span></div>`
+        ).join("") +
+          `<button class="btn-ghost" id="resyncBtn" type="button">Check for new mail</button>` +
+          `<div class="add"><button type="button" data-connect="gmail">Add Gmail</button><button type="button" data-connect="outlook">Add Outlook</button></div>`;
         $("#resyncBtn").addEventListener("click", () => runResync());
         document.querySelectorAll("[data-connect]").forEach(b =>
           b.addEventListener("click", () => openConnect(b.dataset.connect)));
@@ -408,12 +403,12 @@
 
       function render(){
         const list = EMAILS.filter(e => filter==="ALL" || e.p===filter);
-        $("#count").textContent = `${list.length} sample messages`;
+        $("#count").textContent = `${list.length} sample emails`;
         rowsEl.innerHTML = list.map((e) => `
           <button class="row" data-i="${EMAILS.indexOf(e)}">
-            ${badge(e.p)}
             <span class="sender ${e.unread?'unread':'read'}">${e.from}</span>
             <span class="mid"><span class="subj ${e.unread?'unread':''}">${e.subj}</span><span class="snippet">${e.snip}</span></span>
+            ${badge(e.p)}
             <span class="date">${e.date}</span>
           </button>`).join("");
         document.querySelectorAll(".row").forEach(r => r.addEventListener("click", () => openDrawer(+r.dataset.i)));
@@ -421,24 +416,23 @@
 
       // Filters
       document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => {
-        document.querySelectorAll(".filter").forEach(x => x.classList.remove("active"));
-        b.classList.add("active"); filter = b.dataset.f; render();
+        document.querySelectorAll(".filter").forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+        filter = b.dataset.f; render();
       }));
 
       // Drawer
+      let opener = null;
       function openDrawer(i){
         const e = EMAILS[i];
         $("#drawerContent").innerHTML = `
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">${badge(e.p)} ${e.unread?'<span style="background:rgba(59,130,246,.15);color:var(--accent-bright);font-family:JetBrains Mono;font-size:11px;padding:2px 6px;border-radius:4px;">unread</span>':''}</div>
-          <div class="drawer-subject">${e.subj}</div>
-          <dl class="meta">
-            <div class="meta-row"><dt>From</dt><dd><span style="color:var(--fg)">${e.from}</span> · ${e.email}</dd></div>
-            <div class="meta-row"><dt>Date</dt><dd>${e.fullDate}</dd></div>
-          </dl>
+          <h2>${e.subj}</h2>
+          <div class="meta"><div><b>${e.from}</b> ${e.email}<br />${e.fullDate}</div>${badge(e.p)}</div>
           <div class="body">${e.body}</div>`;
+        opener = document.activeElement;
         $("#drawer").classList.add("open");
+        $("#drawerClose").focus();
       }
-      function closeDrawer(){ $("#drawer").classList.remove("open"); }
+      function closeDrawer(){ $("#drawer").classList.remove("open"); opener?.focus(); }
       $("#backdrop").addEventListener("click", closeDrawer);
       $("#drawerClose").addEventListener("click", closeDrawer);
 
@@ -496,72 +490,56 @@
       }
 
       // Works on plain text and escapes each piece, so no input can become markup.
-      function highlight(text, terms){
-        return text.split(/(\[\d\])/).map(part => {
-          const cite = part.match(/^\[(\d)\]$/);
-          if (cite) return `<button type="button" class="plain cite" data-cite="${cite[1]}" aria-label="Open source ${cite[1]}">[${cite[1]}]</button>`;
-          return part.split(/([A-Za-z0-9]+)/).map(w =>
-            /^[A-Za-z0-9]/.test(w) && terms.some(t => matches(t, w.toLowerCase())) ? `<mark>${w}</mark>` : esc(w)).join("");
+      function withCitations(text){
+        return text.split(/(\S+ \[\d\])/).map(part => {
+          const cite = part.match(/^(\S+) \[(\d)\]$/);
+          if (cite) return `<span class="keep">${esc(cite[1])} <button type="button" class="cite" data-cite="${cite[2]}" aria-label="Open email ${cite[2]}">${cite[2]}</button></span>`;
+          return esc(part);
         }).join("");
       }
 
       let streaming = false;
       let asked = "";
 
-      function runTrace(count, done){
-        const trace = $("#trace");
-        trace.classList.add("open");
-        const steps = [
-          `<span class="run">▸</span> Searching ${EMAILS.length} sample emails…`,
-          `<span class="ok">✓</span> ${count} relevant match${count===1?"":"es"} found`,
-        ];
-        trace.innerHTML = "";
-        let k = 0;
-        (function next(){
-          if (k >= steps.length){ setTimeout(done, 180); return; }
-          trace.innerHTML += `<div class="line">${steps[k]}</div>`;
-          k++; setTimeout(next, 300);
-        })();
-      }
-
       function ask(q){
         if (streaming) return;
         streaming = true; $("#askBtn").disabled = true;
         asked = q; $("#q").value = q;
         remember(q); hideHistory(); renderSave();
-        $("#answerCard").classList.remove("open");
         const { terms, hits } = retrieve(q);
+        const at = $("#answerText");
+        $("#askedText").textContent = q;
+        at.textContent = `Looking through ${EMAILS.length} sample emails…`;
+        at.classList.add("waiting");
+        $("#sources").hidden = true;
+        $(".band").classList.add("asked");
+        $("#answerCard").classList.add("open");
 
-        runTrace(hits.length, () => {
-          $("#answerCard").classList.add("open");
-          const at = $("#answerText");
-          $("#sourcesList").innerHTML = "";
-
+        setTimeout(() => {
+          at.classList.remove("waiting");
           if (!hits.length){
             at.textContent = "I couldn't find anything about that in this sample inbox. Try a sender like Stripe or Sarah, or a topic like payment, meeting, contract or flight.";
-            $("#sourcesLabel").textContent = "0 sources";
             streaming = false; $("#askBtn").disabled = false;
             return;
           }
 
           const pieces = synthesize(hits, terms).split(/(?<=\s)/);
-          $("#sourcesLabel").textContent = "Writing…";
           let n = 0;
           const tick = setInterval(() => {
             n++;
-            at.innerHTML = highlight(pieces.slice(0, n).join(""), terms) + '<span class="caret"></span>';
+            at.innerHTML = withCitations(pieces.slice(0, n).join(""));
             if (n < pieces.length) return;
             clearInterval(tick);
-            at.innerHTML = highlight(pieces.join(""), terms);
-            $("#sourcesLabel").textContent = `${hits.length} source${hits.length===1?"":"s"}`;
+            at.innerHTML = withCitations(pieces.join(""));
+            $("#sources").hidden = false;
             $("#sourcesList").innerHTML = hits.map((h, k) =>
-              `<button type="button" class="plain src-row" data-i="${h.i}"><span class="src-num">${k+1}</span>${badge(h.e.p)}<span class="src-sender">${h.e.from}</span><span class="src-subj">${h.e.subj}</span><span class="src-meta">${h.e.date}</span></button>`
+              `<button type="button" class="src-row" data-i="${h.i}"><span class="src-num">${k+1}</span><span class="src-text"><span class="src-sender">${h.e.from}</span><span class="src-subj">${h.e.subj}</span></span>${badge(h.e.p)}<span class="src-meta">${h.e.date}</span></button>`
             ).join("");
             document.querySelectorAll(".src-row").forEach(r => r.addEventListener("click", () => openDrawer(+r.dataset.i)));
             document.querySelectorAll(".cite").forEach(c => c.addEventListener("click", () => openDrawer(hits[c.dataset.cite - 1].i)));
             streaming = false; $("#askBtn").disabled = false;
           }, 30);
-        });
+        }, 600);
       }
 
       // ---- Recent + saved searches, kept in this browser only ----
@@ -667,8 +645,8 @@
 
       // ---- Connect flow (simulated OAuth + sync) ----
       const SCOPES = {
-        gmail: ["Read your email messages and settings", "View your email address", "Read but never send or delete"],
-        outlook: ["Read your mail", "View your basic profile", "Maintain access to sync in the background"],
+        gmail: ["Read your email", "See your email address"],
+        outlook: ["Read your email", "See your basic profile", "Check for new mail in the background"],
       };
       function closeModal(){ $("#modal").classList.remove("open"); }
       $("#modalBackdrop").addEventListener("click", closeModal);
@@ -676,12 +654,12 @@
       function openConnect(provider){
         const name = provider === "gmail" ? "Google" : "Microsoft";
         $("#modalBox").innerHTML = `
-          <div class="provider-head">${badge(provider)}<h3 style="margin:0">Connect ${provider==="gmail"?"Gmail":"Outlook"}</h3></div>
-          <p><b>Unify</b> wants to access your ${name} account. In the real app, ${name} asks for your permission here. In this demo nothing is connected.</p>
+          <h3>Connect ${provider==="gmail"?"Gmail":"Outlook"}</h3>
+          <p>In the real app, ${name} asks for your permission here. In this demo nothing is connected.</p>
           <ul class="scopes">${SCOPES[provider].map(s=>`<li>${s}</li>`).join("")}</ul>
           <div class="modal-actions">
             <button class="btn-ghost" id="cancelConnect">Cancel</button>
-            <button class="btn-primary" id="allowConnect">Allow access</button>
+            <button class="btn" id="allowConnect">Allow access</button>
           </div>`;
         $("#modal").classList.add("open");
         $("#cancelConnect").addEventListener("click", closeModal);
@@ -691,17 +669,17 @@
       function runSync(provider){
         const total = 500;
         $("#modalBox").innerHTML = `
-          <div class="provider-head">${badge(provider)}<h3 style="margin:0">Syncing ${provider==="gmail"?"Gmail":"Outlook"}</h3></div>
-          <p>Fetching messages, generating embeddings, and storing vectors.</p>
+          <h3>Getting your emails</h3>
+          <p>The real app brings in up to 500 emails and gets them ready to search.</p>
           <div class="progress"><span id="bar"></span></div>
-          <div class="sync-step" id="syncStep">Authorizing…</div>`;
+          <div class="sync-step" id="syncStep">Signing in…</div>`;
         const bar = $("#bar"); const step = $("#syncStep");
         const seq = [
-          {p:8, t:"Authorizing… ✓"},
-          {p:40, t:`Fetching messages… ${Math.round(total*0.4)}/${total}`},
-          {p:72, t:`Embedding with text-embedding-3-small… ${Math.round(total*0.72)}/${total}`},
-          {p:96, t:`Storing vectors in pgvector… ${total}/${total}`},
-          {p:100, t:"Done ✓"},
+          {p:8, t:"Signed in"},
+          {p:40, t:`Getting emails… ${Math.round(total*0.4)}/${total}`},
+          {p:72, t:`Getting them ready to search… ${Math.round(total*0.72)}/${total}`},
+          {p:96, t:`Saving… ${total}/${total}`},
+          {p:100, t:"Done"},
         ];
         let k = 0;
         (function next(){
@@ -718,8 +696,8 @@
 
       function runResync(){
         const btn = $("#resyncBtn"); const orig = btn.textContent;
-        btn.textContent = "Syncing…"; btn.disabled = true;
-        setTimeout(() => { btn.textContent = orig; btn.disabled = false; toast("Up to date"); }, 1100);
+        btn.textContent = "Checking…"; btn.disabled = true;
+        setTimeout(() => { btn.textContent = orig; btn.disabled = false; toast("No new mail. This inbox is made up."); }, 1100);
       }
 
       // Toast

@@ -12,10 +12,7 @@ export function TopBar() {
           beta
         </span>
       </div>
-      <UserButton
-        appearance={{ elements: { avatarBox: "h-7 w-7" } }}
-        afterSignOutUrl="/"
-      />
+      <UserButton appearance={{ elements: { avatarBox: "h-7 w-7" } }} />
     </header>
   );
 }

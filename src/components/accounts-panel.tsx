@@ -7,8 +7,9 @@ import { formatFullDate } from "@/lib/format";
 
 function statusText({ syncStatus, emailCount }: AccountSummary): string {
   if (syncStatus === "FAILED") return "Couldn't update";
-  if (syncStatus !== "COMPLETED") return "Getting your emails…";
-  return `${emailCount.toLocaleString()} email${emailCount === 1 ? "" : "s"}`;
+  const count = `${emailCount.toLocaleString()} email${emailCount === 1 ? "" : "s"}`;
+  if (syncStatus === "COMPLETED") return count;
+  return emailCount > 0 ? `${count} so far…` : "Getting your emails…";
 }
 
 export function AccountsPanel({

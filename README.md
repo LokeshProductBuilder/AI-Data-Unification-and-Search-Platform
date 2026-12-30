@@ -38,7 +38,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 
 1. **Sign in** with Google or Microsoft via Clerk.
 2. **Connect an account**: OAuth grants mailbox access; tokens are encrypted at rest.
-3. **Sync**: an Inngest job fetches your last 500 emails, embeds each, and stores them
+3. **Sync**: an Inngest job fetches your last 500 emails in groups, embeds each, and stores them
    with the sender, recipients, subject and text encrypted.
 4. **Search**: type a question; we embed it, run a pgvector top-20 similarity search, and
    stream a Claude answer that cites which emails it used. Click a source to open it.

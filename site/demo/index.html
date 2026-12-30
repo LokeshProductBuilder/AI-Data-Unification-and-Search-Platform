@@ -8,7 +8,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Unify: ask your inbox anything" />
     <meta property="og:description" content="Search Gmail and Outlook together and get answers that link to the exact emails. Try the demo, no sign-in needed." />
-    <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/" />
+    <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/demo/" />
     <meta property="og:image" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -42,6 +42,7 @@
       .demo-flag b { color: var(--fg); }
 
       .topbar { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--border); }
+      .topbar a { color: var(--fg); text-decoration: none; }
       .brand { display: flex; align-items: center; gap: 8px; }
       .logo { height: 10px; width: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 0 1px rgba(59,130,246,.4), 0 0 24px -4px rgba(59,130,246,.6); }
       .brand-name { font-family: "JetBrains Mono"; font-size: 14px; font-weight: 500; }
@@ -68,7 +69,7 @@
       .search-box:focus-within { border-color: rgba(59,130,246,.6); box-shadow: 0 0 0 1px rgba(59,130,246,.25), 0 0 24px -4px rgba(59,130,246,.35); }
       .search-icon { color: var(--fg-subtle); display: flex; }
       .search-box:focus-within .search-icon { color: var(--accent); }
-      #q { flex: 1; background: transparent; border: none; outline: none; color: var(--fg); font-size: 13px; font-family: inherit; }
+      #q { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--fg); font-size: 13px; font-family: inherit; }
       #q::placeholder { color: var(--fg-faint); }
       kbd { border: 1px solid var(--border); background: var(--bg-overlay); color: var(--fg-subtle); font-family: "JetBrains Mono"; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
       .ask-btn { background: var(--accent); color: #fff; border: none; font-family: "JetBrains Mono"; font-size: 11px; font-weight: 500; padding: 7px 13px; border-radius: 6px; cursor: pointer; }
@@ -180,7 +181,7 @@
       button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 1px; }
 
       @media (max-width: 640px) {
-        kbd { display: none; }
+        kbd, .avatar { display: none; }
         #q, dialog textarea { font-size: 16px; } /* Smaller text makes iPhones zoom in. */
         .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
         .chip { white-space: nowrap; flex-shrink: 0; }
@@ -192,6 +193,7 @@
         .src-sender { width: 84px; }
         .src-meta { display: none; }
       }
+      @media (max-width: 370px) { .beta { display: none; } .topbar .btn-ghost { padding: 6px 7px; } .top-actions { gap: 8px; } }
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
       .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bg-overlay); border: 1px solid var(--border-strong); color: var(--fg); font-size: 12px; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: all .2s; z-index: 70; font-family: "JetBrains Mono"; }
@@ -204,8 +206,9 @@
     </div>
 
     <div class="topbar">
-      <div class="brand"><span class="logo"></span><span class="brand-name">unify</span><span class="beta">demo</span></div>
+      <a class="brand" href="../" aria-label="Unify, about this project"><span class="logo"></span><span class="brand-name">unify</span><span class="beta">demo</span></a>
       <div class="top-actions">
+        <a class="btn-ghost fg" href="../#call">Set up a call</a>
         <button class="btn-ghost fg" id="feedbackBtn" type="button">Give feedback</button>
         <div class="avatar" aria-hidden="true">L</div>
       </div>
@@ -738,6 +741,10 @@
 
       renderAccounts();
       render();
+
+      // The website links straight to a question with #q=, which browsers never send to the server
+      const linked = (new URLSearchParams(location.hash.slice(1)).get("q") || "").trim().slice(0, 500);
+      if (linked) ask(linked);
     </script>
   </body>
 </html>

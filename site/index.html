@@ -217,6 +217,10 @@
               <dd>OpenAI makes your emails searchable, and Anthropic's Claude writes the answers. By default, neither trains its AI on what Unify sends.</dd>
             </div>
             <div>
+              <dt>Opening this page is counted</dt>
+              <dd>I can see that someone opened the website or the demo, which page, the city and country, and which site the link came from. It doesn't record your name until you make an account.</dd>
+            </div>
+            <div>
               <dt>Google will show you a warning</dt>
               <dd>It says Google hasn't checked this app, and that's true: I built it on my own, and no outside company has audited it. The <a href="https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform">code is public</a>, so anyone can. If you're unsure, use a spare Gmail or stay with the demo.</dd>
             </div>
@@ -334,6 +338,12 @@
         e.preventDefault();
         location.href = "demo/#q=" + encodeURIComponent(box.value.trim() || EXAMPLES[current].q);
       });
+
+      // Counts the open. No name is sent.
+      navigator.sendBeacon?.(
+        "https://unify-inbox.vercel.app/api/visit",
+        new Blob([JSON.stringify({ page: "site", referrer: document.referrer })], { type: "text/plain" }),
+      );
     </script>
   </body>
 </html>

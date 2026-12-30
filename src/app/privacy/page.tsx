@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         </h1>
         <p className="mb-10 mt-4 max-w-2xl text-lg text-fg-muted">
           Unify is a personal project built and run by one person, Lokesh Mallagi.
-          This page is its privacy policy. Last updated December 29, 2026.
+          This page is its privacy policy. Last updated December 30, 2026.
         </p>
 
         <Section title="What it can do in your mailbox">
@@ -66,6 +66,12 @@ export default function PrivacyPage() {
           </p>
           <p>
             To sign you in, it also keeps your name, email address and profile picture.
+          </p>
+          <p>
+            Opening the website or the demo is counted. For each open it saves the page,
+            the website the link came from, and the city and country. It doesn&apos;t save
+            your name or your IP address for that. Your name is only attached once you
+            make an account.
           </p>
         </Section>
 
@@ -104,6 +110,11 @@ export default function PrivacyPage() {
             Unify has to be able to open your saved emails to answer you, so the person
             who runs it could technically get to them. He won&apos;t read them unless you
             ask him to, for example to fix a problem, or the law requires it.
+          </p>
+          <p>
+            He can see who signed up, when they last signed in, the city and country of
+            that sign-in, whether they connected Gmail or Outlook, and how many questions
+            they asked. That page doesn&apos;t show the questions or the emails.
           </p>
         </Section>
 

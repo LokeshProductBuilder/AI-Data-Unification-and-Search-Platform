@@ -63,6 +63,7 @@ unified/
 │   │   ├── sign-in/[[...sign-in]]/page.tsx
 │   │   ├── sign-up/[[...sign-up]]/page.tsx
 │   │   ├── dashboard/page.tsx   # Search bar + connect + email list
+│   │   ├── stats/page.tsx       # Owner-only activity: visits, sign-ins, mailboxes
 │   │   ├── privacy/page.tsx     # What is stored, who sees it, how to delete it
 │   │   └── api/
 │   │       ├── connect/gmail/{route,callback}.ts
@@ -72,6 +73,7 @@ unified/
 │   │       ├── searches/route.ts # Recent + saved questions
 │   │       ├── sync/route.ts    # Kick off a sync
 │   │       ├── me/route.ts      # Delete the account and its data
+│   │       ├── visit/route.ts   # Count a website or demo open
 │   │       └── inngest/route.ts # Inngest endpoint
 │   ├── components/
 │   │   ├── top-bar.tsx          # Logo + Clerk UserButton

@@ -186,7 +186,9 @@ export function EmailList({
       {loading === "reset" && <InboxSkeleton rows={12} />}
       {loading === "more" && <InboxSkeleton rows={3} />}
 
-      <EmailDetail emailId={selectedId} onClose={() => setSelectedId(null)} />
+      {selectedId && (
+        <EmailDetail key={selectedId} emailId={selectedId} onClose={() => setSelectedId(null)} />
+      )}
     </section>
   );
 }

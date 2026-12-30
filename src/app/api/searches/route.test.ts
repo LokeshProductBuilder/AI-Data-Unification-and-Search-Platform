@@ -51,7 +51,7 @@ describe("/api/searches", () => {
 
   it("only removes an entry that belongs to the user", async () => {
     searchEntry.deleteMany.mockResolvedValue({ count: 0 });
-    const res = await remove({} as NextRequest, { params: { id: "s9" } });
+    const res = await remove({} as NextRequest, { params: Promise.resolve({ id: "s9" }) });
     expect(res.status).toBe(404);
     expect(searchEntry.deleteMany).toHaveBeenCalledWith({
       where: { id: "s9", userId: "user_1" },

@@ -35,7 +35,7 @@ describe("GET /api/emails/[id]", () => {
   it("returns the email and serializes the date to ISO", async () => {
     findFirst.mockResolvedValue(sampleEmail);
 
-    const res = await GET(makeReq(), { params: { id: "em_1" } });
+    const res = await GET(makeReq(), { params: Promise.resolve({ id: "em_1" }) });
     expect(res.status).toBe(200);
 
     const body = await res.json();
@@ -47,7 +47,7 @@ describe("GET /api/emails/[id]", () => {
   it("scopes the lookup to the signed-in user (no cross-account reads)", async () => {
     findFirst.mockResolvedValue(sampleEmail);
 
-    await GET(makeReq(), { params: { id: "em_1" } });
+    await GET(makeReq(), { params: Promise.resolve({ id: "em_1" }) });
 
     const queryArg = findFirst.mock.calls[0][0] as {
       where: Record<string, unknown>;
@@ -58,7 +58,7 @@ describe("GET /api/emails/[id]", () => {
   it("returns 404 when no email matches for this user", async () => {
     findFirst.mockResolvedValue(null);
 
-    const res = await GET(makeReq(), { params: { id: "missing" } });
+    const res = await GET(makeReq(), { params: Promise.resolve({ id: "missing" }) });
     expect(res.status).toBe(404);
   });
 });

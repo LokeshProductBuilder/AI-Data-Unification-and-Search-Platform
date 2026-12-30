@@ -11,8 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: { connect?: string };
+  searchParams: Promise<{ connect?: string }>;
 }) {
+  const { connect } = await searchParams;
   const user = await syncCurrentUser();
   if (!user) redirect("/sign-in");
 
@@ -46,7 +47,7 @@ export default async function DashboardPage({
 
       <Dashboard
         initialAccounts={accounts}
-        initialNotice={connectNotice(searchParams.connect)}
+        initialNotice={connectNotice(connect)}
       />
     </div>
   );

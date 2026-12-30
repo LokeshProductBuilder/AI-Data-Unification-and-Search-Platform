@@ -37,7 +37,7 @@ export default async function LandingPage() {
         <figure className="rounded-2xl bg-bg-raised p-6 text-fg sm:p-8">
           <figcaption className="text-fg-muted">For example</figcaption>
           <p className="mt-1 text-2xl font-bold tracking-tight">When is my flight?</p>
-          <p className="mt-3 text-lg">It leaves San Jose at 8:05 AM on Friday.</p>
+          <p className="mt-3 text-lg">It leaves Denver at 8:05 AM on Friday.</p>
           <div className="mt-6 border-t border-border-subtle pt-5">
             <p className="flex items-center justify-between gap-3">
               <span className="font-bold">United Airlines</span>
@@ -45,7 +45,7 @@ export default async function LandingPage() {
             </p>
             <p className="mt-2 leading-relaxed text-fg-muted">
               Your flight is confirmed.{" "}
-              <mark className="marked">Departs SJC 8:05 AM on Friday.</mark> You can
+              <mark className="marked">Departs DEN 8:05 AM on Friday.</mark> You can
               check in 24 hours before departure.
             </p>
           </div>

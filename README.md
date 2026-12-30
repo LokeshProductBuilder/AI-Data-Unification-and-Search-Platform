@@ -24,7 +24,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
 | Concern         | Choice                                            |
 | --------------- | ------------------------------------------------- |
 | Framework       | Next.js 16 (App Router) + TypeScript              |
-| Styling         | Tailwind CSS (dark, electric-blue, dense)         |
+| Styling         | Tailwind CSS                                      |
 | Auth            | Clerk (Google + Microsoft OAuth)                  |
 | Database        | Postgres + Prisma + pgvector                      |
 | Email ingest    | Gmail API + Microsoft Graph API                   |
@@ -41,7 +41,7 @@ A personal data platform. Connect Gmail and Outlook, pull your email, and search
    stream a Claude answer that cites which emails it used. Click a source to open it.
    Recent questions are remembered, and you can save the ones you ask often.
    Each user gets 10 searches a minute.
-5. **Browse**: a dense, date-sorted list of every email with a Gmail/Outlook badge.
+5. **Browse**: a date-sorted list of every email with a Gmail/Outlook badge.
 6. **Manage**: disconnect a mailbox at any time, which deletes its stored emails.
 
 ## Project structure
@@ -69,12 +69,14 @@ unified/
 │   │       └── inngest/route.ts # Inngest endpoint
 │   ├── components/
 │   │   ├── top-bar.tsx          # Logo + Clerk UserButton
+│   │   ├── connect-first.tsx    # First step: pick a mailbox
 │   │   ├── dashboard.tsx        # Mailbox state shared by the panels below
-│   │   ├── accounts-panel.tsx   # Connect buttons + live sync status
+│   │   ├── accounts-panel.tsx   # Mailboxes, live status, disconnect
 │   │   ├── search-bar.tsx       # Streaming NL search + citations
 │   │   ├── search-history.tsx   # Saved + recent questions dropdown
 │   │   ├── skeleton.tsx         # Loading placeholders
-│   │   ├── email-list.tsx       # Dense, date-sorted, infinite scroll
+│   │   ├── email-detail.tsx     # One email, opened over the page
+│   │   ├── email-list.tsx       # Date-sorted, infinite scroll
 │   │   └── provider-badge.tsx   # Gmail / Outlook colored badge
 │   ├── inngest/
 │   │   ├── client.ts            # Inngest client + event schema

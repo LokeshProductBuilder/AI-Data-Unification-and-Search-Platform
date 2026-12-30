@@ -127,3 +127,15 @@ model Email {
   @@index([userId, receivedAt])
   @@index([provider])
 }
+
+/// One open of the public website or demo. No name, email or IP address is saved.
+model SiteVisit {
+  id        String   @id @default(cuid())
+  page      String
+  referrer  String?
+  country   String?
+  city      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

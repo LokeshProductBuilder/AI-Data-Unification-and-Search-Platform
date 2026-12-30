@@ -5,6 +5,7 @@ import { TopBar } from "@/components/top-bar";
 import { Dashboard } from "@/components/dashboard";
 import { DashboardFooter } from "@/components/dashboard-footer";
 import { connectNotice } from "@/lib/connect-status";
+import { isOwner } from "@/lib/owner";
 import type { AccountSummary } from "@/app/api/accounts/route";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +45,7 @@ export default async function DashboardPage({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TopBar />
+      <TopBar activity={isOwner(user.clerkId)} />
 
       <Dashboard
         initialAccounts={accounts}

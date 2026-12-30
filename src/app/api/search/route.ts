@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
 import { semanticSearch } from "@/lib/search";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
-import { takeSearchSlot } from "@/lib/rate-limit";
+import { limitMessage, takeSearchSlot } from "@/lib/rate-limit";
 import { MAX_QUERY_LENGTH, parseQuery, recordSearch } from "@/lib/search-history";
 import { safeText } from "@/lib/text";
 import type { SearchCitation } from "@/types";
@@ -64,9 +64,8 @@ export async function POST(req: NextRequest) {
 
   const waitSeconds = await takeSearchSlot(userId);
   if (waitSeconds > 0) {
-    const unit = waitSeconds === 1 ? "second" : "seconds";
     return Response.json(
-      { error: `That's a lot of searches at once. Try again in ${waitSeconds} ${unit}.` },
+      { error: limitMessage(waitSeconds) },
       { status: 429, headers: { "Retry-After": String(waitSeconds) } },
     );
   }

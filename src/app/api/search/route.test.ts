@@ -22,7 +22,10 @@ const { takeSearchSlot, searchEntry } = vi.hoisted(() => ({
   takeSearchSlot: vi.fn(),
   searchEntry: { upsert: vi.fn(), findMany: vi.fn() },
 }));
-vi.mock("@/lib/rate-limit", () => ({ takeSearchSlot }));
+vi.mock("@/lib/rate-limit", async (original) => ({
+  ...(await original<typeof import("@/lib/rate-limit")>()),
+  takeSearchSlot,
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: { searchEntry } }));
 
 const stream = vi.fn();

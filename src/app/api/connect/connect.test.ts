@@ -18,12 +18,12 @@ describe("starting a mailbox connection", () => {
 
   it("returns to the dashboard with a message when the keys are missing", async () => {
     for (const key of KEYS) vi.stubEnv(key, "");
-    for (const connect of [connectGmail, connectOutlook]) {
-      const res = await connect();
-      expect(res.headers.get("location")).toBe(
-        "https://app.test/dashboard?connect=unavailable",
-      );
-    }
+    expect((await connectGmail()).headers.get("location")).toBe(
+      "https://app.test/dashboard?connect=unavailable",
+    );
+    expect((await connectOutlook()).headers.get("location")).toBe(
+      "https://app.test/dashboard?connect=outlook_soon",
+    );
   });
 
   it("goes to the provider when the keys are set", async () => {

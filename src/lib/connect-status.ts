@@ -20,6 +20,11 @@ const NOTICES = {
     tone: "success",
     message: "Google Calendar connected. Your events will be ready to ask about in a moment.",
   },
+  gmail_not_allowed: {
+    tone: "error",
+    message:
+      "Google didn't give Unify access to your email. Please add Gmail again and tick the Gmail box on Google's page.",
+  },
   calendar_not_allowed: {
     tone: "error",
     message:

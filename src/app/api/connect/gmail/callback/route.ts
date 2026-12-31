@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { gmailExchangeCode } from "@/lib/gmail";
+import { GmailNotAllowedError, gmailExchangeCode } from "@/lib/gmail";
 import { saveConnectedAccount } from "@/lib/accounts";
 import { requireUserId } from "@/lib/user";
 import { oauthErrorStatus, type ConnectStatus } from "@/lib/connect-status";
@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     res.cookies.delete("oauth_state_gmail");
     return res;
   } catch (e) {
+    if (e instanceof GmailNotAllowedError) return dashboard("gmail_not_allowed");
     console.error("Gmail connect failed:", e);
     return dashboard("error");
   }

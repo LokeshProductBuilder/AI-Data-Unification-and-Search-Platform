@@ -23,6 +23,9 @@ export async function GET(req: NextRequest) {
   try {
     const userId = await requireUserId();
     const tokens = await driveExchangeCode(code);
+    // Google lets people continue with the Drive box unticked, and then the file
+    // picker only shows an error.
+    if (!tokens.scope?.includes("drive.file")) return dashboard("drive_not_allowed");
     await saveConnectedAccount(userId, "DRIVE", tokens);
 
     const res = dashboard("drive_connected");

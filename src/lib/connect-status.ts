@@ -16,6 +16,11 @@ const NOTICES = {
     tone: "success",
     message: "Google Drive connected. Choose the files Unify can read.",
   },
+  drive_not_allowed: {
+    tone: "error",
+    message:
+      "Google didn't give Unify access to Drive. Please add Google Drive again and tick the Google Drive box on Google's page.",
+  },
   cancelled: {
     tone: "info",
     message: "You cancelled before finishing, so no mailbox was connected.",

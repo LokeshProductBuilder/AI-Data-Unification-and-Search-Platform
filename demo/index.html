@@ -757,7 +757,15 @@
       const linked = (new URLSearchParams(location.hash.slice(1)).get("q") || "").trim().slice(0, 500);
       if (linked) ask(linked);
 
-      navigator.sendBeacon?.(
+      // Counts the open. No name is sent. Opening the website once with ?count=off
+      // stops counting this browser, which the owner uses for their own devices.
+      let counted = !navigator.webdriver;
+      try {
+        const choice = new URLSearchParams(location.search).get("count");
+        if (choice) localStorage.setItem("unify-count", choice);
+        if (localStorage.getItem("unify-count") === "off") counted = false;
+      } catch { /* Storage is blocked, so there is no choice to remember. */ }
+      if (counted) navigator.sendBeacon?.(
         "https://unify-inbox.vercel.app/api/visit",
         new Blob([JSON.stringify({ page: "demo", referrer: document.referrer })], { type: "text/plain" }),
       );

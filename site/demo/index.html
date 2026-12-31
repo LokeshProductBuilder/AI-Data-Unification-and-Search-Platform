@@ -102,6 +102,7 @@
       .src-meta { width: 80px; text-align: right; font-size: 14px; color: var(--soft); }
 
       .badge { display: inline-block; flex-shrink: 0; width: 64px; text-align: center; border-radius: 6px; padding: 3px 0; font-size: 12px; line-height: 16px; font-weight: 500; }
+      .meta .badge { align-self: flex-start; }
       .badge.gmail { background: #fde8e6; color: #a3231b; }
       .badge.outlook { background: #dfeafd; color: #12479f; }
       .badge.cal { background: #efe6fd; color: #5b2a9d; }
@@ -361,9 +362,9 @@
         {p:"gmail",from:"Notion",email:"team@notion.so",subj:"Comment: 'Launch checklist'",snip:"Ravi commented: 'Add a rollback plan before we flip search to 100%.'",ago:31,unread:true,body:"Ravi commented on 'Launch checklist': 'Add a rollback plan before we flip search to 100% of users.' Reply in Notion to continue the thread."},
         {p:"outlook",from:"IT Helpdesk",email:"it@acme.com",subj:"Scheduled maintenance: Saturday 10 PM",snip:"Postgres will be briefly unavailable during Saturday's maintenance window.",ago:31,unread:false,body:"Heads up: there is scheduled database maintenance this Saturday from 10 PM–11 PM. The Postgres instance may be briefly unavailable during the window."},
         // Calendar events. A negative `ago` is in the future.
-        {p:"cal",from:"Google Calendar",email:"",subj:"Northwind kickoff call",snip:"Tomorrow, 10:00 AM to 10:45 AM, video call",ago:-1,unread:false,also:"calendar schedule meeting",body:"Tomorrow, {day:0}, 10:00 AM to 10:45 AM, on a video call. With Priya Nair and Grant (Legal). Agenda: timeline, seat setup, and the open MSA redlines."},
-        {p:"cal",from:"Google Calendar",email:"",subj:"Dentist cleaning",snip:"Tomorrow, 3:30 PM to 4:15 PM, Cedar Dental",ago:-1,unread:false,also:"calendar schedule appointment",body:"Tomorrow, {day:0}, 3:30 PM to 4:15 PM, at Cedar Dental. Bring your insurance card and arrive 10 minutes early."},
-        {p:"cal",from:"Google Calendar",email:"",subj:"Dinner with Maya",snip:"7:00 PM to 9:00 PM, Luna Kitchen",ago:-4,unread:false,also:"calendar schedule",body:"{day:0}, 7:00 PM to 9:00 PM, at Luna Kitchen. Table for two, booked under Maya."},
+        {p:"cal",from:"Google Calendar",email:"",subj:"Northwind kickoff call",snip:"Tomorrow, 10:00 AM to 10:45 AM, video call",ago:-1,unread:false,also:"calendar schedule meeting",body:"Tomorrow, {day:1}, 10:00 AM to 10:45 AM, on a video call. With Priya Nair and Grant (Legal). Agenda: timeline, seat setup, and the open MSA redlines."},
+        {p:"cal",from:"Google Calendar",email:"",subj:"Dentist cleaning",snip:"Tomorrow, 3:30 PM to 4:15 PM, Cedar Dental",ago:-1,unread:false,also:"calendar schedule appointment",body:"Tomorrow, {day:1}, 3:30 PM to 4:15 PM, at Cedar Dental. Bring your insurance card and arrive 10 minutes early."},
+        {p:"cal",from:"Google Calendar",email:"",subj:"Dinner with Maya",snip:"7:00 PM to 9:00 PM, Luna Kitchen",ago:-4,unread:false,also:"calendar schedule",body:"{day:4}, 7:00 PM to 9:00 PM, at Luna Kitchen. Table for two, booked under Maya."},
         {p:"drive",from:"Google Drive",email:"",subj:"Launch checklist",snip:"Rollback plan: turn the feature flag off, drain the sync queue, and revert to keyword search.",ago:0,unread:false,body:"Launch checklist for natural-language search.\n\nOwner: Sarah Chen. Target: ramp to 100% of users on Monday if metrics stay healthy.\n\nRollback plan: turn the feature flag off, drain the sync queue, and revert to keyword search if the error rate spikes.\n\nRavi added these rollback steps. Sarah still needs to sign off on the metrics."},
         {p:"drive",from:"Google Drive",email:"",subj:"Northwind renewal notes",snip:"Pricing stays flat on a 12-month term. Extra seats are included. Kickoff is next week.",ago:8,unread:false,body:"Northwind renewal notes.\n\nPriya held pricing flat on a 12-month term and added the extra seats we asked about. The agreement is signed. Kickoff call is next week.\n\nOpen item: Grant's MSA redlines on the liability cap and data handling still need a reply."},
         {p:"drive",from:"Google Drive",email:"",subj:"Q budget: vector database",snip:"Ravi approved $2,000 a month for the managed Postgres and pgvector upgrade.",ago:24,unread:false,body:"Budget note.\n\nRavi approved $2,000 a month for the managed Postgres and pgvector upgrade. Schedule the migration and loop him in on timing. AWS spend is separate from this budget."}
@@ -756,7 +757,15 @@
       const linked = (new URLSearchParams(location.hash.slice(1)).get("q") || "").trim().slice(0, 500);
       if (linked) ask(linked);
 
-      navigator.sendBeacon?.(
+      // Counts the open. No name is sent. Opening the website once with ?count=off
+      // stops counting this browser, which the owner uses for their own devices.
+      let counted = !navigator.webdriver;
+      try {
+        const choice = new URLSearchParams(location.search).get("count");
+        if (choice) localStorage.setItem("unify-count", choice);
+        if (localStorage.getItem("unify-count") === "off") counted = false;
+      } catch { /* Storage is blocked, so there is no choice to remember. */ }
+      if (counted) navigator.sendBeacon?.(
         "https://unify-inbox.vercel.app/api/visit",
         new Blob([JSON.stringify({ page: "demo", referrer: document.referrer })], { type: "text/plain" }),
       );

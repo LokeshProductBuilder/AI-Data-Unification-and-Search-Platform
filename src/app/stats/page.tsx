@@ -75,6 +75,16 @@ export default async function StatsPage() {
           where they signed in from, and who connected a mailbox. It doesn&apos;t show
           anyone&apos;s emails or the questions they asked. Times are Pacific.
         </p>
+        <p className="mt-3 max-w-2xl text-fg-muted">
+          Your own logins aren&apos;t included. To leave out your own visits too, open{" "}
+          <a
+            href="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/?count=off"
+            className="font-medium text-accent underline underline-offset-2"
+          >
+            this link
+          </a>{" "}
+          once on each phone or computer you use.
+        </p>
         {!stats.signInsAvailable && (
           <p role="status" className="mt-4 rounded-xl bg-bg-overlay px-4 py-3">
             Sign-in places couldn&apos;t be loaded just now. Everything else is up to date.

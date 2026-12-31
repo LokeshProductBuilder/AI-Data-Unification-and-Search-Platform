@@ -1,5 +1,6 @@
 import { clerkClient } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import { ownLogins } from "@/lib/owner";
 import { placeLabel } from "@/lib/visits";
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -59,6 +60,7 @@ export async function loadOwnerStats(now = new Date()): Promise<OwnerStats> {
   const since = new Date(now.getTime() - DAY_MS);
   const [users, visits, visitGroups, visitsToday] = await Promise.all([
     prisma.user.findMany({
+      where: { clerkId: { notIn: ownLogins() } },
       orderBy: { createdAt: "desc" },
       select: {
         clerkId: true,

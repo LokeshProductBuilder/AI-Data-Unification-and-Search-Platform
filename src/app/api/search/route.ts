@@ -22,7 +22,8 @@ Rules:
 - Cite the emails you use inline with bracketed numbers like [1], [3] that match the email indices.
 - When relevant, mention the sender and date in prose.
 - If the provided emails and files do not contain the answer, say so plainly. Do not invent details.
-- Be specific. Synthesize across multiple emails when useful.`;
+- Be specific. Synthesize across multiple emails when useful.
+- Format simply: short paragraphs, "-" bullet lists and **bold** only. No headings, tables or links.`;
 
 function buildContext(
   emails: Awaited<ReturnType<typeof semanticSearch>>,

@@ -42,6 +42,15 @@ export async function saveConnectedAccount(
     },
   });
 
+  // Drive has no mailbox to sync. The person picks files after connecting.
+  if (provider === "DRIVE") {
+    await prisma.connectedAccount.update({
+      where: { id: account.id },
+      data: { syncStatus: "COMPLETED", syncError: null },
+    });
+    return account.id;
+  }
+
   // The mailbox is connected either way, and its status shows a failed sync.
   try {
     await requestSync([account]);
@@ -57,9 +66,19 @@ export async function saveConnectedAccount(
  * no way for an app to do this, so there the person has to remove it themselves.
  */
 export async function endProviderAccess(
-  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken">,
+  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken"> & {
+    userId?: string;
+  },
 ): Promise<boolean> {
-  if (account.provider !== "GMAIL") return false;
+  if (account.provider !== "GMAIL" && account.provider !== "DRIVE") return false;
+  // Revoking ends every Google permission for this app, including the other
+  // Google connection. Keep access while Gmail or Drive is still connected.
+  if (account.userId) {
+    const stillConnected = await prisma.connectedAccount.count({
+      where: { userId: account.userId, provider: { in: ["GMAIL", "DRIVE"] } },
+    });
+    if (stillConnected > 0) return true;
+  }
   try {
     await gmailRevoke(decrypt(account.refreshToken ?? account.accessToken));
     return true;

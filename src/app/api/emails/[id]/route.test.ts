@@ -4,7 +4,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // isolation (no real database or Clerk session required).
 const findFirst = vi.fn();
 vi.mock("@/lib/prisma", () => ({
-  prisma: { email: { findFirst: (...args: unknown[]) => findFirst(...args) } },
+  prisma: {
+    email: { findFirst: (...args: unknown[]) => findFirst(...args) },
+    driveFile: { findFirst: async () => null },
+  },
 }));
 vi.mock("@/lib/user", () => ({
   requireUserId: vi.fn(async () => "user_123"),

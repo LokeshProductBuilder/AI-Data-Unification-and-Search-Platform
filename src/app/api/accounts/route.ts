@@ -6,12 +6,13 @@ export const dynamic = "force-dynamic";
 
 export interface AccountSummary {
   id: string;
-  provider: "GMAIL" | "OUTLOOK";
+  provider: "GMAIL" | "OUTLOOK" | "DRIVE";
   accountEmail: string;
   syncStatus: "IDLE" | "SYNCING" | "COMPLETED" | "FAILED";
   lastSyncedAt: string | null;
   syncError: string | null;
   emailCount: number;
+  fileCount: number;
 }
 
 export async function GET() {
@@ -27,7 +28,7 @@ export async function GET() {
         syncStatus: true,
         lastSyncedAt: true,
         syncError: true,
-        _count: { select: { emails: true } },
+        _count: { select: { emails: true, files: true } },
       },
     });
 
@@ -39,6 +40,7 @@ export async function GET() {
       lastSyncedAt: a.lastSyncedAt?.toISOString() ?? null,
       syncError: a.syncError,
       emailCount: a._count.emails,
+      fileCount: a._count.files,
     }));
 
     return NextResponse.json({ accounts: summaries });

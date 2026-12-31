@@ -12,6 +12,10 @@ const NOTICES = {
     tone: "success",
     message: "Outlook connected. Your emails will appear here as they sync.",
   },
+  drive_connected: {
+    tone: "success",
+    message: "Google Drive connected. Choose the files Unify can read.",
+  },
   cancelled: {
     tone: "info",
     message: "You cancelled before finishing, so no mailbox was connected.",

@@ -29,7 +29,7 @@ export default async function DashboardPage({
       syncStatus: true,
       lastSyncedAt: true,
       syncError: true,
-      _count: { select: { emails: true } },
+      _count: { select: { emails: true, files: true } },
     },
   });
 
@@ -41,6 +41,7 @@ export default async function DashboardPage({
     lastSyncedAt: a.lastSyncedAt?.toISOString() ?? null,
     syncError: a.syncError,
     emailCount: a._count.emails,
+    fileCount: a._count.files,
   }));
 
   return (

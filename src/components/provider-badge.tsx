@@ -3,6 +3,7 @@ import type { Provider } from "@prisma/client";
 const CONFIG: Record<Provider, { label: string; color: string }> = {
   GMAIL: { label: "Gmail", color: "bg-[#fde8e6] text-[#a3231b]" },
   OUTLOOK: { label: "Outlook", color: "bg-[#dfeafd] text-[#12479f]" },
+  DRIVE: { label: "Drive", color: "bg-[#e5f4ea] text-[#0d652d]" },
 };
 
 /** Fixed width, so whatever follows it lines up from row to row. */

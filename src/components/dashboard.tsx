@@ -83,7 +83,7 @@ export function Dashboard({
 
   return (
     <>
-      <SearchBar suggest={accounts.some((a) => a.emailCount > 0)} />
+      <SearchBar suggest={accounts.some((a) => a.emailCount > 0 || a.fileCount > 0)} />
       {banner}
       <main className="shell grid flex-1 content-start items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <AccountsPanel

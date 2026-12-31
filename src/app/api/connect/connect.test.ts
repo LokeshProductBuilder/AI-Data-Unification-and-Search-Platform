@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as connectGmail } from "@/app/api/connect/gmail/route";
 import { GET as connectOutlook } from "@/app/api/connect/outlook/route";
+import { GET as connectDrive } from "@/app/api/connect/drive/route";
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: async () => ({ userId: "user_1" }) }));
 
@@ -24,11 +25,16 @@ describe("starting a mailbox connection", () => {
     expect((await connectOutlook()).headers.get("location")).toBe(
       "https://app.test/dashboard?connect=outlook_soon",
     );
+    expect((await connectDrive()).headers.get("location")).toBe(
+      "https://app.test/dashboard?connect=unavailable",
+    );
   });
 
   it("goes to the provider when the keys are set", async () => {
     for (const key of KEYS) vi.stubEnv(key, "set");
     expect((await connectGmail()).headers.get("location")).toContain("accounts.google.com");
     expect((await connectOutlook()).headers.get("location")).toContain("login.microsoftonline.com");
+    expect((await connectDrive()).headers.get("location")).toContain("accounts.google.com");
+    expect((await connectDrive()).headers.get("location")).toContain("drive.file");
   });
 });

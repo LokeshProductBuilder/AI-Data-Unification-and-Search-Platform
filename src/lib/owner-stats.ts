@@ -5,10 +5,11 @@ import { placeLabel } from "@/lib/visits";
 const DAY_MS = 24 * 60 * 60_000;
 
 export interface MailboxStat {
-  provider: "GMAIL" | "OUTLOOK";
+  provider: "GMAIL" | "OUTLOOK" | "DRIVE";
   accountEmail: string;
   syncStatus: string;
   emailCount: number;
+  fileCount: number;
   lastSyncedAt: string | null;
   syncError: string | null;
 }
@@ -39,6 +40,7 @@ export interface OwnerStats {
   people: number;
   gmail: number;
   outlook: number;
+  drive: number;
   questionsToday: number;
   signInsAvailable: boolean;
   peopleList: PersonStat[];
@@ -69,7 +71,7 @@ export async function loadOwnerStats(now = new Date()): Promise<OwnerStats> {
             syncStatus: true,
             lastSyncedAt: true,
             syncError: true,
-            _count: { select: { emails: true } },
+            _count: { select: { emails: true, files: true } },
           },
         },
         searchRateLimit: { select: { dayStart: true, dayCount: true } },
@@ -131,6 +133,7 @@ export async function loadOwnerStats(now = new Date()): Promise<OwnerStats> {
         accountEmail: account.accountEmail,
         syncStatus: account.syncStatus,
         emailCount: account._count.emails,
+        fileCount: account._count.files,
         lastSyncedAt: iso(account.lastSyncedAt),
         syncError: account.syncError,
       })),
@@ -147,6 +150,7 @@ export async function loadOwnerStats(now = new Date()): Promise<OwnerStats> {
     people: users.length,
     gmail: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "GMAIL")).length,
     outlook: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "OUTLOOK")).length,
+    drive: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "DRIVE")).length,
     questionsToday: peopleList.reduce((sum, person) => sum + person.questionsToday, 0),
     signInsAvailable,
     peopleList,

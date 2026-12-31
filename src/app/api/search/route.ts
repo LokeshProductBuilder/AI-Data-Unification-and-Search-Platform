@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
-import { semanticSearch } from "@/lib/search";
+import { semanticSearchSources } from "@/lib/search";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
 import { limitMessage, takeSearchSlot } from "@/lib/rate-limit";
 import { MAX_QUERY_LENGTH, parseQuery, recordSearch } from "@/lib/search-history";
@@ -15,25 +15,33 @@ export const maxDuration = 60;
 const MAX_TOKENS = 4096;
 
 const SYSTEM_PROMPT = `You are Unify, an assistant that answers questions about the user's own email.
-You are given the most relevant emails retrieved from their Gmail and Outlook accounts.
+You are given the most relevant emails from their Gmail and Outlook accounts, and the Google Drive files they picked.
 
 Rules:
 - Answer the question directly and concisely using ONLY the provided emails.
 - Cite the emails you use inline with bracketed numbers like [1], [3] that match the email indices.
 - When relevant, mention the sender and date in prose.
-- If the provided emails do not contain the answer, say so plainly. Do not invent details.
+- If the provided emails and files do not contain the answer, say so plainly. Do not invent details.
 - Be specific. Synthesize across multiple emails when useful.`;
 
 function buildContext(
-  emails: Awaited<ReturnType<typeof semanticSearch>>,
+  emails: Awaited<ReturnType<typeof semanticSearchSources>>,
 ): string {
   return emails
     .map((e, i) => {
+      const date = e.receivedAt.toISOString().slice(0, 10);
+      const body = safeText(e.bodyText ?? e.snippet ?? "", 1500);
+      if (e.provider === "DRIVE") {
+        return [
+          `[${i + 1}] (DRIVE)`,
+          `File: ${e.subject ?? "Untitled file"}`,
+          `Date: ${date}`,
+          `Text: ${body}`,
+        ].join("\n");
+      }
       const from = e.fromName
         ? `${e.fromName} <${e.fromEmail ?? ""}>`
         : e.fromEmail ?? "unknown";
-      const date = e.receivedAt.toISOString().slice(0, 10);
-      const body = safeText(e.bodyText ?? e.snippet ?? "", 1500);
       return [
         `[${i + 1}] (${e.provider})`,
         `From: ${from}`,
@@ -71,7 +79,7 @@ export async function POST(req: NextRequest) {
   }
 
   const [results] = await Promise.all([
-    semanticSearch(userId, query, 20),
+    semanticSearchSources(userId, query, 20),
     recordSearch(userId, query).catch((e) => {
       console.error("Could not record the search:", e);
     }),
@@ -104,7 +112,7 @@ export async function POST(req: NextRequest) {
       if (results.length === 0) {
         send({
           type: "delta",
-          text: "I couldn't find any emails related to that. Try connecting an account or syncing first.",
+          text: "I couldn't find any emails or files related to that. Try connecting an account, picking a Drive file, or syncing first.",
         });
         send({ type: "done" });
         controller.close();
@@ -121,7 +129,7 @@ export async function POST(req: NextRequest) {
             messages: [
               {
                 role: "user",
-                content: `Question: ${query}\n\nRetrieved emails:\n\n${buildContext(results)}`,
+                content: `Question: ${query}\n\nRetrieved sources:\n\n${buildContext(results)}`,
               },
             ],
           },

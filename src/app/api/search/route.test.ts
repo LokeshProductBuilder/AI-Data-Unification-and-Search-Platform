@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 vi.mock("@/lib/user", () => ({ requireUserId: async () => "user_1" }));
 vi.mock("@/lib/search", () => ({
-  semanticSearch: async () => [
+  semanticSearchSources: async () => [
     {
       id: "e1",
       provider: "GMAIL",

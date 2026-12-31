@@ -311,7 +311,7 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
                 {shownSources.length > 0 && (
                   <>
                     <h3 className="px-2 font-bold">
-                      {showAll ? "Emails that were checked" : "Where this came from"}
+                      {showAll ? "Sources that were checked" : "Where this came from"}
                     </h3>
                     <ol className="mt-1">
                       {shownSources.map(({ source: s, number }) => (

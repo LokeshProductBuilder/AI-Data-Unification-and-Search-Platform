@@ -19,8 +19,11 @@ export function ConnectFirst() {
           <a href="/api/connect/outlook" className="btn btn-primary px-6 py-4 text-lg">
             Connect Outlook
           </a>
+          <a href="/api/connect/drive" className="btn btn-primary px-6 py-4 text-lg">
+            Connect Google Drive
+          </a>
         </div>
-        <p className="mt-4 text-fg-muted">You can add the other one later.</p>
+        <p className="mt-4 text-fg-muted">You can add the others later. Drive only reads files you pick.</p>
       </div>
 
       <section className="rounded-2xl bg-bg-raised p-6 sm:p-8">

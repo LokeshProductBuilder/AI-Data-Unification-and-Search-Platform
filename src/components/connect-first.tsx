@@ -2,7 +2,10 @@ import Link from "next/link";
 import { UploadButton } from "@/components/upload-button";
 import type { ComponentProps } from "react";
 
-/** Shown instead of the inbox until a mailbox is connected. */
+const SECONDARY =
+  "btn border border-border-strong bg-bg-raised px-6 py-4 text-lg hover:bg-bg-subtle";
+
+/** Shown instead of the inbox until something is added. What needs the least trust is first. */
 export function ConnectFirst({
   onUploaded,
 }: {
@@ -12,37 +15,43 @@ export function ConnectFirst({
     <main className="shell grid gap-10 py-10 sm:py-16 lg:grid-cols-[7fr_5fr] lg:gap-16">
       <div>
         <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-          Connect your first mailbox
+          What do you want to ask about?
         </h1>
         <p className="mt-4 max-w-xl text-lg text-fg-muted">
-          Pick where your email lives. You&apos;ll sign in with Google or Microsoft,
-          and your emails will start to appear here.
+          Add one thing to start. You can add the others later.
         </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a href="/api/connect/gmail" className="btn btn-primary px-6 py-4 text-lg">
-            Connect Gmail
-          </a>
-          <a href="/api/connect/drive" className="btn btn-primary px-6 py-4 text-lg">
-            Connect Google Drive
-          </a>
-          <a href="/api/connect/calendar" className="btn btn-primary px-6 py-4 text-lg">
-            Connect Google Calendar
-          </a>
-          <a href="/api/connect/outlook" className="btn btn-primary px-6 py-4 text-lg">
-            Connect Outlook
-          </a>
-        </div>
-        <p className="mt-4 text-fg-muted">You can add the others later. Drive only reads files you pick.</p>
-        <div className="mt-8 border-t border-border pt-8">
-          <h2 className="text-xl font-bold tracking-tight">Rather not connect anything?</h2>
-          <p className="mb-4 mt-2 max-w-xl text-fg-muted">
-            Upload a file and ask about that instead. PDF, Word, text or CSV, up to 4 MB.
-          </p>
+
+        <h2 className="mt-8 text-xl font-bold tracking-tight">Quickest: a file</h2>
+        <p className="mb-4 mt-1 max-w-xl text-fg-muted">
+          Unify only gets the files you choose. Uploads can be PDF, Word, text or CSV, up to 4 MB.
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <UploadButton
-            className="btn border border-border bg-bg-raised px-6 py-3 hover:bg-bg-subtle"
+            className="btn btn-primary px-6 py-4 text-lg"
             label="Upload a file"
             onDone={onUploaded}
           />
+          <a href="/api/connect/drive" className={SECONDARY}>
+            Choose from Google Drive
+          </a>
+        </div>
+
+        <h2 className="mt-10 border-t border-border pt-8 text-xl font-bold tracking-tight">
+          Your email and calendar
+        </h2>
+        <p className="mb-4 mt-1 max-w-xl text-fg-muted">
+          Google shows a warning before you connect these. We&apos;ll explain it first.
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <a href="/connect/gmail" className={SECONDARY}>
+            Connect Gmail
+          </a>
+          <a href="/connect/calendar" className={SECONDARY}>
+            Connect Google Calendar
+          </a>
+          <a href="/api/connect/outlook" className={SECONDARY}>
+            Connect Outlook
+          </a>
         </div>
       </div>
 
@@ -51,14 +60,13 @@ export function ConnectFirst({
         <ul className="mt-4 space-y-4 text-fg-muted">
           <li>Unify can read it. It can&apos;t send, change or delete anything.</li>
           <li>
-            It saves your latest 500 emails so it can search them. The sender,
-            subject and text are encrypted first.
+            It saves a copy of what you add, up to 500 emails, so it can search it. The
+            text is encrypted first.
           </li>
-          <li>Disconnect whenever you like, and that copy is deleted.</li>
+          <li>Remove or disconnect it whenever you like, and that copy is deleted.</li>
           <li>
             To search and answer, it sends text from your emails, events and files to two
-            AI services: OpenAI and
-            Anthropic&apos;s Claude.
+            AI services: OpenAI and Anthropic&apos;s Claude.
           </li>
         </ul>
         <Link

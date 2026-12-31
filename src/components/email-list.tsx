@@ -230,7 +230,7 @@ function ItemRow({ item: email, onOpen }: { item: EmailListItem; onOpen: (id: st
 }
 
 const CONNECT = {
-  GMAIL: { href: "/api/connect/gmail", label: "Connect Gmail" },
+  GMAIL: { href: "/connect/gmail", label: "Connect Gmail" },
   OUTLOOK: { href: "/api/connect/outlook", label: "Connect Outlook" },
 } as const;
 

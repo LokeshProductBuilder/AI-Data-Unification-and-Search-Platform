@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { isOwner } from "@/lib/owner";
+import { isOwner, ownLogins } from "@/lib/owner";
 
 const ORIGINAL = process.env.OWNER_CLERK_ID;
 
@@ -10,6 +10,15 @@ beforeEach(() => {
 afterEach(() => {
   if (ORIGINAL === undefined) delete process.env.OWNER_CLERK_ID;
   else process.env.OWNER_CLERK_ID = ORIGINAL;
+});
+
+describe("ownLogins", () => {
+  it("lists the owner and any test logins, without blanks", () => {
+    process.env.OWNER_TEST_CLERK_IDS = "user_test, ,user_other";
+    expect(ownLogins()).toEqual(["user_owner", "user_test", "user_other"]);
+    delete process.env.OWNER_TEST_CLERK_IDS;
+    expect(ownLogins()).toEqual(["user_owner"]);
+  });
 });
 
 describe("isOwner", () => {

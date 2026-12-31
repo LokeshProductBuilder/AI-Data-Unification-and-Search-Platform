@@ -335,11 +335,25 @@
         location.href = "demo/#q=" + encodeURIComponent(box.value.trim() || EXAMPLES[current].q);
       });
 
-      // Counts the open. No name is sent.
-      navigator.sendBeacon?.(
+      // Counts the open. No name is sent. Opening the website once with ?count=off
+      // stops counting this browser, which the owner uses for their own devices.
+      let counted = !navigator.webdriver;
+      try {
+        const choice = new URLSearchParams(location.search).get("count");
+        if (choice) localStorage.setItem("unify-count", choice);
+        if (localStorage.getItem("unify-count") === "off") counted = false;
+      } catch { /* Storage is blocked, so there is no choice to remember. */ }
+      if (counted) navigator.sendBeacon?.(
         "https://unify-inbox.vercel.app/api/visit",
         new Blob([JSON.stringify({ page: "site", referrer: document.referrer })], { type: "text/plain" }),
       );
+      if (new URLSearchParams(location.search).get("count")){
+        const note = document.createElement("p");
+        note.setAttribute("role", "status");
+        note.textContent = counted ? "Visits from this browser are counted again." : "Done. Visits from this browser won't be counted.";
+        note.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;width:max-content;max-width:calc(100% - 32px);padding:14px 20px;border-radius:12px;background:#0c1424;color:#fff;font-weight:500";
+        document.body.append(note);
+      }
     </script>
   </body>
 </html>

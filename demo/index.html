@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Unify: ask your inbox anything (demo)</title>
-    <meta name="description" content="Search sample Gmail, Outlook, and Google Drive files together and get answers that link to the source. No sign-in needed." />
+    <meta name="description" content="Search sample emails, Google Drive files and calendar events together and get answers that link to the source. No sign-in needed." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Unify: ask your inbox anything" />
-    <meta property="og:description" content="Search sample Gmail, Outlook, and Google Drive files together. Try the demo, no sign-in needed." />
+    <meta property="og:description" content="Search sample emails, Google Drive files and calendar events together. Try the demo, no sign-in needed." />
     <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/demo/" />
     <meta property="og:image" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/preview.png" />
     <meta property="og:image:width" content="1200" />
@@ -104,6 +104,7 @@
       .badge { display: inline-block; flex-shrink: 0; width: 64px; text-align: center; border-radius: 6px; padding: 3px 0; font-size: 12px; line-height: 16px; font-weight: 500; }
       .badge.gmail { background: #fde8e6; color: #a3231b; }
       .badge.outlook { background: #dfeafd; color: #12479f; }
+      .badge.cal { background: #efe6fd; color: #5b2a9d; }
       .badge.drive { background: #e5f4ea; color: #0d652d; }
 
       .page { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 24px; align-items: start; padding-top: 32px; padding-bottom: 48px; }
@@ -125,7 +126,7 @@
       .filter { font-size: 14px; font-weight: 500; padding: 4px 12px; border-radius: 6px; color: var(--soft); }
       .filter:hover { color: var(--ink); }
       .filter.active { background: var(--blue); color: #fff; }
-      .row { width: 100%; display: grid; grid-template-columns: 160px minmax(0, 1fr) auto 60px; gap: 4px 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
+      .row { width: 100%; display: grid; grid-template-columns: 160px minmax(0, 1fr) auto 76px; gap: 4px 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
       .row:hover { background: var(--subtle); }
       .row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .row .unread { font-weight: 700; }
@@ -203,7 +204,7 @@
   </head>
   <body>
     <div class="demo-flag">
-      <div class="shell"><b>This is a demo with made-up email and Drive files.</b> No sign-in, and nothing you type leaves this page.</div>
+      <div class="shell"><b>This is a demo with made-up emails, files and events.</b> No sign-in, and nothing you type leaves this page.</div>
     </div>
 
     <div class="band">
@@ -252,6 +253,7 @@
             <button class="filter active" data-f="ALL" aria-pressed="true">All</button>
             <button class="filter" data-f="gmail" aria-pressed="false">Gmail</button>
             <button class="filter" data-f="outlook" aria-pressed="false">Outlook</button>
+            <button class="filter" data-f="cal" aria-pressed="false">Calendar</button>
             <button class="filter" data-f="drive" aria-pressed="false">Drive</button>
           </div>
         </div>
@@ -358,6 +360,10 @@
         {p:"outlook",from:"LinkedIn",email:"messages-noreply@linkedin.com",subj:"Your post is performing well",snip:"Your post about building an AI email-search app reached 4,200 people this week.",ago:30,unread:false,body:"Your recent post about building an AI email-search app is performing well, with 4,200 impressions and 38 comments this week. See who engaged."},
         {p:"gmail",from:"Notion",email:"team@notion.so",subj:"Comment: 'Launch checklist'",snip:"Ravi commented: 'Add a rollback plan before we flip search to 100%.'",ago:31,unread:true,body:"Ravi commented on 'Launch checklist': 'Add a rollback plan before we flip search to 100% of users.' Reply in Notion to continue the thread."},
         {p:"outlook",from:"IT Helpdesk",email:"it@acme.com",subj:"Scheduled maintenance: Saturday 10 PM",snip:"Postgres will be briefly unavailable during Saturday's maintenance window.",ago:31,unread:false,body:"Heads up: there is scheduled database maintenance this Saturday from 10 PM–11 PM. The Postgres instance may be briefly unavailable during the window."},
+        // Calendar events. A negative `ago` is in the future.
+        {p:"cal",from:"Google Calendar",email:"",subj:"Northwind kickoff call",snip:"Tomorrow, 10:00 AM to 10:45 AM, video call",ago:-1,unread:false,also:"calendar schedule meeting",body:"Tomorrow, {day:0}, 10:00 AM to 10:45 AM, on a video call. With Priya Nair and Grant (Legal). Agenda: timeline, seat setup, and the open MSA redlines."},
+        {p:"cal",from:"Google Calendar",email:"",subj:"Dentist cleaning",snip:"Tomorrow, 3:30 PM to 4:15 PM, Cedar Dental",ago:-1,unread:false,also:"calendar schedule appointment",body:"Tomorrow, {day:0}, 3:30 PM to 4:15 PM, at Cedar Dental. Bring your insurance card and arrive 10 minutes early."},
+        {p:"cal",from:"Google Calendar",email:"",subj:"Dinner with Maya",snip:"7:00 PM to 9:00 PM, Luna Kitchen",ago:-4,unread:false,also:"calendar schedule",body:"{day:0}, 7:00 PM to 9:00 PM, at Luna Kitchen. Table for two, booked under Maya."},
         {p:"drive",from:"Google Drive",email:"",subj:"Launch checklist",snip:"Rollback plan: turn the feature flag off, drain the sync queue, and revert to keyword search.",ago:0,unread:false,body:"Launch checklist for natural-language search.\n\nOwner: Sarah Chen. Target: ramp to 100% of users on Monday if metrics stay healthy.\n\nRollback plan: turn the feature flag off, drain the sync queue, and revert to keyword search if the error rate spikes.\n\nRavi added these rollback steps. Sarah still needs to sign off on the metrics."},
         {p:"drive",from:"Google Drive",email:"",subj:"Northwind renewal notes",snip:"Pricing stays flat on a 12-month term. Extra seats are included. Kickoff is next week.",ago:8,unread:false,body:"Northwind renewal notes.\n\nPriya held pricing flat on a 12-month term and added the extra seats we asked about. The agreement is signed. Kickoff call is next week.\n\nOpen item: Grant's MSA redlines on the liability cap and data handling still need a reply."},
         {p:"drive",from:"Google Drive",email:"",subj:"Q budget: vector database",snip:"Ravi approved $2,000 a month for the managed Postgres and pgvector upgrade.",ago:24,unread:false,body:"Budget note.\n\nRavi approved $2,000 a month for the managed Postgres and pgvector upgrade. Schedule the migration and loop him in on timing. AWS spend is separate from this budget."}
@@ -377,11 +383,12 @@
           return "Q" + ((Math.floor(sent.getMonth()/3) + n) % 4 + 1);
         });
       }
-      EMAILS.sort((a,b) => a.ago - b.ago);
+      // What's coming up goes first, soonest at the top, then the newest mail.
+      EMAILS.sort((a,b) => a.ago < 0 && b.ago < 0 ? b.ago - a.ago : a.ago - b.ago);
       for (const e of EMAILS){
         const sent = daysFromToday(-e.ago);
         for (const k of ["subj","snip","body"]) e[k] = fillDates(e[k], sent);
-        e.date = e.ago === 0 ? "Today" : fmt(sent, {month:"short", day:"numeric"});
+        e.date = e.ago === 0 ? "Today" : e.ago === -1 ? "Tomorrow" : fmt(sent, {month:"short", day:"numeric"});
         e.fullDate = fmt(sent, {month:"long", day:"numeric", year:"numeric"});
       }
 
@@ -392,18 +399,22 @@
         {p:"gmail", email:"you@gmail.com"},
         {p:"outlook", email:"you@outlook.com"},
         {p:"drive", email:"you@gmail.com"},
+        {p:"cal", email:"you@gmail.com"},
       ];
 
-      function badge(p){ return `<span class="badge ${p}">${p==="gmail"?"Gmail":p==="outlook"?"Outlook":"Drive"}</span>`; }
+      const LABEL = {gmail:"Gmail", outlook:"Outlook", drive:"Drive", cal:"Calendar"};
+      const UNIT = {gmail:"email", outlook:"email", drive:"file", cal:"event"};
+      const NAME = {gmail:"Gmail", outlook:"Outlook", drive:"Google Drive", cal:"Google Calendar"};
+      function badge(p){ return `<span class="badge ${p}">${LABEL[p]}</span>`; }
 
       function renderAccounts(){
         $("#accounts").innerHTML = `<h2>Your accounts</h2>` + ACCOUNTS.map(a => {
           const n = EMAILS.filter(e=>e.p===a.p).length;
-          const unit = a.p==="drive" ? (n===1?"file":"files") : (n===1?"email":"emails");
+          const unit = UNIT[a.p] + (n===1 ? "" : "s");
           return `<div class="acct"><div>${badge(a.p)}<span>${a.email}</span></div><span class="status">${n} ${unit}</span></div>`;
         }).join("") +
-          `<button class="btn-ghost" id="resyncBtn" type="button">Check for new mail</button>` +
-          `<div class="add"><button type="button" data-connect="gmail">Add Gmail</button><button type="button" data-connect="drive">Add Google Drive</button><button type="button" data-connect="outlook">Add Outlook</button></div>`;
+          `<button class="btn-ghost" id="resyncBtn" type="button">Check for new mail and events</button>` +
+          `<p class="status" style="text-align:center;margin-top:20px">See how connecting works</p><div class="add">${["gmail","drive","cal","outlook"].map(p => `<button type="button" data-connect="${p}">${NAME[p]}</button>`).join("")}</div>`;
         $("#resyncBtn").addEventListener("click", () => runResync());
         document.querySelectorAll("[data-connect]").forEach(b =>
           b.addEventListener("click", () => openConnect(b.dataset.connect)));
@@ -411,7 +422,7 @@
 
       function render(){
         const list = EMAILS.filter(e => filter==="ALL" || e.p===filter);
-        $("#count").textContent = filter==="drive" ? `${list.length} sample files` : filter==="ALL" ? `${list.length} sample items` : `${list.length} sample emails`;
+        $("#count").textContent = `${list.length} sample ${filter==="ALL" ? "items" : UNIT[filter] + "s"}`;
         rowsEl.innerHTML = list.map((e) => `
           <button class="row" data-i="${EMAILS.indexOf(e)}">
             <span class="sender ${e.unread?'unread':'read'}">${e.from}</span>
@@ -434,7 +445,7 @@
         const e = EMAILS[i];
         $("#drawerContent").innerHTML = `
           <h2>${e.subj}</h2>
-          <div class="meta"><div><b>${e.from}</b> ${e.email}<br />${e.p==="drive" ? "Picked file · " : ""}${e.fullDate}</div>${badge(e.p)}</div>
+          <div class="meta"><div><b>${e.from}</b> ${e.email}<br />${e.p==="drive" ? "Picked file · " : e.p==="cal" ? "Event · " : ""}${e.fullDate}</div>${badge(e.p)}</div>
           <div class="body">${e.body}</div>`;
         opener = document.activeElement;
         $("#drawer").classList.add("open");
@@ -462,7 +473,7 @@
         if (list.some(w => matches(term, w))) return 1;
         return (RELATED[stem(term)] || []).some(r => list.some(w => stem(r) === stem(w))) ? 0.6 : 0;
       }
-      const INDEX = EMAILS.map(e => ({ subj: words(e.subj), from: words(e.from), text: words(e.body + " " + e.snip) }));
+      const INDEX = EMAILS.map(e => ({ subj: words(e.subj + " " + (e.also || "")), from: words(e.from), text: words(e.body + " " + e.snip) }));
 
       function retrieve(q){
         const terms = queryTerms(q);
@@ -475,6 +486,11 @@
           i, e: EMAILS[i],
           score: terms.reduce((sum, t, k) => sum + weight[k] * (3*strength(t, d.subj) + 3*strength(t, d.from) + strength(t, d.text)), 0),
         })).filter(h => h.score > 0).sort((a,b) => b.score - a.score || a.e.ago - b.e.ago);
+        // An old reminder that says "tomorrow" isn't about tomorrow, but the calendar is.
+        if (/\b(calendar|schedule|tomorrow)\b/i.test(q)){
+          const events = hits.filter(h => h.e.p === "cal" && (h.e.ago === -1 || !/\btomorrow\b/i.test(q))).sort((a,b) => a.i - b.i);
+          if (events.length) return { terms, hits: events };
+        }
         return { terms, hits: hits.filter(h => h.score >= hits[0].score * 0.4).slice(0, 4) };
       }
 
@@ -492,9 +508,9 @@
       }
 
       function synthesize(hits, terms){
-        const lead = hits[0].e.p==="drive" ? hits[0].e.subj : hits[0].e.from;
+        const lead = hits[0].e.p==="drive" || hits[0].e.p==="cal" ? hits[0].e.subj : hits[0].e.from;
         const s = [`${lead} (${hits[0].e.date}): ${keySentences(hits[0].e, terms)} [1]`];
-        if (hits[1]) s.push(`Also related: ${hits.slice(1).map((h, k) => `“${h.e.subj}” from ${h.e.p==="drive" ? "Google Drive" : h.e.from} [${k+2}]`).join(", ")}.`);
+        if (hits[1]) s.push(`Also related: ${hits.slice(1).map((h, k) => `“${h.e.subj}” from ${h.e.p==="cal" ? "your calendar" : h.e.from} [${k+2}]`).join(", ")}.`);
         return s.join("\n\n");
       }
 
@@ -518,7 +534,7 @@
         const { terms, hits } = retrieve(q);
         const at = $("#answerText");
         $("#askedText").textContent = q;
-        at.textContent = `Looking through ${EMAILS.length} sample emails and files…`;
+        at.textContent = `Looking through ${EMAILS.length} sample emails, files and events…`;
         at.classList.add("waiting");
         $("#sources").hidden = true;
         $(".band").classList.add("asked");
@@ -641,6 +657,7 @@
       // Example query chips
       const CHIPS = [
         "What did Stripe say about the failed payment?",
+        "What's on my calendar tomorrow?",
         "When is my flight?",
         "Summarize my AWS bill",
         "Did CI pass on main?",
@@ -658,13 +675,14 @@
         gmail: ["Read your email", "See your email address"],
         outlook: ["Read your email", "See your basic profile", "Check for new mail in the background"],
         drive: ["See your email address", "Read only the Drive files you pick"],
+        cal: ["See your email address", "See the events on calendars you own"],
       };
       function closeModal(){ $("#modal").classList.remove("open"); }
       $("#modalBackdrop").addEventListener("click", closeModal);
 
       function openConnect(provider){
         const name = provider === "outlook" ? "Microsoft" : "Google";
-        const label = provider==="gmail" ? "Gmail" : provider==="outlook" ? "Outlook" : "Google Drive";
+        const label = NAME[provider];
         $("#modalBox").innerHTML = `
           <h3>Connect ${label}</h3>
           <p>In the real app, ${name} asks for your permission here. In this demo nothing is connected.</p>
@@ -683,16 +701,16 @@
         const total = 500;
         const drive = provider === "drive";
         $("#modalBox").innerHTML = `
-          <h3>${drive ? "Saving the files you picked" : "Getting your emails"}</h3>
-          <p>${drive ? "The real app reads only the Drive files you choose, then gets them ready to search." : "The real app brings in up to 500 emails and gets them ready to search."}</p>
+          <h3>${drive ? "Saving the files you picked" : `Getting your ${UNIT[provider]}s`}</h3>
+          <p>${drive ? "The real app reads only the Drive files you choose, then gets them ready to search." : `The real app brings in up to 500 ${UNIT[provider]}s and gets them ready to search.`}</p>
           <div class="progress"><span id="bar"></span></div>
           <div class="sync-step" id="syncStep">Signing in…</div>`;
         const bar = $("#bar"); const step = $("#syncStep");
         const seq = [
           {p:8, t:"Signed in"},
-          {p:40, t:`Getting emails… ${Math.round(total*0.4)}/${total}`},
-          {p:72, t:`Getting them ready to search… ${Math.round(total*0.72)}/${total}`},
-          {p:96, t:`Saving… ${total}/${total}`},
+          {p:40, t: drive ? "Reading your files…" : `Getting ${UNIT[provider]}s… ${Math.round(total*0.4)}/${total}`},
+          {p:72, t:"Getting them ready to search…"},
+          {p:96, t:"Saving…"},
           {p:100, t:"Done"},
         ];
         let k = 0;

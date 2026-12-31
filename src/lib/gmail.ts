@@ -5,8 +5,9 @@ import { isTransientStatus, withRetry } from "@/lib/retry";
 import { decodeEntities, htmlToText } from "@/lib/text";
 import type { NormalizedEmail, OAuthTokens } from "@/types";
 
+const GMAIL_READ = "https://www.googleapis.com/auth/gmail.readonly";
 const GMAIL_SCOPES = [
-  "https://www.googleapis.com/auth/gmail.readonly",
+  GMAIL_READ,
   "openid",
   "email",
 ];
@@ -30,10 +31,16 @@ export function gmailAuthUrl(state: string): string {
   });
 }
 
+/** Google lets people continue with the Gmail box unticked. */
+export class GmailNotAllowedError extends Error {}
+
 /** Exchange an authorization code for tokens + the mailbox address. */
 export async function gmailExchangeCode(code: string): Promise<OAuthTokens> {
   const client = gmailOAuthClient();
   const { tokens } = await client.getToken(code);
+  if (tokens.scope && !tokens.scope.includes(GMAIL_READ)) {
+    throw new GmailNotAllowedError("Gmail access was not given");
+  }
   client.setCredentials(tokens);
 
   const gmail = google.gmail({ version: "v1", auth: client });

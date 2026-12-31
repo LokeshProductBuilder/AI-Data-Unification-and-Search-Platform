@@ -38,7 +38,7 @@ describe("semanticSearch", () => {
   });
 
   it("returns the rows produced by the vector query", async () => {
-    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([]);
+    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
     const rows = await semanticSearch("user_123", "payment");
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe("em_1");
@@ -54,7 +54,7 @@ describe("semanticSearch", () => {
       modifiedAt: new Date("2026-06-04T10:00:00.000Z"),
       similarity: 0.95,
     };
-    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([file]);
+    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([]).mockResolvedValueOnce([file]);
     const rows = await semanticSearch("user_123", "rollback");
     expect(rows.map((r) => [r.provider, r.subject])).toEqual([
       ["DRIVE", "Launch checklist"],
@@ -62,6 +62,16 @@ describe("semanticSearch", () => {
     ]);
     // Both queries must be limited to this person.
     for (const call of queryRaw.mock.calls) expect(call.slice(1)).toContain("user_123");
+  });
+
+  it("keeps one of each repeating event, so meetings can't crowd out email", async () => {
+    const event = { ...sampleRow, provider: "CALENDAR" as const, subject: "Standup", similarity: 0.99 };
+    queryRaw
+      .mockResolvedValueOnce([sampleRow])
+      .mockResolvedValueOnce([{ ...event, id: "ev_1" }, { ...event, id: "ev_2" }])
+      .mockResolvedValueOnce([]);
+    const rows = await semanticSearch("user_123", "standup", 2);
+    expect(rows.map((r) => r.id)).toEqual(["ev_1", "em_1"]);
   });
 
   it("scopes the query to the user and defaults the limit to 20", async () => {

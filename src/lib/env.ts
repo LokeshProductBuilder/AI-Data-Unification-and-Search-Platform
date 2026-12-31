@@ -46,4 +46,5 @@ export const redirectUri = {
   gmail: () => `${appUrl()}/api/connect/gmail/callback`,
   outlook: () => `${appUrl()}/api/connect/outlook/callback`,
   drive: () => `${appUrl()}/api/connect/drive/callback`,
+  calendar: () => `${appUrl()}/api/connect/calendar/callback`,
 };

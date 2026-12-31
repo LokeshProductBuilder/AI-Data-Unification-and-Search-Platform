@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
 
     const requested = Math.floor(Number(searchParams.get("limit")));
     const limit = requested > 0 ? Math.min(requested, MAX_PAGE_SIZE) : PAGE_SIZE;
-    const where = { userId, ...(provider ? { provider } : {}) };
+    // Calendar events are saved next to the emails, but don't belong in the inbox.
+    const where = { userId, provider: provider ?? { not: "CALENDAR" as const } };
 
     const [rows, total] = await Promise.all([
       prisma.email.findMany({

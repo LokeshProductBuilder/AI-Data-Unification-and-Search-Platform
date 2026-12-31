@@ -12,15 +12,18 @@ export function ConnectFirst() {
           Pick where your email lives. You&apos;ll sign in with Google or Microsoft,
           and your emails will start to appear here.
         </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a href="/api/connect/gmail" className="btn btn-primary px-6 py-4 text-lg">
             Connect Gmail
           </a>
-          <a href="/api/connect/outlook" className="btn btn-primary px-6 py-4 text-lg">
-            Connect Outlook
-          </a>
           <a href="/api/connect/drive" className="btn btn-primary px-6 py-4 text-lg">
             Connect Google Drive
+          </a>
+          <a href="/api/connect/calendar" className="btn btn-primary px-6 py-4 text-lg">
+            Connect Google Calendar
+          </a>
+          <a href="/api/connect/outlook" className="btn btn-primary px-6 py-4 text-lg">
+            Connect Outlook
           </a>
         </div>
         <p className="mt-4 text-fg-muted">You can add the others later. Drive only reads files you pick.</p>

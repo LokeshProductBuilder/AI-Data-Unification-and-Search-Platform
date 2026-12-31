@@ -133,10 +133,12 @@ npx inngest-cli@latest dev
 ### Required OAuth setup
 
 - **Clerk**: create an app, enable Google and Microsoft social connections.
-- **Google Cloud**: OAuth web client, scopes `gmail.readonly` and `drive.file`, redirects
-  `http://localhost:3000/api/connect/gmail/callback` and
-  `http://localhost:3000/api/connect/drive/callback`. Enable the Drive API and the
-  Google Picker API. Drive reads only files the person picks.
+- **Google Cloud**: OAuth web client, scopes `gmail.readonly`, `drive.file` and
+  `calendar.events.owned.readonly`, redirects
+  `http://localhost:3000/api/connect/gmail/callback`,
+  `http://localhost:3000/api/connect/drive/callback` and
+  `http://localhost:3000/api/connect/calendar/callback`. Enable the Gmail, Drive,
+  Calendar and Google Picker APIs. Drive reads only files the person picks.
 - **Azure AD**: app registration, delegated `Mail.Read` + `User.Read` + `offline_access`, redirect
   `http://localhost:3000/api/connect/outlook/callback`.
 

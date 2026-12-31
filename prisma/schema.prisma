@@ -16,6 +16,7 @@ enum Provider {
   GMAIL
   OUTLOOK
   DRIVE
+  CALENDAR
 }
 
 enum SyncStatus {

@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { syncCurrentUser } from "@/lib/user";
@@ -6,6 +7,7 @@ import { Dashboard } from "@/components/dashboard";
 import { DashboardFooter } from "@/components/dashboard-footer";
 import { connectNotice } from "@/lib/connect-status";
 import { isOwner } from "@/lib/owner";
+import { refreshStaleCalendars } from "@/lib/calendar-store";
 import type { AccountSummary } from "@/app/api/accounts/route";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +34,12 @@ export default async function DashboardPage({
       _count: { select: { emails: true, files: true } },
     },
   });
+
+  after(() =>
+    refreshStaleCalendars(user.id).catch((e) => {
+      console.error("Could not refresh the calendar:", e);
+    }),
+  );
 
   const accounts: AccountSummary[] = accountRows.map((a) => ({
     id: a.id,

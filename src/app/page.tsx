@@ -23,8 +23,8 @@ export default async function LandingPage() {
             Ask your inbox anything.
           </h1>
           <p className="mt-6 max-w-lg text-pretty text-xl text-white/90">
-            Connect Gmail and Outlook, then ask a question the way you&apos;d ask a
-            person. Every answer shows the email it came from.
+            Connect Gmail, Outlook, and Google Drive, then ask a question the way you&apos;d
+            ask a person. Every answer shows the email or file it came from.
           </p>
           <Link href="/sign-up" className="btn btn-marker mt-9 px-6 py-3.5 text-lg">
             Create your account

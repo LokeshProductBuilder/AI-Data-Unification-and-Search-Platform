@@ -69,15 +69,15 @@ export async function endProviderAccess(
   account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken"> &
     Partial<Pick<ConnectedAccount, "userId" | "accountEmail">>,
 ): Promise<boolean> {
-  if (account.provider !== "GMAIL" && account.provider !== "DRIVE") return false;
+  if (account.provider === "OUTLOOK") return false;
   // Revoking ends everything that Google account granted, so it would also break
-  // Gmail or Drive if the other one is still connected with the same address.
+  // the other Google connections that use the same address.
   if (account.userId && account.accountEmail) {
     const shared = await prisma.connectedAccount.count({
       where: {
         userId: account.userId,
         accountEmail: account.accountEmail,
-        provider: { in: ["GMAIL", "DRIVE"] },
+        provider: { not: "OUTLOOK" },
       },
     });
     if (shared > 0) return false;

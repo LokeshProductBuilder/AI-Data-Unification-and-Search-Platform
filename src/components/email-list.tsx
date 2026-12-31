@@ -1,22 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Provider } from "@prisma/client";
 import type { AccountSummary } from "@/app/api/accounts/route";
 import type { EmailListItem } from "@/types";
 import { ProviderBadge } from "@/components/provider-badge";
 import { EmailDetail } from "@/components/email-detail";
 import { InboxSkeleton } from "@/components/skeleton";
 import { emptyInbox, type EmptyInbox } from "@/lib/empty-inbox";
-import { formatEmailDate, formatFullDate, displaySender } from "@/lib/format";
+import { sourceTabs, splitEvents, type SourceFilter } from "@/lib/source-tabs";
+import { formatEmailDate, formatEventDay, formatFullDate, displaySender } from "@/lib/format";
 
-type Filter = "ALL" | Provider;
-
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: "ALL", label: "All" },
-  { key: "GMAIL", label: "Gmail" },
-  { key: "OUTLOOK", label: "Outlook" },
-];
+const TITLE: Record<SourceFilter, { title: string; unit: string }> = {
+  ALL: { title: "Inbox", unit: "email" },
+  GMAIL: { title: "Inbox", unit: "email" },
+  OUTLOOK: { title: "Inbox", unit: "email" },
+  CALENDAR: { title: "Calendar", unit: "event" },
+  DRIVE: { title: "Drive files", unit: "file" },
+  UPLOAD: { title: "Uploaded files", unit: "file" },
+};
 
 type LoadMode = "reset" | "refresh" | "more";
 
@@ -33,11 +34,16 @@ export function EmailList({
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState<LoadMode | null>("reset");
   const [failed, setFailed] = useState<LoadMode | null>(null);
-  const [filter, setFilter] = useState<Filter>("ALL");
+  const [chosen, setChosen] = useState<SourceFilter | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const sentinel = useRef<HTMLDivElement | null>(null);
-  const loadedFilter = useRef<Filter | null>(null);
+  const loadedFilter = useRef<SourceFilter | null>(null);
   const latestRequest = useRef(0);
+
+  // A source can be disconnected while its tab is open.
+  const tabs = sourceTabs(accounts);
+  const filter = tabs.find((tab) => tab.key === chosen)?.key ?? tabs[0]?.key ?? "ALL";
+  const { title, unit } = TITLE[filter];
 
   const load = async (mode: LoadMode) => {
     const request = ++latestRequest.current;
@@ -101,23 +107,25 @@ export function EmailList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cursor, loading, failed]);
 
+  const { upcoming, past } = splitEvents(filter === "CALENDAR" ? emails : []);
+
   return (
-    <section aria-label="Inbox" className="min-w-0 rounded-2xl bg-bg-raised">
+    <section aria-label={title} className="min-w-0 rounded-2xl bg-bg-raised">
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-2xl border-b border-border-subtle bg-bg-raised px-4 py-3 sm:px-5">
         <h2 className="text-lg font-bold tracking-tight">
-          Inbox{" "}
+          {title}{" "}
           <span className="ml-1 text-base font-normal tracking-normal text-fg-muted">
             {total !== null &&
-              `${total.toLocaleString()} email${total === 1 ? "" : "s"}`}
+              `${total.toLocaleString()} ${unit}${total === 1 ? "" : "s"}`}
           </span>
         </h2>
-        <div role="group" aria-label="Show emails from" className="flex rounded-lg bg-bg p-1">
-          {FILTERS.map((f) => (
+        <div role="group" aria-label="Show items from" className="flex max-w-full overflow-x-auto rounded-lg bg-bg p-1">
+          {tabs.map((f) => (
             <button
               key={f.key}
-              onClick={() => setFilter(f.key)}
+              onClick={() => setChosen(f.key)}
               aria-pressed={filter === f.key}
-              className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${
+              className={`shrink-0 rounded-md px-3 py-1 text-sm font-medium transition-colors ${
                 filter === f.key ? "bg-accent text-white" : "text-fg-muted hover:text-fg"
               }`}
             >
@@ -127,40 +135,30 @@ export function EmailList({
         </div>
       </header>
 
-      <ul className="divide-y divide-border-subtle">
-        {emails.map((email) => (
-          <li key={email.id}>
-            <button
-              type="button"
-              onClick={() => setSelectedId(email.id)}
-              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors hover:bg-bg-subtle sm:grid-cols-[10rem_minmax(0,1fr)_auto_4.75rem] sm:px-5"
-            >
-              <span className={`order-1 truncate ${email.isRead ? "" : "font-bold"}`}>
-                {!email.isRead && (
-                  <span className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-accent">
-                    <span className="sr-only">Unread</span>
-                  </span>
-                )}
-                {displaySender(email.fromName, email.fromEmail)}
-              </span>
-              <span className="order-3 truncate sm:order-2">
-                <span className={email.isRead ? "" : "font-bold"}>
-                  {email.subject || "(no subject)"}
-                </span>
-                <span className="ml-2 text-fg-subtle">{email.snippet}</span>
-              </span>
-              <ProviderBadge provider={email.provider} className="order-4 justify-self-end sm:order-3" />
-              <time
-                dateTime={email.receivedAt}
-                title={formatFullDate(email.receivedAt)}
-                className="order-2 text-right text-sm tabular-nums text-fg-muted sm:order-4"
-              >
-                {formatEmailDate(email.receivedAt)}
-              </time>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {filter === "CALENDAR" ? (
+        [
+          { label: "Coming up", events: upcoming },
+          { label: "Past", events: past },
+        ].map(
+          ({ label, events }) =>
+            events.length > 0 && (
+              <div key={label}>
+                <h3 className="px-4 pb-1 pt-4 text-sm font-bold text-fg-muted sm:px-5">{label}</h3>
+                <ul className="divide-y divide-border-subtle">
+                  {events.map((event) => (
+                    <ItemRow key={event.id} item={event} onOpen={setSelectedId} />
+                  ))}
+                </ul>
+              </div>
+            ),
+        )
+      ) : (
+        <ul className="divide-y divide-border-subtle">
+          {emails.map((email) => (
+            <ItemRow key={email.id} item={email} onOpen={setSelectedId} />
+          ))}
+        </ul>
+      )}
 
       {emails.length === 0 && (!loading || loading === "refresh") && !failed && (
         <EmptyState {...emptyInbox(accounts, filter)} />
@@ -168,7 +166,7 @@ export function EmailList({
 
       {failed && (
         <div role="alert" className="px-4 py-10 text-center text-danger">
-          Couldn&apos;t load your emails.{" "}
+          Couldn&apos;t load your {unit}s.{" "}
           <button
             onClick={() => load(failed)}
             className="font-medium text-accent underline"
@@ -186,6 +184,48 @@ export function EmailList({
         <EmailDetail key={selectedId} emailId={selectedId} onClose={() => setSelectedId(null)} />
       )}
     </section>
+  );
+}
+
+/** The start time, taken from the event's own text so the two can't disagree. */
+const eventTime = (event: EmailListItem) =>
+  event.snippet?.endsWith("(all day)")
+    ? "All day"
+    : (/, (\d{1,2}:\d{2}\s?[AP]M) to /.exec(event.snippet ?? "")?.[1] ?? "");
+
+function ItemRow({ item: email, onOpen }: { item: EmailListItem; onOpen: (id: string) => void }) {
+  const isEvent = email.provider === "CALENDAR";
+  return (
+      <li>
+        <button
+          type="button"
+          onClick={() => onOpen(email.id)}
+          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors hover:bg-bg-subtle sm:grid-cols-[10rem_minmax(0,1fr)_auto_4.75rem] sm:px-5"
+        >
+          <span className={`order-1 truncate ${email.isRead ? "" : "font-bold"}`}>
+            {!email.isRead && (
+              <span className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-accent">
+                <span className="sr-only">Unread</span>
+              </span>
+            )}
+            {isEvent ? formatEventDay(email.receivedAt) : displaySender(email.fromName, email.fromEmail)}
+          </span>
+          <span className="order-3 truncate sm:order-2">
+            <span className={email.isRead ? "" : "font-bold"}>
+              {email.subject || "(no subject)"}
+            </span>
+            <span className="ml-2 text-fg-subtle">{email.snippet}</span>
+          </span>
+          <ProviderBadge provider={email.provider} className="order-4 justify-self-end sm:order-3" />
+          <time
+            dateTime={email.receivedAt}
+            title={isEvent ? undefined : formatFullDate(email.receivedAt)}
+            className="order-2 text-right text-sm tabular-nums text-fg-muted sm:order-4"
+          >
+            {isEvent ? eventTime(email) : formatEmailDate(email.receivedAt)}
+          </time>
+        </button>
+      </li>
   );
 }
 

@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Unify: ask your inbox anything</title>
-    <meta name="description" content="Unify searches Gmail, Outlook, and Google Drive together and links every answer to the email or file it came from. Built by Lokesh Mallagi. Try the demo, no sign-in needed." />
+    <meta name="description" content="Unify searches Gmail, Outlook, Google Drive, and Google Calendar together and links every answer to where it came from. Built by Lokesh Mallagi. Try the demo, no sign-in needed." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Unify: ask your inbox anything" />
-    <meta property="og:description" content="Search Gmail, Outlook, and Google Drive together, with every answer linked to the email or file it came from. Try the demo, no sign-in needed." />
+    <meta property="og:description" content="Search Gmail, Outlook, Google Drive, and Google Calendar together, with every answer linked to where it came from. Try the demo, no sign-in needed." />
     <meta property="og:url" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/" />
     <meta property="og:image" content="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/preview.png" />
     <meta property="og:image:width" content="1200" />
@@ -153,7 +153,7 @@
           <h1>Ask your inbox anything.</h1>
           <div class="scene">
             <div>
-              <p class="lead">Unify searches Gmail, Outlook, and Google Drive together, answers in plain English, and shows you the email or file each answer came from.</p>
+              <p class="lead">Unify searches Gmail, Outlook, Google Drive, and Google Calendar together, answers in plain English, and shows you the email, file, or event each answer came from.</p>
               <form action="demo/" id="ask">
                 <input name="q" aria-label="Ask the sample inbox a question" maxlength="500" autocomplete="off" placeholder="Did my payment fail?" />
                 <button class="btn" type="submit">Try the demo</button>
@@ -163,7 +163,7 @@
                 <button type="button" aria-pressed="false">My flight</button>
                 <button type="button" aria-pressed="false">Renewal terms</button>
               </div>
-              <p class="own"><a class="btn" href="https://unify-inbox.vercel.app/sign-up">Use it with your own Gmail</a> Free, and nothing to install. Rather not connect your email? Sign up and upload a PDF or Word file instead. Google Drive works too. Outlook and OneDrive are coming soon.</p>
+              <p class="own"><a class="btn" href="https://unify-inbox.vercel.app/sign-up">Use it with your own Gmail</a> Free, and nothing to install. Rather not connect your email? Sign up and upload a PDF or Word file instead. Google Drive and Google Calendar work too. Outlook and OneDrive are coming soon.</p>
               <p class="reply" id="reply">Yes, your card ending in 4242 was declined.&nbsp;<b>1</b> Dana offered to switch the invoice to ACH.&nbsp;<b>2</b></p>
             </div>
             <ul class="mail" aria-label="Sample emails">
@@ -206,15 +206,15 @@
           <dl>
             <div>
               <dt>It can only read</dt>
-              <dd>Google shows you the exact permission before you agree. Unify can't send, change or delete your email, and it never sees your password. From Google Drive, it only gets the files you pick.</dd>
+              <dd>Google shows you the exact permission before you agree. Unify can't send, change or delete your email, and it never sees your password. From Google Drive, it only gets the files you pick. It can see your calendar, but not change it.</dd>
             </div>
             <div>
               <dt>You can take it all back</dt>
-              <dd>Disconnecting deletes the saved emails or files. Once Gmail and Drive are both disconnected, Unify's access to that Google account ends. You can also remove it yourself from <a href="https://myaccount.google.com/connections">your Google account</a>.</dd>
+              <dd>Disconnecting deletes what Unify saved. Once Gmail, Drive and Calendar are all disconnected, Unify's access to that Google account ends. You can also remove it yourself from <a href="https://myaccount.google.com/connections">your Google account</a>.</dd>
             </div>
             <div>
               <dt>Two AI companies read some of it</dt>
-              <dd>OpenAI makes your emails and files searchable, and Anthropic's Claude writes the answers. By default, neither trains its AI on what Unify sends.</dd>
+              <dd>OpenAI makes your emails, events and files searchable, and Anthropic's Claude writes the answers. By default, neither trains its AI on what Unify sends.</dd>
             </div>
             <div>
               <dt>Google will show you a warning</dt>

@@ -12,7 +12,7 @@ const sans = Schibsted_Grotesk({
 export const metadata: Metadata = {
   title: "Unify: ask your inbox anything",
   description:
-    "Search Gmail and Outlook together, with every answer linked to the email it came from.",
+    "Search Gmail, Outlook, and Google Drive together, with every answer linked to the email or file it came from.",
 };
 
 export default function RootLayout({

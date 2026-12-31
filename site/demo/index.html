@@ -403,7 +403,7 @@
           return `<div class="acct"><div>${badge(a.p)}<span>${a.email}</span></div><span class="status">${n} ${unit}</span></div>`;
         }).join("") +
           `<button class="btn-ghost" id="resyncBtn" type="button">Check for new mail</button>` +
-          `<div class="add"><button type="button" data-connect="gmail">Add Gmail</button><button type="button" data-connect="outlook">Add Outlook</button><button type="button" data-connect="drive">Add Google Drive</button></div>`;
+          `<div class="add"><button type="button" data-connect="gmail">Add Gmail</button><button type="button" data-connect="drive">Add Google Drive</button><button type="button" data-connect="outlook">Add Outlook</button></div>`;
         $("#resyncBtn").addEventListener("click", () => runResync());
         document.querySelectorAll("[data-connect]").forEach(b =>
           b.addEventListener("click", () => openConnect(b.dataset.connect)));

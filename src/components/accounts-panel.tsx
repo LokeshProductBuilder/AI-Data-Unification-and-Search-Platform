@@ -160,11 +160,11 @@ export function AccountsPanel({
           <a href="/api/connect/gmail" className="font-medium text-accent hover:underline">
             Add Gmail
           </a>
-          <a href="/api/connect/outlook" className="font-medium text-accent hover:underline">
-            Add Outlook
-          </a>
           <a href="/api/connect/drive" className="font-medium text-accent hover:underline">
             Add Google Drive
+          </a>
+          <a href="/api/connect/outlook" className="font-medium text-accent hover:underline">
+            Add Outlook
           </a>
         </p>
       </div>

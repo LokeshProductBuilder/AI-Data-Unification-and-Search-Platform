@@ -35,7 +35,7 @@ const NOTICES = {
   },
   outlook_soon: {
     tone: "info",
-    message: "Outlook is coming soon. For now, Unify works with Gmail.",
+    message: "Outlook is coming soon. For now, Unify works with Gmail and Google Drive.",
   },
   unavailable: {
     tone: "info",

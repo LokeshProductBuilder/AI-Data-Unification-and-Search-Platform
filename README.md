@@ -4,7 +4,7 @@
 [![CI](https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/LokeshProductBuilder/AI-Data-Unification-and-Search-Platform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A personal data platform. Connect Gmail and Outlook, pull your email, and search it with natural language powered by Claude.
+A personal data platform. Connect Gmail and Outlook, pick files from Google Drive, and search them with natural language powered by Claude.
 
 **[Visit the website](https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/)**. A quick look at what Unify does, with an example you can try.
 

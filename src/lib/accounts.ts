@@ -42,6 +42,15 @@ export async function saveConnectedAccount(
     },
   });
 
+  // Drive has no mailbox to sync. The person picks files after connecting.
+  if (provider === "DRIVE") {
+    await prisma.connectedAccount.update({
+      where: { id: account.id },
+      data: { syncStatus: "COMPLETED", syncError: null },
+    });
+    return account.id;
+  }
+
   // The mailbox is connected either way, and its status shows a failed sync.
   try {
     await requestSync([account]);
@@ -57,15 +66,28 @@ export async function saveConnectedAccount(
  * no way for an app to do this, so there the person has to remove it themselves.
  */
 export async function endProviderAccess(
-  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken">,
+  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken"> &
+    Partial<Pick<ConnectedAccount, "userId" | "accountEmail">>,
 ): Promise<boolean> {
-  if (account.provider !== "GMAIL") return false;
+  if (account.provider !== "GMAIL" && account.provider !== "DRIVE") return false;
+  // Revoking ends everything that Google account granted, so it would also break
+  // Gmail or Drive if the other one is still connected with the same address.
+  if (account.userId && account.accountEmail) {
+    const shared = await prisma.connectedAccount.count({
+      where: {
+        userId: account.userId,
+        accountEmail: account.accountEmail,
+        provider: { in: ["GMAIL", "DRIVE"] },
+      },
+    });
+    if (shared > 0) return false;
+  }
   try {
     await gmailRevoke(decrypt(account.refreshToken ?? account.accessToken));
     return true;
   } catch (e) {
     // Not the error itself: Google's includes the request, which has the token.
-    console.error("Could not end Gmail access:", (e as { status?: number }).status);
+    console.error("Could not end Google access:", (e as { status?: number }).status);
     return false;
   }
 }

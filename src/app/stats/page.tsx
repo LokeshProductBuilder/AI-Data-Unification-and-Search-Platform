@@ -30,6 +30,9 @@ function mailboxLine(mailbox: MailboxStat | undefined, label: string): string {
       : mailbox.syncStatus === "FAILED"
         ? "couldn't load"
         : "loading";
+  if (mailbox.provider === "DRIVE") {
+    return `${label}: ${mailbox.accountEmail}, ${mailbox.fileCount} files, ${status}`;
+  }
   return `${label}: ${mailbox.accountEmail}, ${mailbox.emailCount} emails, ${status}`;
 }
 
@@ -45,6 +48,7 @@ export default async function StatsPage() {
     ["People signed up", stats.people],
     ["Gmail connected", stats.gmail],
     ["Outlook connected", stats.outlook],
+    ["Drive connected", stats.drive],
     ["Questions today", stats.questionsToday],
   ] as const;
 
@@ -90,6 +94,7 @@ export default async function StatsPage() {
               {stats.peopleList.map((person) => {
                 const gmail = person.mailboxes.find((m) => m.provider === "GMAIL");
                 const outlook = person.mailboxes.find((m) => m.provider === "OUTLOOK");
+                const drive = person.mailboxes.find((m) => m.provider === "DRIVE");
                 return (
                   <li key={person.email + person.joinedAt} className="rounded-2xl bg-bg-raised p-5">
                     <p className="text-lg font-bold">{person.name}</p>
@@ -103,11 +108,12 @@ export default async function StatsPage() {
                     </p>
                     <p className="mt-1">{mailboxLine(gmail, "Gmail")}</p>
                     <p>{mailboxLine(outlook, "Outlook")}</p>
+                    <p>{mailboxLine(drive, "Drive")}</p>
                     {person.mailboxes
                       .filter((m) => m.syncError)
                       .map((m) => (
                         <p key={m.provider} className="mt-1 text-danger">
-                          {m.provider === "GMAIL" ? "Gmail" : "Outlook"} problem: {m.syncError}
+                          {m.provider === "GMAIL" ? "Gmail" : m.provider === "DRIVE" ? "Drive" : "Outlook"} problem: {m.syncError}
                         </p>
                       ))}
                     <p className="mt-1 text-fg-muted">

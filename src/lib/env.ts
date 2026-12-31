@@ -27,6 +27,8 @@ export const serverEnv = {
 
   googleClientId: () => required("GOOGLE_CLIENT_ID"),
   googleClientSecret: () => required("GOOGLE_CLIENT_SECRET"),
+  googlePickerApiKey: () => required("GOOGLE_PICKER_API_KEY"),
+  googleCloudProjectNumber: () => required("GOOGLE_CLOUD_PROJECT_NUMBER"),
 
   microsoftClientId: () => required("MICROSOFT_CLIENT_ID"),
   microsoftClientSecret: () => required("MICROSOFT_CLIENT_SECRET"),
@@ -43,4 +45,5 @@ export const serverEnv = {
 export const redirectUri = {
   gmail: () => `${appUrl()}/api/connect/gmail/callback`,
   outlook: () => `${appUrl()}/api/connect/outlook/callback`,
+  drive: () => `${appUrl()}/api/connect/drive/callback`,
 };

@@ -10,6 +10,8 @@ import type { Provider } from "@prisma/client";
 export async function requestSync(
   accounts: { id: string; provider: Provider }[],
 ): Promise<void> {
+  accounts = accounts.filter((account) => account.provider !== "DRIVE");
+  if (accounts.length === 0) return;
   const where = { id: { in: accounts.map((a) => a.id) } };
   await prisma.connectedAccount.updateMany({
     where,

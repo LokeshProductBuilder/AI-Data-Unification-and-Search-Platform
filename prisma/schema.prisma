@@ -15,6 +15,7 @@ datasource db {
 enum Provider {
   GMAIL
   OUTLOOK
+  DRIVE
 }
 
 enum SyncStatus {
@@ -36,6 +37,7 @@ model User {
 
   connectedAccounts ConnectedAccount[]
   emails            Email[]
+  driveFiles        DriveFile[]
   searches          SearchEntry[]
   searchRateLimit   SearchRateLimit?
 
@@ -89,10 +91,37 @@ model ConnectedAccount {
   updatedAt DateTime @updatedAt
 
   emails Email[]
+  files  DriveFile[]
 
   // One mailbox per provider per user.
   @@unique([userId, provider, accountEmail])
   @@index([userId])
+}
+
+/// A Google Drive file the person picked. Unify can read only files they choose.
+model DriveFile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId String
+  account   ConnectedAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  // Google Drive file id.
+  externalId String
+
+  name      String  @db.Text
+  mimeType  String
+  snippet   String? @db.Text
+  bodyText  String? @db.Text
+  modifiedAt DateTime
+
+  // pgvector embedding of the file name + text.
+  embedding Unsupported("vector(1536)")?
+
+  createdAt DateTime @default(now())
+
+  @@unique([accountId, externalId])
+  @@index([userId, modifiedAt])
 }
 
 model Email {

@@ -3,19 +3,28 @@ import type { AccountSummary } from "@/app/api/accounts/route";
 export interface EmptyInbox {
   title: string;
   detail: string;
-  /** Offer to connect this provider. */
-  connect: AccountSummary["provider"] | null;
+  /** Offer to connect this mailbox. */
+  connect: "GMAIL" | "OUTLOOK" | null;
   syncing: boolean;
 }
 
-const NAME = { GMAIL: "Gmail", OUTLOOK: "Outlook" } as const;
+const NAME = { GMAIL: "Gmail", OUTLOOK: "Outlook", DRIVE: "Google Drive" } as const;
 
 /** Explain why the inbox is empty and what to do about it. */
 export function emptyInbox(
   accounts: Pick<AccountSummary, "provider" | "syncStatus">[],
   filter: "ALL" | AccountSummary["provider"],
 ): EmptyInbox {
-  const shown = accounts.filter((a) => filter === "ALL" || a.provider === filter);
+  const mailboxes = accounts.filter((a) => a.provider !== "DRIVE");
+  const shown = mailboxes.filter((a) => filter === "ALL" || a.provider === filter);
+  if (filter === "ALL" && mailboxes.length === 0) {
+    return {
+      title: "No mailbox connected",
+      detail: "Connect Gmail to see emails here. Drive files are chosen in the panel beside this list.",
+      connect: null,
+      syncing: false,
+    };
+  }
   const base = { connect: null, syncing: false };
 
   if (filter !== "ALL" && shown.length === 0) {
@@ -23,7 +32,7 @@ export function emptyInbox(
       ...base,
       title: `No ${NAME[filter]} mailbox connected`,
       detail: "Connect one to see its emails here.",
-      connect: filter,
+      connect: filter === "DRIVE" ? null : filter,
     };
   }
   if (shown.some((a) => a.syncStatus === "SYNCING" || a.syncStatus === "IDLE")) {

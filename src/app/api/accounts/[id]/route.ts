@@ -25,6 +25,8 @@ export async function DELETE(
       where: { id, userId },
       select: {
         id: true,
+        userId: true,
+        accountEmail: true,
         provider: true,
         accessToken: true,
         refreshToken: true,

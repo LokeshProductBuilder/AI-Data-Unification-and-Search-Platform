@@ -3,9 +3,14 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountSummary } from "@/app/api/accounts/route";
 import { ProviderBadge } from "@/components/provider-badge";
+import { DrivePicker } from "@/components/drive-picker";
 import { formatFullDate } from "@/lib/format";
 
-function statusText({ syncStatus, emailCount }: AccountSummary): string {
+function statusText({ provider, syncStatus, emailCount, fileCount }: AccountSummary): string {
+  if (provider === "DRIVE") {
+    const count = fileCount ?? 0;
+    return `${count.toLocaleString()} file${count === 1 ? "" : "s"}`;
+  }
   if (syncStatus === "FAILED") return "Couldn't update";
   const count = `${emailCount.toLocaleString()} email${emailCount === 1 ? "" : "s"}`;
   if (syncStatus === "COMPLETED") return count;
@@ -17,17 +22,29 @@ export function AccountsPanel({
   setAccounts,
   refresh,
   onError,
+  onNotice,
 }: {
   accounts: AccountSummary[];
   setAccounts: Dispatch<SetStateAction<AccountSummary[]>>;
   refresh: () => Promise<void>;
   onError: (message: string) => void;
+  onNotice: (message: string) => void;
 }) {
   const [resyncing, setResyncing] = useState(false);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
   const [asking, setAsking] = useState<AccountSummary | null>(null);
   const [expanded, setExpanded] = useState(false);
   const confirmDialog = useRef<HTMLDialogElement | null>(null);
+
+  // Gmail and Drive on one Google account share a single permission at Google.
+  const sharesGoogle = (account: AccountSummary) =>
+    accounts.some(
+      (a) =>
+        a.id !== account.id &&
+        a.provider !== "OUTLOOK" &&
+        account.provider !== "OUTLOOK" &&
+        a.accountEmail === account.accountEmail,
+    );
 
   const disconnect = async (account: AccountSummary) => {
     setDisconnectingId(account.id);
@@ -37,9 +54,9 @@ export function AccountsPanel({
       });
       if (!res.ok) throw new Error("Disconnect failed");
       const { accessEnded } = (await res.json()) as { accessEnded: boolean };
-      if (account.provider === "GMAIL" && !accessEnded) {
+      if (account.provider !== "OUTLOOK" && !accessEnded && !sharesGoogle(account)) {
         onError(
-          "Your emails were deleted from Unify, but Google didn't confirm that its access ended. You can remove Unify at myaccount.google.com/connections.",
+          "Unify deleted its copy, but Google didn't confirm that its access ended. You can remove Unify at myaccount.google.com/connections.",
         );
       }
       // Only drop it once the server has: this also reloads the inbox.
@@ -124,15 +141,30 @@ export function AccountsPanel({
           ))}
         </ul>
 
-        <button onClick={resync} disabled={resyncing} className="btn btn-plain mt-1 w-full">
-          {resyncing ? "Checking…" : "Check for new mail"}
-        </button>
-        <p className="mt-4 flex justify-center gap-6">
+        {accounts.some((a) => a.provider !== "DRIVE") && (
+          <button onClick={resync} disabled={resyncing} className="btn btn-plain mt-1 w-full">
+            {resyncing ? "Checking…" : "Check for new mail"}
+          </button>
+        )}
+        {accounts.some((a) => a.provider === "DRIVE") && (
+          <DrivePicker
+            onSaved={(message) => {
+              onNotice(message);
+              void refresh();
+            }}
+            onRemoved={() => void refresh()}
+            onError={onError}
+          />
+        )}
+        <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
           <a href="/api/connect/gmail" className="font-medium text-accent hover:underline">
             Add Gmail
           </a>
           <a href="/api/connect/outlook" className="font-medium text-accent hover:underline">
             Add Outlook
+          </a>
+          <a href="/api/connect/drive" className="font-medium text-accent hover:underline">
+            Add Google Drive
           </a>
         </p>
       </div>
@@ -143,15 +175,29 @@ export function AccountsPanel({
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-6 text-fg"
       >
         <h2 id="disconnect-title" className="text-xl font-bold tracking-tight">
-          Disconnect this mailbox?
+          {asking?.provider === "DRIVE" ? "Disconnect Google Drive?" : "Disconnect this mailbox?"}
         </h2>
         <p className="mt-2 text-fg-muted">
-          Unify will delete its copy of {asking?.accountEmail}
-          {asking && asking.emailCount > 0
-            ? ` (${asking.emailCount.toLocaleString()} email${asking.emailCount === 1 ? "" : "s"})`
-            : ""}
-          {asking?.provider === "GMAIL" ? " and end its access to your Gmail" : ""}. The
-          emails in the mailbox itself aren&apos;t touched.
+          {asking?.provider === "DRIVE" ? (
+            <>
+              Unify will delete its copy of the files you picked
+              {asking.fileCount > 0
+                ? ` (${asking.fileCount.toLocaleString()} file${asking.fileCount === 1 ? "" : "s"})`
+                : ""}
+              . The files in Google Drive aren&apos;t touched.
+            </>
+          ) : (
+            <>
+              Unify will delete its copy of {asking?.accountEmail}
+              {asking && asking.emailCount > 0
+                ? ` (${asking.emailCount.toLocaleString()} email${asking.emailCount === 1 ? "" : "s"})`
+                : ""}
+              {asking?.provider === "GMAIL" && !sharesGoogle(asking) ? " and end its access to your Gmail" : ""}. The
+              emails in the mailbox itself aren&apos;t touched.
+            </>
+          )}
+          {asking && sharesGoogle(asking) &&
+            " Google will keep listing Unify until you disconnect both Gmail and Drive."}
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={() => confirmDialog.current?.close()} className="btn btn-plain">

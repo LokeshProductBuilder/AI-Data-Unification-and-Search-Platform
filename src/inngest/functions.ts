@@ -63,6 +63,10 @@ export const syncMailbox = inngest.createFunction(
         const cursor = new Date().toISOString();
         const account = await loadAccount(accountId);
         if (!account) return null;
+        // Drive files are saved when the person picks them, not by a mailbox sync.
+        if (account.provider === "DRIVE") {
+          return { cursor: new Date().toISOString(), since: null, groups: [] };
+        }
 
         const since = account.lastSyncedAt
           ? new Date(account.lastSyncedAt.getTime() - SYNC_OVERLAP_MS)

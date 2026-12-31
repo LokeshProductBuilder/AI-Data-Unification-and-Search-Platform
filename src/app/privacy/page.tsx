@@ -45,7 +45,12 @@ export default function PrivacyPage() {
           <p>
             Read only. Google and Microsoft show you the exact permission before you
             agree to it. Unify can&apos;t send, change or delete your email, and it
-            never sees your email password.
+            never sees your password.
+          </p>
+          <p>
+            For Google Drive, access covers only the files you pick. Google words that
+            permission as “see, edit, create and delete”, because it has no read-only
+            version for picked files. Unify only ever reads them.
           </p>
         </Section>
 
@@ -55,8 +60,14 @@ export default function PrivacyPage() {
             ones when you check for new mail. It doesn&apos;t save attachments.
           </p>
           <p>
+            If you connect Google Drive, Unify saves only the files you pick, up to 30.
+            It can read Docs, Sheets, Slides, PDFs and text files. It cannot see the
+            rest of your Drive.
+          </p>
+          <p>
             The sender, recipients, subject and text are encrypted before they are
-            saved (AES-256-GCM). So are the keys that let Unify read your mailbox.
+            saved (AES-256-GCM). So are Drive file names and file text, and the keys
+            that let Unify read your mailbox or the files you picked.
           </p>
           <p>
             Some things are saved without that extra encryption: dates, read status and
@@ -78,7 +89,7 @@ export default function PrivacyPage() {
         <Section title="Who else handles it">
           <p>
             <strong className="text-fg">OpenAI</strong> receives the subject and text of
-            each saved email, and your questions, to make them searchable. It
+            each saved email, the name and text of each picked Drive file, and your questions, to make them searchable. It
             doesn&apos;t train on this by default and may keep it for up to 30 days (
             <Out href="https://platform.openai.com/docs/guides/your-data">
               OpenAI&apos;s policy
@@ -87,7 +98,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong className="text-fg">Anthropic</strong> receives your question and up
-            to 20 matching emails, so Claude can write the answer. It doesn&apos;t train
+            to 20 matching emails and files, so Claude can write the answer. It doesn&apos;t train
             on this by default (
             <Out href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training">
               Anthropic&apos;s policy
@@ -113,7 +124,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             He can see who signed up, when they last signed in, the city and country of
-            that sign-in, whether they connected Gmail or Outlook, and how many questions
+            that sign-in, whether they connected Gmail, Outlook or Google Drive, and how many questions
             they asked. That page doesn&apos;t show the questions or the emails.
           </p>
         </Section>
@@ -121,8 +132,9 @@ export default function PrivacyPage() {
         <Section title="How to delete it">
           <p>
             <strong className="text-fg">One mailbox:</strong> press Disconnect next to it.
-            Unify deletes its copy of those emails. For Gmail, it also tells Google to
-            end its access.
+            Unify deletes its copy of those emails or picked files, and tells Google to
+            end its access. If Gmail and Drive use the same Google account, that happens
+            when you disconnect the second one.
           </p>
           <p>
             <strong className="text-fg">Everything:</strong> press Delete my account at the

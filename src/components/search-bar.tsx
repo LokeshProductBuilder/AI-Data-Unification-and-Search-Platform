@@ -7,7 +7,7 @@ import { ProviderBadge } from "@/components/provider-badge";
 import { formatEmailDate, displaySender } from "@/lib/format";
 import { SaveButton, SearchHistory } from "@/components/search-history";
 import { SearchIcon } from "@/components/icons";
-import { parseAnswerCitations } from "@/lib/citations";
+import { parseAnswer, parseAnswerCitations, type AnswerSpan } from "@/lib/citations";
 
 type StreamEvent =
   | { type: "sources"; sources: SearchCitation[] }
@@ -171,6 +171,25 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
     .map((source, i) => ({ source, number: i + 1 }))
     .filter(({ number }) => showAll || cited.has(number));
 
+  const renderSpan = (span: AnswerSpan, key: number) => {
+    const source = span.type === "citation" ? sources[span.index - 1] : undefined;
+    if (span.type === "text" || !source) {
+      const text = span.type === "text" ? span.value : `[${span.index}]`;
+      return span.bold ? <strong key={key}>{text}</strong> : <span key={key}>{text}</span>;
+    }
+    return (
+      <button
+        key={key}
+        type="button"
+        onClick={() => setOpenEmailId(source.id)}
+        className="mx-0.5 inline-block min-w-6 rounded bg-marker px-1.5 text-center text-base font-bold leading-6 hover:bg-marker-hover"
+        aria-label={`Open source ${span.index}`}
+      >
+        {span.index}
+      </button>
+    );
+  };
+
   return (
     <>
       <div className="on-blue bg-accent text-white">
@@ -278,31 +297,34 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
                   Looking through your emails…
                 </p>
               ) : (
-                <p
+                <div
                   data-testid="answer"
-                  className="mt-2 max-w-3xl whitespace-pre-wrap text-pretty text-lg leading-relaxed sm:text-xl sm:leading-relaxed"
+                  className="mt-2 max-w-3xl space-y-4 text-pretty text-lg leading-relaxed sm:text-xl sm:leading-relaxed"
                 >
-                  {segments.map((seg, i) => {
-                    if (seg.type === "text") {
-                      return <span key={i}>{seg.value}</span>;
+                  {parseAnswer(answer).map((block, i) => {
+                    if (block.type === "paragraph") {
+                      return (
+                        <p key={i} className="whitespace-pre-wrap">
+                          {block.spans.map(renderSpan)}
+                        </p>
+                      );
                     }
-                    const source = sources[seg.index - 1];
-                    if (!source) {
-                      return <span key={i}>{`[${seg.index}]`}</span>;
-                    }
-                    return (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setOpenEmailId(source.id)}
-                        className="mx-0.5 inline-block min-w-6 rounded bg-marker px-1.5 text-center text-base font-bold leading-6 hover:bg-marker-hover"
-                        aria-label={`Open email ${seg.index}`}
-                      >
-                        {seg.index}
-                      </button>
+                    const items = block.items.map((spans, j) => (
+                      <li key={j} className="pl-1">
+                        {spans.map(renderSpan)}
+                      </li>
+                    ));
+                    return block.start === null ? (
+                      <ul key={i} className="list-disc space-y-2 pl-6">
+                        {items}
+                      </ul>
+                    ) : (
+                      <ol key={i} start={block.start} className="list-decimal space-y-2 pl-7">
+                        {items}
+                      </ol>
                     );
                   })}
-                </p>
+                </div>
               )}
             </div>
 

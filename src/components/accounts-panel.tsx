@@ -18,6 +18,13 @@ function statusText({ provider, syncStatus, emailCount, fileCount }: AccountSumm
   return emailCount > 0 ? `${count} so far…` : `Getting your ${unit}s…`;
 }
 
+const SOURCES = [
+  { provider: "GMAIL", href: "/api/connect/gmail", name: "Gmail" },
+  { provider: "DRIVE", href: "/api/connect/drive", name: "Google Drive" },
+  { provider: "CALENDAR", href: "/api/connect/calendar", name: "Google Calendar" },
+  { provider: "OUTLOOK", href: "/api/connect/outlook", name: "Outlook" },
+] as const;
+
 const usesGoogle = ({ provider }: AccountSummary) =>
   provider === "GMAIL" || provider === "DRIVE" || provider === "CALENDAR";
 
@@ -87,6 +94,12 @@ export function AccountsPanel({
   };
 
   // Phones fold the panel away so the inbox isn't pushed down, unless something is wrong.
+  const connected = new Set(accounts.map((a) => a.provider));
+  const toAdd = SOURCES.filter((source) => !connected.has(source.provider));
+  // Files are always picked from one Drive, so a second one wouldn't add anything.
+  const second = SOURCES.filter(
+    (source) => connected.has(source.provider) && source.provider !== "DRIVE",
+  );
   const hasMail = accounts.some((a) => a.provider === "GMAIL" || a.provider === "OUTLOOK");
   const hasCalendar = accounts.some((a) => a.provider === "CALENDAR");
   const checkLabel = !hasCalendar
@@ -170,20 +183,29 @@ export function AccountsPanel({
           onNotice={onNotice}
           onError={onError}
         />
-        <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
-          <a href="/api/connect/gmail" className="font-medium text-accent hover:underline">
-            Add Gmail
-          </a>
-          <a href="/api/connect/drive" className="font-medium text-accent hover:underline">
-            Add Google Drive
-          </a>
-          <a href="/api/connect/calendar" className="font-medium text-accent hover:underline">
-            Add Google Calendar
-          </a>
-          <a href="/api/connect/outlook" className="font-medium text-accent hover:underline">
-            Add Outlook
-          </a>
-        </p>
+        {toAdd.length > 0 && (
+          <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
+            {toAdd.map(({ href, name }) => (
+              <a key={href} href={href} className="font-medium text-accent hover:underline">
+                Add {name}
+              </a>
+            ))}
+          </p>
+        )}
+        {second.length > 0 && (
+          <details className="mt-4 text-center text-sm">
+            <summary className="cursor-pointer rounded text-fg-muted hover:text-fg">
+              Use a second account
+            </summary>
+            <p className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-2">
+              {second.map(({ href, name }) => (
+                <a key={href} href={href} className="font-medium text-accent hover:underline">
+                  Another {name}
+                </a>
+              ))}
+            </p>
+          </details>
+        )}
       </div>
 
       <dialog

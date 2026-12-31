@@ -27,6 +27,15 @@ export function formatEventDate(iso: string): string {
   });
 }
 
+/** Weekday and date, e.g. "Fri, Jan 1". */
+export function formatEventDay(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 /** Full timestamp for tooltips. */
 export function formatFullDate(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {

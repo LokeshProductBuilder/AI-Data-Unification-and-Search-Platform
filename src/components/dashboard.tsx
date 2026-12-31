@@ -105,7 +105,7 @@ export function Dashboard({
         />
         <EmailList
           accounts={accounts}
-          revision={accounts.map((a) => `${a.id}:${a.emailCount}`).join()}
+          revision={accounts.map((a) => `${a.id}:${a.emailCount}:${a.fileCount}:${a.provider === "CALENDAR" ? a.lastSyncedAt : ""}`).join()}
         />
       </main>
     </>

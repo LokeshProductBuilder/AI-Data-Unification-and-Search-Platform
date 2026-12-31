@@ -15,6 +15,30 @@ export function emptyInbox(
   accounts: Pick<AccountSummary, "provider" | "syncStatus">[],
   filter: "ALL" | AccountSummary["provider"],
 ): EmptyInbox {
+  if (filter === "DRIVE" || filter === "UPLOAD") {
+    return {
+      title: filter === "DRIVE" ? "No Drive files yet" : "No uploaded files yet",
+      detail: `Press “${filter === "DRIVE" ? "Choose Drive files" : "Upload files"}” in Your accounts to add some.`,
+      connect: null,
+      syncing: false,
+    };
+  }
+  if (filter === "CALENDAR") {
+    const events = accounts.filter((a) => a.provider === "CALENDAR");
+    const failed = events.some((a) => a.syncStatus === "FAILED");
+    const syncing = events.some((a) => a.syncStatus === "SYNCING" || a.syncStatus === "IDLE");
+    return {
+      title: failed ? "We couldn't get your events" : syncing ? "Getting your events" : "No events",
+      detail: failed
+        ? "Disconnect Google Calendar and connect it again."
+        : syncing
+          ? "They appear here on their own in a moment."
+          : "There's nothing on your main calendar from three months back to six months ahead.",
+      connect: null,
+      syncing: syncing && !failed,
+    };
+  }
+
   const mailboxes = accounts.filter((a) => a.provider === "GMAIL" || a.provider === "OUTLOOK");
   const shown = mailboxes.filter((a) => filter === "ALL" || a.provider === filter);
   if (filter === "ALL" && mailboxes.length === 0) {

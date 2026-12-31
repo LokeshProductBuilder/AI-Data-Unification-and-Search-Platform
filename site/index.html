@@ -72,6 +72,20 @@
       .product { padding: 104px 0 0; }
       h2 { font-size: clamp(32px, 4.6vw, 54px); letter-spacing: -.035em; max-width: 17em; }
       .product p { color: var(--soft); font-size: 20px; max-width: 36em; margin: 18px 0 36px; }
+      .product-head { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
+      .product-head p { margin-bottom: 0; }
+      .watch { flex-shrink: 0; display: flex; align-items: center; gap: 18px; padding: 10px 28px 10px 10px; border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; line-height: 1.35; }
+      .watch b { display: block; font-size: 19px; }
+      .watch:hover b { text-decoration: underline; }
+      .watch small { color: var(--soft); font-size: 15px; }
+      .watch .thumb { position: relative; width: 120px; height: 100px; border-radius: 10px; overflow: hidden; background: var(--blue); }
+      .watch img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .watch .thumb::before { content: ""; position: absolute; inset: 0; background: rgb(12 20 36 / .12); }
+      .watch svg { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); }
+      #video { margin: auto; padding: 0; border: 0; background: none; overflow: visible; max-width: none; max-height: none; }
+      #video::backdrop { background: rgb(12 20 36 / .8); }
+      #video video { display: block; width: auto; aspect-ratio: 4 / 5; max-width: calc(100vw - 32px); height: min(calc(100dvh - 120px), calc((100vw - 32px) * 1.25), 900px); border-radius: 16px; background: var(--ink); }
+      #video button { display: block; margin: 0 0 12px auto; padding: 8px 16px; border: 0; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
       .shot { display: block; border-radius: 16px; overflow: hidden; background: var(--blue); }
       .shot img { display: block; width: 100%; height: auto; }
 
@@ -127,6 +141,8 @@
         .mail { grid-template-columns: 1fr; }
         .mail li:not(.hit) { display: none; }
         .product { padding-top: 72px; }
+        .product-head { flex-direction: column; align-items: stretch; gap: 24px; margin-bottom: 24px; }
+        .watch .thumb { width: 96px; height: 80px; }
         .safe { padding: 72px 0; margin-top: 72px; }
         .seal { grid-template-columns: 1fr; }
         .choices { padding: 80px 0; }
@@ -182,10 +198,22 @@
 
       <section class="product">
         <div class="wrap">
-          <h2>Two inboxes, one place to ask</h2>
-          <p>This is the demo. Its emails are made up, so there's nothing to sign in to and nothing to set up.</p>
+          <div class="product-head">
+            <div>
+              <h2>Two inboxes, one place to ask</h2>
+              <p>This is the demo. Its emails are made up, so there's nothing to sign in to and nothing to set up.</p>
+            </div>
+            <a class="watch" id="watch" href="demo.mp4">
+              <span class="thumb"><img src="demo-poster.jpg" width="360" height="300" alt="" loading="lazy" /><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#ffe14d" /><path d="M18 14l15 9-15 9z" fill="#0c1424" /></svg></span>
+              <span><b>Watch how it works</b><small>41 seconds, with music</small></span>
+            </a>
+          </div>
           <a class="shot" href="demo/#q=What%20did%20Stripe%20say%20about%20the%20failed%20payment%3F"><picture><source media="(max-width: 700px)" srcset="app-phone.png" width="780" height="1240" /><img src="app.png" width="2240" height="1400" alt="The Unify demo answering a question about a failed payment, with the emails it used listed underneath" /></picture></a>
         </div>
+        <dialog id="video" aria-label="How Unify works">
+          <button type="button">Close</button>
+          <video src="demo.mp4" preload="none" controls playsinline></video>
+        </dialog>
       </section>
 
       <section class="safe" id="safe">
@@ -334,6 +362,18 @@
         e.preventDefault();
         location.href = "demo/#q=" + encodeURIComponent(box.value.trim() || EXAMPLES[current].q);
       });
+
+      // The link still opens the video by itself if this doesn't run.
+      const videoBox = document.querySelector("#video"), video = videoBox.querySelector("video");
+      document.querySelector("#watch").addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        videoBox.showModal();
+        video.play().catch(() => { /* Blocked by the browser, so the person presses play. */ });
+      });
+      videoBox.querySelector("button").addEventListener("click", () => videoBox.close());
+      videoBox.addEventListener("click", (e) => { if (e.target === videoBox) videoBox.close(); });
+      videoBox.addEventListener("close", () => video.pause());
 
       // Counts the open. No name is sent. Opening the website once with ?count=off
       // stops counting this browser, which the owner uses for their own devices.

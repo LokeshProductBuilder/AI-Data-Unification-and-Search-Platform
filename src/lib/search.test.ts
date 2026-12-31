@@ -38,11 +38,30 @@ describe("semanticSearch", () => {
   });
 
   it("returns the rows produced by the vector query", async () => {
-    queryRaw.mockResolvedValue([sampleRow]);
+    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([]);
     const rows = await semanticSearch("user_123", "payment");
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe("em_1");
     expect(rows[0].similarity).toBeCloseTo(0.87);
+  });
+
+  it("ranks picked Drive files together with emails", async () => {
+    const file = {
+      id: "df_1",
+      name: "Launch checklist",
+      snippet: null,
+      bodyText: "Rollback plan",
+      modifiedAt: new Date("2026-06-04T10:00:00.000Z"),
+      similarity: 0.95,
+    };
+    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([file]);
+    const rows = await semanticSearch("user_123", "rollback");
+    expect(rows.map((r) => [r.provider, r.subject])).toEqual([
+      ["DRIVE", "Launch checklist"],
+      ["GMAIL", "Payment failed"],
+    ]);
+    // Both queries must be limited to this person.
+    for (const call of queryRaw.mock.calls) expect(call.slice(1)).toContain("user_123");
   });
 
   it("scopes the query to the user and defaults the limit to 20", async () => {

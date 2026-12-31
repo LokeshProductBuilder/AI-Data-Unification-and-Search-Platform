@@ -44,9 +44,13 @@ export default function PrivacyPage() {
         <Section title="What it can do in your mailbox">
           <p>
             Read only. Google and Microsoft show you the exact permission before you
-            agree to it. Unify can&apos;t send, change or delete your email or Drive
-            files, and it never sees your password. Drive access covers only the files
-            you pick.
+            agree to it. Unify can&apos;t send, change or delete your email, and it
+            never sees your password.
+          </p>
+          <p>
+            For Google Drive, access covers only the files you pick. Google words that
+            permission as “see, edit, create and delete”, because it has no read-only
+            version for picked files. Unify only ever reads them.
           </p>
         </Section>
 
@@ -128,8 +132,9 @@ export default function PrivacyPage() {
         <Section title="How to delete it">
           <p>
             <strong className="text-fg">One mailbox:</strong> press Disconnect next to it.
-            Unify deletes its copy of those emails or picked files. Google access ends
-            when the last Gmail or Drive connection is removed.
+            Unify deletes its copy of those emails or picked files, and tells Google to
+            end its access. If Gmail and Drive use the same Google account, that happens
+            when you disconnect the second one.
           </p>
           <p>
             <strong className="text-fg">Everything:</strong> press Delete my account at the

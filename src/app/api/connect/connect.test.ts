@@ -35,6 +35,9 @@ describe("starting a mailbox connection", () => {
     expect((await connectGmail()).headers.get("location")).toContain("accounts.google.com");
     expect((await connectOutlook()).headers.get("location")).toContain("login.microsoftonline.com");
     expect((await connectDrive()).headers.get("location")).toContain("accounts.google.com");
-    expect((await connectDrive()).headers.get("location")).toContain("drive.file");
+    const drive = new URL((await connectDrive()).headers.get("location")!).searchParams;
+    expect(drive.get("scope")).toContain("drive.file");
+    // The picker puts this token in the browser, so it can't inherit Gmail access.
+    expect(drive.get("include_granted_scopes")).not.toBe("true");
   });
 });

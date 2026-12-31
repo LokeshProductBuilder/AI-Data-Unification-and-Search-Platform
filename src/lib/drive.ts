@@ -44,7 +44,9 @@ export function driveAuthUrl(state: string): string {
     prompt: "consent",
     scope: DRIVE_SCOPES,
     state,
-    include_granted_scopes: true,
+    // The file picker needs this token in the browser, so it must never carry
+    // the Gmail permission the person may have granted earlier.
+    include_granted_scopes: false,
   });
 }
 

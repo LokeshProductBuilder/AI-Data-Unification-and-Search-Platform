@@ -91,6 +91,7 @@ export function Dashboard({
           setAccounts={setAccounts}
           refresh={refreshAccounts}
           onError={(message) => setNotice({ tone: "error", message })}
+          onNotice={(message) => setNotice({ tone: "info", message })}
         />
         <EmailList
           accounts={accounts}

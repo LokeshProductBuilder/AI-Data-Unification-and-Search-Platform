@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
-import { semanticSearchSources } from "@/lib/search";
+import { semanticSearch } from "@/lib/search";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
 import { limitMessage, takeSearchSlot } from "@/lib/rate-limit";
 import { MAX_QUERY_LENGTH, parseQuery, recordSearch } from "@/lib/search-history";
@@ -25,7 +25,7 @@ Rules:
 - Be specific. Synthesize across multiple emails when useful.`;
 
 function buildContext(
-  emails: Awaited<ReturnType<typeof semanticSearchSources>>,
+  emails: Awaited<ReturnType<typeof semanticSearch>>,
 ): string {
   return emails
     .map((e, i) => {
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
   }
 
   const [results] = await Promise.all([
-    semanticSearchSources(userId, query, 20),
+    semanticSearch(userId, query, 20),
     recordSearch(userId, query).catch((e) => {
       console.error("Could not record the search:", e);
     }),

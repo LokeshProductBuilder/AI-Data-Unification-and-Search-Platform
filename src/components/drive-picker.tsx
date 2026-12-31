@@ -29,7 +29,7 @@ declare global {
         PickerBuilder: new () => PickerBuilder;
         ViewId: { DOCS: unknown };
         Feature: { MULTISELECT_ENABLED: unknown };
-        Action: { PICKED: string };
+        Action: { PICKED: string; CANCEL: string };
         DocsView: new (view?: unknown) => { setMode: (mode: unknown) => unknown };
         DocsViewMode: { LIST: unknown };
       };
@@ -61,9 +61,11 @@ function loadPicker(): Promise<void> {
 
 export function DrivePicker({
   onSaved,
+  onRemoved,
   onError,
 }: {
   onSaved: (message: string) => void;
+  onRemoved: () => void;
   onError: (message: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -116,10 +118,9 @@ export function DrivePicker({
           .setDeveloperKey(setup.apiKey!)
           .setAppId(setup.appId!)
           .setCallback((data) => {
-            if (data.action !== pickerApi.Action.PICKED) {
-              resolve();
-              return;
-            }
+            // It also reports "loaded" as it opens, which isn't an ending.
+            if (data.action === pickerApi.Action.CANCEL) resolve();
+            if (data.action !== pickerApi.Action.PICKED) return;
             const fileIds = (data.docs ?? []).map((doc) => doc.id).filter((id): id is string => Boolean(id));
             void fetch("/api/drive/files", {
               method: "POST",
@@ -156,6 +157,7 @@ export function DrivePicker({
       onError("Couldn't remove that file. Please try again.");
       return;
     }
+    onRemoved();
     await loadFiles();
   };
 

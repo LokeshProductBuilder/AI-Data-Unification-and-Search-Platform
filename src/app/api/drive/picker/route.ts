@@ -12,6 +12,7 @@ export async function GET() {
     const userId = await requireUserId();
     const account = await prisma.connectedAccount.findFirst({
       where: { userId, provider: "DRIVE" },
+      orderBy: { createdAt: "desc" },
     });
     if (!account) {
       return NextResponse.json({ error: "Connect Google Drive first." }, { status: 400 });

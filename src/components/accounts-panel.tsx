@@ -22,17 +22,29 @@ export function AccountsPanel({
   setAccounts,
   refresh,
   onError,
+  onNotice,
 }: {
   accounts: AccountSummary[];
   setAccounts: Dispatch<SetStateAction<AccountSummary[]>>;
   refresh: () => Promise<void>;
   onError: (message: string) => void;
+  onNotice: (message: string) => void;
 }) {
   const [resyncing, setResyncing] = useState(false);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
   const [asking, setAsking] = useState<AccountSummary | null>(null);
   const [expanded, setExpanded] = useState(false);
   const confirmDialog = useRef<HTMLDialogElement | null>(null);
+
+  // Gmail and Drive on one Google account share a single permission at Google.
+  const sharesGoogle = (account: AccountSummary) =>
+    accounts.some(
+      (a) =>
+        a.id !== account.id &&
+        a.provider !== "OUTLOOK" &&
+        account.provider !== "OUTLOOK" &&
+        a.accountEmail === account.accountEmail,
+    );
 
   const disconnect = async (account: AccountSummary) => {
     setDisconnectingId(account.id);
@@ -42,7 +54,7 @@ export function AccountsPanel({
       });
       if (!res.ok) throw new Error("Disconnect failed");
       const { accessEnded } = (await res.json()) as { accessEnded: boolean };
-      if ((account.provider === "GMAIL" || account.provider === "DRIVE") && !accessEnded) {
+      if (account.provider !== "OUTLOOK" && !accessEnded && !sharesGoogle(account)) {
         onError(
           "Unify deleted its copy, but Google didn't confirm that its access ended. You can remove Unify at myaccount.google.com/connections.",
         );
@@ -136,7 +148,11 @@ export function AccountsPanel({
         )}
         {accounts.some((a) => a.provider === "DRIVE") && (
           <DrivePicker
-            onSaved={() => void refresh()}
+            onSaved={(message) => {
+              onNotice(message);
+              void refresh();
+            }}
+            onRemoved={() => void refresh()}
             onError={onError}
           />
         )}
@@ -176,10 +192,12 @@ export function AccountsPanel({
               {asking && asking.emailCount > 0
                 ? ` (${asking.emailCount.toLocaleString()} email${asking.emailCount === 1 ? "" : "s"})`
                 : ""}
-              {asking?.provider === "GMAIL" ? " and end its access to your Gmail" : ""}. The
+              {asking?.provider === "GMAIL" && !sharesGoogle(asking) ? " and end its access to your Gmail" : ""}. The
               emails in the mailbox itself aren&apos;t touched.
             </>
           )}
+          {asking && sharesGoogle(asking) &&
+            " Google will keep listing Unify until you disconnect both Gmail and Drive."}
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={() => confirmDialog.current?.close()} className="btn btn-plain">

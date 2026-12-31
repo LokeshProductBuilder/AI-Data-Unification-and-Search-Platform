@@ -8,14 +8,15 @@ const seal = (text: string) => PREFIX + encrypt(text);
 const open = (text: string) =>
   text.startsWith(PREFIX) ? decrypt(text.slice(PREFIX.length)) : text;
 
-export function openDriveFile<T extends { name: string; snippet: string | null; bodyText: string | null }>(
-  file: T,
-): T {
+/** Decrypt a file's name, and its text if that was loaded too. */
+export function openDriveFile<
+  T extends { name: string; snippet?: string | null; bodyText?: string | null },
+>(file: T): T {
   return {
     ...file,
     name: open(file.name),
-    snippet: file.snippet ? open(file.snippet) : null,
-    bodyText: file.bodyText ? open(file.bodyText) : null,
+    ...(file.snippet ? { snippet: open(file.snippet) } : {}),
+    ...(file.bodyText ? { bodyText: open(file.bodyText) } : {}),
   };
 }
 

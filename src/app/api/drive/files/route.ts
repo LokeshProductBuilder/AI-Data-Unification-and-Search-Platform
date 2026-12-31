@@ -14,12 +14,12 @@ export async function GET() {
     const files = await prisma.driveFile.findMany({
       where: { userId },
       orderBy: { modifiedAt: "desc" },
-      select: { id: true, name: true, snippet: true, bodyText: true, modifiedAt: true },
+      select: { id: true, name: true, modifiedAt: true },
     });
     return NextResponse.json({
       files: files.map((file) => {
-        const open = openDriveFile(file);
-        return { id: open.id, name: open.name, modifiedAt: open.modifiedAt.toISOString() };
+        const { id, name } = openDriveFile(file);
+        return { id, name, modifiedAt: file.modifiedAt.toISOString() };
       }),
     });
   } catch (e) {
@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
 
     const account = await prisma.connectedAccount.findFirst({
       where: { userId, provider: "DRIVE" },
+      orderBy: { createdAt: "desc" },
     });
     if (!account) {
       return NextResponse.json({ error: "Connect Google Drive first." }, { status: 400 });

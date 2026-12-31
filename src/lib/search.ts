@@ -16,40 +16,6 @@ export interface RetrievedEmail {
   similarity: number;
 }
 
-/**
- * Embed the query and run a pgvector cosine-similarity search over the user's
- * emails, returning the top `limit` matches (default 20).
- */
-export async function semanticSearch(
-  userId: string,
-  query: string,
-  limit = 20,
-): Promise<RetrievedEmail[]> {
-  const vector = await embedText(query);
-  const literal = toVectorLiteral(vector);
-
-  // <=> is cosine distance; similarity = 1 - distance.
-  const rows = await prisma.$queryRaw<RetrievedEmail[]>`
-    SELECT
-      id,
-      provider,
-      "fromName",
-      "fromEmail",
-      subject,
-      snippet,
-      "bodyText",
-      "receivedAt",
-      1 - (embedding <=> ${literal}::vector) AS similarity
-    FROM "Email"
-    WHERE "userId" = ${userId}
-      AND embedding IS NOT NULL
-    ORDER BY embedding <=> ${literal}::vector
-    LIMIT ${limit}
-  `;
-
-  return rows.map(openEmail);
-}
-
 interface RetrievedFile {
   id: string;
   name: string;
@@ -60,9 +26,10 @@ interface RetrievedFile {
 }
 
 /**
- * Search emails and picked Drive files together, and keep the closest matches.
+ * Embed the query, find the closest emails and picked Drive files by pgvector
+ * cosine distance (<=>), and return the best `limit` of both.
  */
-export async function semanticSearchSources(
+export async function semanticSearch(
   userId: string,
   query: string,
   limit = 20,

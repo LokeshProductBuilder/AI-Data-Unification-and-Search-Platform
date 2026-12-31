@@ -26,10 +26,11 @@ export async function DELETE(
       select: {
         id: true,
         userId: true,
+        accountEmail: true,
         provider: true,
         accessToken: true,
         refreshToken: true,
-        _count: { select: { emails: true, files: true } },
+        _count: { select: { emails: true } },
       },
     });
 

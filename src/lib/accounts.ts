@@ -66,25 +66,28 @@ export async function saveConnectedAccount(
  * no way for an app to do this, so there the person has to remove it themselves.
  */
 export async function endProviderAccess(
-  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken"> & {
-    userId?: string;
-  },
+  account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken"> &
+    Partial<Pick<ConnectedAccount, "userId" | "accountEmail">>,
 ): Promise<boolean> {
   if (account.provider !== "GMAIL" && account.provider !== "DRIVE") return false;
-  // Revoking ends every Google permission for this app, including the other
-  // Google connection. Keep access while Gmail or Drive is still connected.
-  if (account.userId) {
-    const stillConnected = await prisma.connectedAccount.count({
-      where: { userId: account.userId, provider: { in: ["GMAIL", "DRIVE"] } },
+  // Revoking ends everything that Google account granted, so it would also break
+  // Gmail or Drive if the other one is still connected with the same address.
+  if (account.userId && account.accountEmail) {
+    const shared = await prisma.connectedAccount.count({
+      where: {
+        userId: account.userId,
+        accountEmail: account.accountEmail,
+        provider: { in: ["GMAIL", "DRIVE"] },
+      },
     });
-    if (stillConnected > 0) return true;
+    if (shared > 0) return false;
   }
   try {
     await gmailRevoke(decrypt(account.refreshToken ?? account.accessToken));
     return true;
   } catch (e) {
     // Not the error itself: Google's includes the request, which has the token.
-    console.error("Could not end Gmail access:", (e as { status?: number }).status);
+    console.error("Could not end Google access:", (e as { status?: number }).status);
     return false;
   }
 }

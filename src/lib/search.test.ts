@@ -45,22 +45,23 @@ describe("semanticSearch", () => {
     expect(rows[0].similarity).toBeCloseTo(0.87);
   });
 
-  it("ranks picked Drive files together with emails", async () => {
-    const file = {
+  it("ranks files together with emails, joining the parts of a file in order", async () => {
+    const part = {
       id: "df_1",
-      name: "Launch checklist",
-      snippet: null,
-      bodyText: "Rollback plan",
+      provider: "UPLOAD" as const,
+      name: "Lease.pdf",
       modifiedAt: new Date("2026-06-04T10:00:00.000Z"),
-      similarity: 0.95,
     };
-    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([]).mockResolvedValueOnce([file]);
+    const file = { ...part, position: 6, text: "No pets.", similarity: 0.95 };
+    const intro = { ...part, position: 0, text: "Lease of flat 2.", similarity: 0.5 };
+    queryRaw.mockResolvedValueOnce([sampleRow]).mockResolvedValueOnce([]).mockResolvedValueOnce([file, intro]);
     const rows = await semanticSearch("user_123", "rollback");
     expect(rows.map((r) => [r.provider, r.subject])).toEqual([
-      ["DRIVE", "Launch checklist"],
+      ["UPLOAD", "Lease.pdf"],
       ["GMAIL", "Payment failed"],
     ]);
-    // Both queries must be limited to this person.
+    expect(rows[0].bodyText).toBe("Lease of flat 2.\n[…]\nNo pets.");
+    // Every query must be limited to this person.
     for (const call of queryRaw.mock.calls) expect(call.slice(1)).toContain("user_123");
   });
 

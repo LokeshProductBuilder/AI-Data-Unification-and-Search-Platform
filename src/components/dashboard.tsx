@@ -76,7 +76,13 @@ export function Dashboard({
     return (
       <>
         {banner}
-        <ConnectFirst />
+        <ConnectFirst
+          onUploaded={async ({ saved, notice, error }) => {
+            if (error) setNotice({ tone: "error", message: [notice, error].filter(Boolean).join(" ") });
+            else if (notice) setNotice({ tone: "success", message: notice });
+            if (saved > 0) await refreshAccounts();
+          }}
+        />
       </>
     );
   }
@@ -84,7 +90,8 @@ export function Dashboard({
   return (
     <>
       <SearchBar
-        suggest={accounts.some((a) => a.emailCount > 0 || a.fileCount > 0)}
+        mail={accounts.some((a) => a.emailCount > 0 && a.provider !== "CALENDAR")}
+        files={accounts.some((a) => a.fileCount > 0)}
         calendar={accounts.some((a) => a.provider === "CALENDAR" && a.emailCount > 0)}
       />
       {banner}

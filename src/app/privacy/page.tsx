@@ -60,9 +60,10 @@ export default function PrivacyPage() {
             ones when you check for new mail. It doesn&apos;t save attachments.
           </p>
           <p>
-            If you connect Google Drive, Unify saves only the files you pick, up to 30.
-            It can read Docs, Sheets, Slides, PDFs and text files. It cannot see the
-            rest of your Drive.
+            It saves the text of files you upload, not the original file. From Google
+            Drive it does the same for the files you pick, and it cannot see the rest of
+            your Drive. You can have up to 30 files, and about the first 70 pages of each
+            are saved.
           </p>
           <p>
             If you connect Google Calendar, it saves up to 500 events from your main
@@ -72,7 +73,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             The sender, recipients, subject and text are encrypted before they are
-            saved (AES-256-GCM). So are Drive file names and file text, and the keys
+            saved (AES-256-GCM). So are file names and file text, and the keys
             that let Unify read your mailbox or the files you picked.
           </p>
           <p>
@@ -95,7 +96,7 @@ export default function PrivacyPage() {
         <Section title="Who else handles it">
           <p>
             <strong className="text-fg">OpenAI</strong> receives the subject and text of
-            each saved email, the name and text of each picked Drive file, your calendar events, and your questions, to make them searchable. It
+            each saved email, the name and text of each file, your calendar events, and your questions, to make them searchable. It
             doesn&apos;t train on this by default and may keep it for up to 30 days (
             <Out href="https://platform.openai.com/docs/guides/your-data">
               OpenAI&apos;s policy
@@ -131,12 +132,16 @@ export default function PrivacyPage() {
           </p>
           <p>
             He can see who signed up, when they last signed in, the city and country of
-            that sign-in, whether they connected Gmail, Outlook, Google Drive or Google Calendar, and how many questions
+            that sign-in, whether they connected Gmail, Outlook, Google Drive or Google Calendar, how many files
+            they uploaded, and how many questions
             they asked. That page doesn&apos;t show the questions or the emails.
           </p>
         </Section>
 
         <Section title="How to delete it">
+          <p>
+            <strong className="text-fg">One file:</strong> press Remove next to it.
+          </p>
           <p>
             <strong className="text-fg">One mailbox:</strong> press Disconnect next to it.
             Unify deletes its copy of those emails, events or picked files, and tells Google to

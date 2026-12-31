@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { openEmail } from "@/lib/email-crypto";
-import { openDriveFile } from "@/lib/drive-store";
+import { openFile } from "@/lib/file-store";
+import { FILE_SOURCE } from "@/lib/search";
 import { requireUserId } from "@/lib/user";
 import type { EmailDetailItem } from "@/types";
 
@@ -37,14 +38,14 @@ export async function GET(
     if (!email) {
       const file = await prisma.driveFile.findFirst({
         where: { id, userId },
-        select: { id: true, name: true, snippet: true, bodyText: true, modifiedAt: true },
+        select: { id: true, name: true, snippet: true, bodyText: true, modifiedAt: true, account: { select: { provider: true } } },
       });
       if (!file) return NextResponse.json({ error: "Not found" }, { status: 404 });
-      const open = openDriveFile(file);
+      const open = openFile(file);
       const detail: EmailDetailItem = {
         id: open.id,
-        provider: "DRIVE",
-        fromName: "Google Drive",
+        provider: file.account.provider,
+        fromName: FILE_SOURCE[file.account.provider] ?? "File",
         fromEmail: null,
         toEmails: [],
         subject: open.name,

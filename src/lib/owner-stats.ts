@@ -5,7 +5,7 @@ import { placeLabel } from "@/lib/visits";
 const DAY_MS = 24 * 60 * 60_000;
 
 export interface MailboxStat {
-  provider: "GMAIL" | "OUTLOOK" | "DRIVE" | "CALENDAR";
+  provider: "GMAIL" | "OUTLOOK" | "DRIVE" | "CALENDAR" | "UPLOAD";
   accountEmail: string;
   syncStatus: string;
   emailCount: number;
@@ -42,6 +42,7 @@ export interface OwnerStats {
   outlook: number;
   drive: number;
   calendar: number;
+  uploads: number;
   questionsToday: number;
   signInsAvailable: boolean;
   peopleList: PersonStat[];
@@ -153,6 +154,7 @@ export async function loadOwnerStats(now = new Date()): Promise<OwnerStats> {
     outlook: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "OUTLOOK")).length,
     drive: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "DRIVE")).length,
     calendar: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "CALENDAR")).length,
+    uploads: users.filter((user) => user.connectedAccounts.some((a) => a.provider === "UPLOAD")).length,
     questionsToday: peopleList.reduce((sum, person) => sum + person.questionsToday, 0),
     signInsAvailable,
     peopleList,

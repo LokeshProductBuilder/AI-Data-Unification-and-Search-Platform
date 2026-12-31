@@ -8,7 +8,7 @@ export async function POST() {
   try {
     const userId = await requireUserId();
     const accounts = await prisma.connectedAccount.findMany({
-      where: { userId, provider: { not: "DRIVE" } },
+      where: { userId, provider: { notIn: ["DRIVE", "UPLOAD"] } },
       select: { id: true, provider: true },
     });
 

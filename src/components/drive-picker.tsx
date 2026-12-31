@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface PickerDoc {
   id?: string;
@@ -61,35 +61,12 @@ function loadPicker(): Promise<void> {
 
 export function DrivePicker({
   onSaved,
-  onRemoved,
   onError,
 }: {
   onSaved: (message: string) => void;
-  onRemoved: () => void;
   onError: (message: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [files, setFiles] = useState<{ id: string; name: string }[]>([]);
-
-  const loadFiles = async () => {
-    const res = await fetch("/api/drive/files");
-    if (!res.ok) return;
-    const data = (await res.json()) as { files: { id: string; name: string }[] };
-    setFiles(data.files);
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch("/api/drive/files")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { files: { id: string; name: string }[] } | null) => {
-        if (!cancelled && data) setFiles(data.files);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const choose = async () => {
     setBusy(true);
     try {
@@ -130,11 +107,10 @@ export function DrivePicker({
               .then(async (saved) => {
                 const result = (await saved.json()) as { saved?: number; skipped?: number; error?: string };
                 if (!saved.ok) throw new Error(result.error ?? "save");
-                await loadFiles();
                 const count = result.saved ?? 0;
                 onSaved(
                   count === 0
-                    ? "Those files had no text Unify can read. Try a Doc, PDF, or text file."
+                    ? "Those files had no text Unify can read. Try a Doc, PDF, Word or text file."
                     : `Saved ${count} file${count === 1 ? "" : "s"}. You can ask about them now.`,
                 );
                 resolve();
@@ -151,38 +127,9 @@ export function DrivePicker({
     }
   };
 
-  const remove = async (id: string) => {
-    const res = await fetch(`/api/drive/files/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      onError("Couldn't remove that file. Please try again.");
-      return;
-    }
-    onRemoved();
-    await loadFiles();
-  };
-
   return (
-    <div className="mt-4 border-t border-border-subtle pt-4">
-      <button onClick={() => void choose()} disabled={busy} className="btn btn-plain w-full">
-        {busy ? "Opening Drive…" : "Choose Drive files"}
-      </button>
-      {files.length > 0 && (
-        <ul className="mt-3 space-y-2 text-sm">
-          {files.map((file) => (
-            <li key={file.id} className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate" title={file.name}>
-                {file.name}
-              </span>
-              <button
-                onClick={() => void remove(file.id)}
-                className="rounded px-1 text-fg-muted underline-offset-2 hover:text-danger hover:underline"
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <button onClick={() => void choose()} disabled={busy} className="btn btn-plain w-full">
+      {busy ? "Opening Drive…" : "Choose Drive files"}
+    </button>
   );
 }

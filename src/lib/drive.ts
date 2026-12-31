@@ -1,8 +1,9 @@
 import { google } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
-import { extractText, getDocumentProxy } from "unpdf";
 import { serverEnv, redirectUri } from "@/lib/env";
+import { DOCX, readFileText } from "@/lib/read-file";
 import { safeText } from "@/lib/text";
+import type { SavedFile } from "@/lib/file-store";
 import type { OAuthTokens } from "@/types";
 
 /** Per-file access. Unify can read only files the person picks. */
@@ -12,10 +13,8 @@ export const DRIVE_SCOPES = [
   "email",
 ];
 
-export const MAX_DRIVE_FILES = 30;
 export const MAX_DRIVE_PICK = 10;
 const MAX_DOWNLOAD_BYTES = 2_000_000;
-const MAX_BODY_CHARS = 20_000;
 
 const EXPORT: Record<string, string> = {
   "application/vnd.google-apps.document": "text/plain",
@@ -70,32 +69,17 @@ export function isDriveFileId(id: string): boolean {
   return /^[A-Za-z0-9_-]{10,128}$/.test(id);
 }
 
-export interface PickedFile {
-  externalId: string;
-  name: string;
-  mimeType: string;
-  snippet: string | null;
-  bodyText: string | null;
-  modifiedAt: Date;
-}
-
 function driveClient(accessToken: string) {
   const client = driveOAuthClient();
   client.setCredentials({ access_token: accessToken });
   return google.drive({ version: "v3", auth: client });
 }
 
-async function pdfText(bytes: Uint8Array): Promise<string> {
-  const pdf = await getDocumentProxy(bytes);
-  const extracted = await extractText(pdf, { mergePages: true });
-  return extracted.text;
-}
-
 /** Read one picked file. Returns null when the file type has no text Unify can use. */
 export async function readPickedFile(
   accessToken: string,
   fileId: string,
-): Promise<PickedFile | null> {
+): Promise<SavedFile | null> {
   const drive = driveClient(accessToken);
   const meta = await drive.files.get({
     fileId,
@@ -121,22 +105,22 @@ export async function readPickedFile(
       { responseType: "text" },
     );
     body = String(downloaded.data ?? "");
-  } else if (mimeType === "application/pdf") {
+  } else if (mimeType === "application/pdf" || mimeType === DOCX) {
     const downloaded = await drive.files.get(
       { fileId, alt: "media", supportsAllDrives: true },
       { responseType: "arraybuffer" },
     );
-    body = await pdfText(new Uint8Array(downloaded.data as ArrayBuffer));
+    body = await readFileText(mimeType, new Uint8Array(downloaded.data as ArrayBuffer));
   } else {
     return null;
   }
 
-  const bodyText = safeText(body, MAX_BODY_CHARS) || null;
+  const bodyText = body.trim();
+  if (!bodyText) return null;
   return {
     externalId: meta.data.id ?? fileId,
     name: safeText(name, 300),
     mimeType,
-    snippet: bodyText ? safeText(bodyText, 240) : null,
     bodyText,
     modifiedAt: meta.data.modifiedTime ? new Date(meta.data.modifiedTime) : new Date(),
   };

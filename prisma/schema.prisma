@@ -17,6 +17,7 @@ enum Provider {
   OUTLOOK
   DRIVE
   CALENDAR
+  UPLOAD
 }
 
 enum SyncStatus {
@@ -99,7 +100,7 @@ model ConnectedAccount {
   @@index([userId])
 }
 
-/// A Google Drive file the person picked. Unify can read only files they choose.
+/// A file the person uploaded or picked from Google Drive.
 model DriveFile {
   id        String   @id @default(cuid())
   userId    String
@@ -107,7 +108,7 @@ model DriveFile {
   accountId String
   account   ConnectedAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
-  // Google Drive file id.
+  // Google Drive file id, or a fingerprint of an uploaded file.
   externalId String
 
   name      String  @db.Text
@@ -116,13 +117,28 @@ model DriveFile {
   bodyText  String? @db.Text
   modifiedAt DateTime
 
-  // pgvector embedding of the file name + text.
+  chunks FileChunk[]
+
+  // Only on files saved before FileChunk, which search still reads this way.
   embedding Unsupported("vector(1536)")?
 
   createdAt DateTime @default(now())
 
   @@unique([accountId, externalId])
   @@index([userId, modifiedAt])
+}
+
+/// A piece of a file, small enough to find and show to Claude by itself.
+model FileChunk {
+  id       String    @id @default(cuid())
+  fileId   String
+  file     DriveFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  position Int
+  text     String    @db.Text
+
+  embedding Unsupported("vector(1536)")
+
+  @@index([fileId])
 }
 
 model Email {

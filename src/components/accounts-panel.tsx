@@ -19,9 +19,9 @@ function statusText({ provider, syncStatus, emailCount, fileCount }: AccountSumm
 }
 
 const SOURCES = [
-  { provider: "GMAIL", href: "/api/connect/gmail", name: "Gmail" },
+  { provider: "GMAIL", href: "/connect/gmail", name: "Gmail" },
   { provider: "DRIVE", href: "/api/connect/drive", name: "Google Drive" },
-  { provider: "CALENDAR", href: "/api/connect/calendar", name: "Google Calendar" },
+  { provider: "CALENDAR", href: "/connect/calendar", name: "Google Calendar" },
   { provider: "OUTLOOK", href: "/api/connect/outlook", name: "Outlook" },
 ] as const;
 

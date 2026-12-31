@@ -22,6 +22,8 @@ function when(iso: string | null): string {
   });
 }
 
+const PROBLEM_LABEL = { GMAIL: "Gmail", OUTLOOK: "Outlook", DRIVE: "Drive", CALENDAR: "Calendar" };
+
 function mailboxLine(mailbox: MailboxStat | undefined, label: string): string {
   if (!mailbox) return `${label}: not connected`;
   const status =
@@ -33,7 +35,8 @@ function mailboxLine(mailbox: MailboxStat | undefined, label: string): string {
   if (mailbox.provider === "DRIVE") {
     return `${label}: ${mailbox.accountEmail}, ${mailbox.fileCount} files, ${status}`;
   }
-  return `${label}: ${mailbox.accountEmail}, ${mailbox.emailCount} emails, ${status}`;
+  const unit = mailbox.provider === "CALENDAR" ? "events" : "emails";
+  return `${label}: ${mailbox.accountEmail}, ${mailbox.emailCount} ${unit}, ${status}`;
 }
 
 export default async function StatsPage() {
@@ -49,6 +52,7 @@ export default async function StatsPage() {
     ["Gmail connected", stats.gmail],
     ["Outlook connected", stats.outlook],
     ["Drive connected", stats.drive],
+    ["Calendar connected", stats.calendar],
     ["Questions today", stats.questionsToday],
   ] as const;
 
@@ -95,6 +99,7 @@ export default async function StatsPage() {
                 const gmail = person.mailboxes.find((m) => m.provider === "GMAIL");
                 const outlook = person.mailboxes.find((m) => m.provider === "OUTLOOK");
                 const drive = person.mailboxes.find((m) => m.provider === "DRIVE");
+                const calendar = person.mailboxes.find((m) => m.provider === "CALENDAR");
                 return (
                   <li key={person.email + person.joinedAt} className="rounded-2xl bg-bg-raised p-5">
                     <p className="text-lg font-bold">{person.name}</p>
@@ -109,11 +114,12 @@ export default async function StatsPage() {
                     <p className="mt-1">{mailboxLine(gmail, "Gmail")}</p>
                     <p>{mailboxLine(outlook, "Outlook")}</p>
                     <p>{mailboxLine(drive, "Drive")}</p>
+                    <p>{mailboxLine(calendar, "Calendar")}</p>
                     {person.mailboxes
                       .filter((m) => m.syncError)
                       .map((m) => (
                         <p key={m.provider} className="mt-1 text-danger">
-                          {m.provider === "GMAIL" ? "Gmail" : m.provider === "DRIVE" ? "Drive" : "Outlook"} problem: {m.syncError}
+                          {PROBLEM_LABEL[m.provider]} problem: {m.syncError}
                         </p>
                       ))}
                     <p className="mt-1 text-fg-muted">

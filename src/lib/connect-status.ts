@@ -16,6 +16,15 @@ const NOTICES = {
     tone: "success",
     message: "Google Drive connected. Choose the files Unify can read.",
   },
+  calendar_connected: {
+    tone: "success",
+    message: "Google Calendar connected. Your events will be ready to ask about in a moment.",
+  },
+  calendar_not_allowed: {
+    tone: "error",
+    message:
+      "Google didn't give Unify access to your calendar. Please add Google Calendar again and tick the calendar box on Google's page.",
+  },
   drive_not_allowed: {
     tone: "error",
     message:
@@ -35,7 +44,7 @@ const NOTICES = {
   },
   outlook_soon: {
     tone: "info",
-    message: "Outlook is coming soon. For now, Unify works with Gmail and Google Drive.",
+    message: "Outlook is coming soon. For now, Unify works with Gmail, Google Drive and Google Calendar.",
   },
   unavailable: {
     tone: "info",

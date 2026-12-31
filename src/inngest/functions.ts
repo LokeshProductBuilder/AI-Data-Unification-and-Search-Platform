@@ -9,6 +9,8 @@ import {
 } from "@/lib/gmail";
 import { outlookFetchRecent } from "@/lib/outlook";
 import { storeEmails } from "@/lib/email-store";
+import { calendarFetchEvents } from "@/lib/calendar";
+import { replaceEvents } from "@/lib/calendar-store";
 
 const MAX_EMAILS = 500;
 
@@ -92,7 +94,7 @@ export const syncMailbox = inngest.createFunction(
       if (!plan) return { accountId, disconnected: true };
 
       let emailsStored = 0;
-      // Outlook has no per-message cost, so it's fetched in one go.
+      // Outlook and Calendar have no per-item cost, so they're fetched in one go.
       const groups = plan.groups ?? [null];
       for (const [i, ids] of groups.entries()) {
         if (i > 0) await step.sleep(`wait-for-gmail-limit-${i}`, "65s");
@@ -102,6 +104,9 @@ export const syncMailbox = inngest.createFunction(
           if (!account) return null;
 
           const { accessToken, refreshToken } = await getValidAccessToken(account);
+          if (account.provider === "CALENDAR") {
+            return replaceEvents(account.userId, account.id, await calendarFetchEvents(accessToken));
+          }
           const emails = ids
             ? await gmailFetchMessages(accessToken, refreshToken, ids)
             : await outlookFetchRecent(

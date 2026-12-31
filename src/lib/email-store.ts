@@ -82,6 +82,8 @@ export async function storeEmails(
               labels: email.labels,
             },
             update: {
+              // An email's date never changes, but a calendar event can move.
+              receivedAt: email.receivedAt,
               subject: email.subject,
               snippet: email.snippet,
               bodyText: email.bodyText,

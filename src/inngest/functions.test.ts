@@ -8,6 +8,8 @@ const gmailListRecent = vi.fn();
 const gmailFetchMessages = vi.fn();
 const outlookFetchRecent = vi.fn();
 const storeEmails = vi.fn();
+const calendarFetchEvents = vi.fn();
+const replaceEvents = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: { connectedAccount: { findUnique, updateMany }, email: { findMany } },
@@ -22,6 +24,8 @@ vi.mock("@/lib/gmail", () => ({
 }));
 vi.mock("@/lib/outlook", () => ({ outlookFetchRecent }));
 vi.mock("@/lib/email-store", () => ({ storeEmails }));
+vi.mock("@/lib/calendar", () => ({ calendarFetchEvents }));
+vi.mock("@/lib/calendar-store", () => ({ replaceEvents }));
 vi.mock("@/inngest/client", () => ({
   inngest: { createFunction: (_c: unknown, _t: unknown, handler: unknown) => handler },
 }));
@@ -79,6 +83,16 @@ describe("syncMailbox", () => {
       syncStatus: "FAILED",
       syncError: "Google said no",
     });
+  });
+
+  it("replaces the saved events of a calendar", async () => {
+    findUnique.mockResolvedValue({ ...account, provider: "CALENDAR" });
+    calendarFetchEvents.mockResolvedValue(["event"]);
+    replaceEvents.mockResolvedValue(1);
+    expect(await run()).toMatchObject({ emailsStored: 1 });
+    expect(replaceEvents).toHaveBeenCalledWith("u", "acc", ["event"]);
+    expect(gmailListRecent).not.toHaveBeenCalled();
+    expect(outlookFetchRecent).not.toHaveBeenCalled();
   });
 
   it("fetches Outlook in one go", async () => {

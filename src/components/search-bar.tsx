@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SearchCitation, SearchHistoryItem } from "@/types";
 import { EmailDetail } from "@/components/email-detail";
 import { ProviderBadge } from "@/components/provider-badge";
-import { formatEmailDate, displaySender } from "@/lib/format";
+import { formatEmailDate, formatEventDate, displaySender } from "@/lib/format";
 import { SaveButton, SearchHistory } from "@/components/search-history";
 import { SearchIcon } from "@/components/icons";
 import { parseAnswer, parseAnswerCitations, type AnswerSpan } from "@/lib/citations";
@@ -35,8 +35,10 @@ const SUGGESTIONS = [
   "What have I ordered recently?",
 ];
 
-/** `suggest` offers example questions, once there is email to ask about. */
-export function SearchBar({ suggest }: { suggest: boolean }) {
+const CALENDAR_SUGGESTION = "What's on my calendar this week?";
+
+/** `suggest` offers example questions, once there is something to ask about. */
+export function SearchBar({ suggest, calendar }: { suggest: boolean; calendar: boolean }) {
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState("");
   const [sources, setSources] = useState<SearchCitation[]>([]);
@@ -112,7 +114,10 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
       const res = await fetch("/api/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q }),
+        body: JSON.stringify({
+          query: q,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -261,7 +266,7 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
 
           {suggest && !open && (
             <ul aria-label="Example questions" className="mt-4 flex flex-wrap gap-2">
-              {SUGGESTIONS.map((question) => (
+              {(calendar ? [CALENDAR_SUGGESTION, ...SUGGESTIONS] : SUGGESTIONS).map((question) => (
                 <li key={question}>
                   <button
                     type="button"
@@ -294,7 +299,7 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
                 <p role="alert" className="mt-2 text-lg text-danger">{error}</p>
               ) : streaming && answer === "" ? (
                 <p role="status" className="mt-2 text-lg text-fg-muted">
-                  Looking through your emails…
+                  Looking for the answer…
                 </p>
               ) : (
                 <div
@@ -360,7 +365,7 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
                             </span>
                             <ProviderBadge provider={s.provider} />
                             <span className="hidden w-20 shrink-0 text-right text-sm tabular-nums text-fg-muted sm:block">
-                              {formatEmailDate(s.receivedAt)}
+                              {s.provider === "CALENDAR" ? formatEventDate(s.receivedAt) : formatEmailDate(s.receivedAt)}
                             </span>
                           </button>
                         </li>
@@ -376,7 +381,7 @@ export function SearchBar({ suggest }: { suggest: boolean }) {
                   >
                     {showAll
                       ? "Show fewer"
-                      : `Show all ${sources.length} emails that were checked`}
+                      : `Show all ${sources.length} sources that were checked`}
                   </button>
                 )}
               </div>

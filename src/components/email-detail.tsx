@@ -88,7 +88,10 @@ export function EmailDetail({
                 {email.toEmails.length > 0 && (
                   <p className="text-fg-muted">To {email.toEmails.join(", ")}</p>
                 )}
-                <p className="text-fg-muted">{formatFullDate(email.receivedAt)}</p>
+                {/* An event says when it is in its own text. */}
+                {email.provider !== "CALENDAR" && (
+                  <p className="text-fg-muted">{formatFullDate(email.receivedAt)}</p>
+                )}
               </div>
               <ProviderBadge provider={email.provider} />
             </div>

@@ -12,9 +12,10 @@ function statusText({ provider, syncStatus, emailCount, fileCount }: AccountSumm
     return `${count.toLocaleString()} file${count === 1 ? "" : "s"}`;
   }
   if (syncStatus === "FAILED") return "Couldn't update";
-  const count = `${emailCount.toLocaleString()} email${emailCount === 1 ? "" : "s"}`;
+  const unit = provider === "CALENDAR" ? "event" : "email";
+  const count = `${emailCount.toLocaleString()} ${unit}${emailCount === 1 ? "" : "s"}`;
   if (syncStatus === "COMPLETED") return count;
-  return emailCount > 0 ? `${count} so far…` : "Getting your emails…";
+  return emailCount > 0 ? `${count} so far…` : `Getting your ${unit}s…`;
 }
 
 export function AccountsPanel({
@@ -36,7 +37,7 @@ export function AccountsPanel({
   const [expanded, setExpanded] = useState(false);
   const confirmDialog = useRef<HTMLDialogElement | null>(null);
 
-  // Gmail and Drive on one Google account share a single permission at Google.
+  // Gmail, Drive and Calendar on one Google account share one permission at Google.
   const sharesGoogle = (account: AccountSummary) =>
     accounts.some(
       (a) =>
@@ -83,13 +84,20 @@ export function AccountsPanel({
   };
 
   // Phones fold the panel away so the inbox isn't pushed down, unless something is wrong.
+  const hasMail = accounts.some((a) => a.provider === "GMAIL" || a.provider === "OUTLOOK");
+  const hasCalendar = accounts.some((a) => a.provider === "CALENDAR");
+  const checkLabel = !hasCalendar
+    ? "Check for new mail"
+    : hasMail
+      ? "Check for new mail and events"
+      : "Check for new events";
   const failed = accounts.some((a) => a.syncStatus === "FAILED");
   const shown = expanded || failed;
 
   return (
-    <aside aria-label="Your mailboxes" className="rounded-2xl bg-bg-raised p-4 sm:p-5 lg:order-last">
+    <aside aria-label="Your accounts" className="rounded-2xl bg-bg-raised p-4 sm:p-5 lg:order-last">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold tracking-tight">Your mailboxes</h2>
+        <h2 className="text-lg font-bold tracking-tight">Your accounts</h2>
         {!failed && (
           <button
             onClick={() => setExpanded(!expanded)}
@@ -141,9 +149,9 @@ export function AccountsPanel({
           ))}
         </ul>
 
-        {accounts.some((a) => a.provider !== "DRIVE") && (
+        {(hasMail || hasCalendar) && (
           <button onClick={resync} disabled={resyncing} className="btn btn-plain mt-1 w-full">
-            {resyncing ? "Checking…" : "Check for new mail"}
+            {resyncing ? "Checking…" : checkLabel}
           </button>
         )}
         {accounts.some((a) => a.provider === "DRIVE") && (
@@ -163,6 +171,9 @@ export function AccountsPanel({
           <a href="/api/connect/drive" className="font-medium text-accent hover:underline">
             Add Google Drive
           </a>
+          <a href="/api/connect/calendar" className="font-medium text-accent hover:underline">
+            Add Google Calendar
+          </a>
           <a href="/api/connect/outlook" className="font-medium text-accent hover:underline">
             Add Outlook
           </a>
@@ -175,7 +186,11 @@ export function AccountsPanel({
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-6 text-fg"
       >
         <h2 id="disconnect-title" className="text-xl font-bold tracking-tight">
-          {asking?.provider === "DRIVE" ? "Disconnect Google Drive?" : "Disconnect this mailbox?"}
+          {asking?.provider === "DRIVE"
+            ? "Disconnect Google Drive?"
+            : asking?.provider === "CALENDAR"
+              ? "Disconnect Google Calendar?"
+              : "Disconnect this mailbox?"}
         </h2>
         <p className="mt-2 text-fg-muted">
           {asking?.provider === "DRIVE" ? (
@@ -185,6 +200,11 @@ export function AccountsPanel({
                 ? ` (${asking.fileCount.toLocaleString()} file${asking.fileCount === 1 ? "" : "s"})`
                 : ""}
               . The files in Google Drive aren&apos;t touched.
+            </>
+          ) : asking?.provider === "CALENDAR" ? (
+            <>
+              Unify will delete its copy of your events. Your calendar itself isn&apos;t
+              touched.
             </>
           ) : (
             <>
@@ -197,7 +217,7 @@ export function AccountsPanel({
             </>
           )}
           {asking && sharesGoogle(asking) &&
-            " Google will keep listing Unify until you disconnect both Gmail and Drive."}
+            " Google will keep listing Unify until you disconnect everything that uses this Google account."}
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={() => confirmDialog.current?.close()} className="btn btn-plain">

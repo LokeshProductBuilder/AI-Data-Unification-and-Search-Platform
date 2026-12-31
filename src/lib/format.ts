@@ -17,6 +17,16 @@ export function formatEmailDate(iso: string): string {
   });
 }
 
+/** The day of a calendar event. All-day events have no real time to show. */
+export function formatEventDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
+  });
+}
+
 /** Full timestamp for tooltips. */
 export function formatFullDate(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {

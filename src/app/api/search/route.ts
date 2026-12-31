@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireUserId } from "@/lib/user";
 import { semanticSearch } from "@/lib/search";
+import { asksAboutSchedule, eventsAround } from "@/lib/calendar-store";
 import { anthropic, CLAUDE_MODEL } from "@/lib/anthropic";
 import { limitMessage, takeSearchSlot } from "@/lib/rate-limit";
 import { MAX_QUERY_LENGTH, parseQuery, recordSearch } from "@/lib/search-history";
@@ -15,13 +16,15 @@ export const maxDuration = 60;
 const MAX_TOKENS = 4096;
 
 const SYSTEM_PROMPT = `You are Unify, an assistant that answers questions about the user's own email.
-You are given the most relevant emails from their Gmail and Outlook accounts, and the Google Drive files they picked.
+You are given the most relevant emails from their Gmail and Outlook accounts, the Google Drive files they picked, and events from their Google Calendar.
 
 Rules:
 - Answer the question directly and concisely using ONLY the provided emails.
 - Cite the emails you use inline with bracketed numbers like [1], [3] that match the email indices.
 - When relevant, mention the sender and date in prose.
-- If the provided emails and files do not contain the answer, say so plainly. Do not invent details.
+- If the provided emails, files and events do not contain the answer, say so plainly. Do not invent details.
+- Use the current date you are given to work out words like today, tomorrow and this week.
+- You only see events from about a week ago to a month ahead, plus close matches. If a question reaches further, say the calendar part may be incomplete.
 - Be specific. Synthesize across multiple emails when useful.
 - Format simply: short paragraphs, "-" bullet lists and **bold** only. No headings, tables or links.`;
 
@@ -40,6 +43,15 @@ function buildContext(
           `Text: ${body}`,
         ].join("\n");
       }
+      if (e.provider === "CALENDAR") {
+        // The text says when it is in the person's own time zone. A UTC date here
+        // would put evening events on the wrong day.
+        return [
+          `[${i + 1}] (CALENDAR)`,
+          `Event: ${e.subject ?? "(untitled event)"}`,
+          safeText(e.bodyText ?? e.snippet ?? "", 500),
+        ].join("\n");
+      }
       const from = e.fromName
         ? `${e.fromName} <${e.fromEmail ?? ""}>`
         : e.fromEmail ?? "unknown";
@@ -54,6 +66,17 @@ function buildContext(
     .join("\n\n---\n\n");
 }
 
+/** The person's date and time, so that "tomorrow" means their tomorrow. */
+function currentTime(timeZone: unknown, now = new Date()): string {
+  const words = (zone: string) =>
+    `${new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeStyle: "short", timeZone: zone }).format(now)} (${zone})`;
+  try {
+    return words(typeof timeZone === "string" && timeZone ? timeZone : "UTC");
+  } catch {
+    return words("UTC"); // Not a real time zone.
+  }
+}
+
 export async function POST(req: NextRequest) {
   let userId: string;
   try {
@@ -62,7 +85,10 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Please sign in again." }, { status: 401 });
   }
 
-  const body = (await req.json().catch(() => null)) as { query?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as {
+    query?: unknown;
+    timeZone?: unknown;
+  } | null;
   const query = parseQuery(body?.query);
   if (!query) {
     return Response.json(
@@ -79,12 +105,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const [results] = await Promise.all([
+  const [matches, nearby] = await Promise.all([
     semanticSearch(userId, query, 20),
+    asksAboutSchedule(query) ? eventsAround(userId) : [],
     recordSearch(userId, query).catch((e) => {
       console.error("Could not record the search:", e);
     }),
   ]);
+
+  const found = new Set(matches.map((match) => match.id));
+  const results = [...matches, ...nearby.filter((event) => !found.has(event.id))];
 
   const citations: SearchCitation[] = results.map((e) => ({
     id: e.id,
@@ -113,7 +143,7 @@ export async function POST(req: NextRequest) {
       if (results.length === 0) {
         send({
           type: "delta",
-          text: "I couldn't find any emails or files related to that. Try connecting an account, picking a Drive file, or syncing first.",
+          text: "I couldn't find any emails or files related to that. Try connecting an account, picking a Drive file, or checking for new mail first.",
         });
         send({ type: "done" });
         controller.close();
@@ -130,7 +160,7 @@ export async function POST(req: NextRequest) {
             messages: [
               {
                 role: "user",
-                content: `Question: ${query}\n\nRetrieved sources:\n\n${buildContext(results)}`,
+                content: `Now: ${currentTime(body?.timeZone)}\n\nQuestion: ${query}\n\nRetrieved sources:\n\n${buildContext(results)}`,
               },
             ],
           },

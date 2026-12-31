@@ -28,7 +28,7 @@ export async function getValidAccessToken(
     return { accessToken: decrypt(account.accessToken), refreshToken };
   }
 
-  if (account.provider === "GMAIL" || account.provider === "DRIVE") {
+  if (account.provider !== "OUTLOOK") {
     const refreshed = await gmailRefresh(refreshToken);
     await prisma.connectedAccount.update({
       where: { id: account.id },

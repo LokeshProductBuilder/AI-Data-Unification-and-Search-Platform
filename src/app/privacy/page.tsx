@@ -65,6 +65,12 @@ export default function PrivacyPage() {
             rest of your Drive.
           </p>
           <p>
+            If you connect Google Calendar, it saves up to 500 events from your main
+            calendar, from about three months back to six months ahead: the title, time,
+            place, guests and notes. They are encrypted like your emails. It can&apos;t
+            add, change or delete events.
+          </p>
+          <p>
             The sender, recipients, subject and text are encrypted before they are
             saved (AES-256-GCM). So are Drive file names and file text, and the keys
             that let Unify read your mailbox or the files you picked.
@@ -89,7 +95,7 @@ export default function PrivacyPage() {
         <Section title="Who else handles it">
           <p>
             <strong className="text-fg">OpenAI</strong> receives the subject and text of
-            each saved email, the name and text of each picked Drive file, and your questions, to make them searchable. It
+            each saved email, the name and text of each picked Drive file, your calendar events, and your questions, to make them searchable. It
             doesn&apos;t train on this by default and may keep it for up to 30 days (
             <Out href="https://platform.openai.com/docs/guides/your-data">
               OpenAI&apos;s policy
@@ -98,7 +104,8 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong className="text-fg">Anthropic</strong> receives your question and up
-            to 20 matching emails and files, so Claude can write the answer. It doesn&apos;t train
+            to 20 matching emails, files and events, so Claude can write the answer. For questions about
+            your schedule, that also includes events from the past week and next month. It doesn&apos;t train
             on this by default (
             <Out href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training">
               Anthropic&apos;s policy
@@ -124,7 +131,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             He can see who signed up, when they last signed in, the city and country of
-            that sign-in, whether they connected Gmail, Outlook or Google Drive, and how many questions
+            that sign-in, whether they connected Gmail, Outlook, Google Drive or Google Calendar, and how many questions
             they asked. That page doesn&apos;t show the questions or the emails.
           </p>
         </Section>
@@ -132,9 +139,9 @@ export default function PrivacyPage() {
         <Section title="How to delete it">
           <p>
             <strong className="text-fg">One mailbox:</strong> press Disconnect next to it.
-            Unify deletes its copy of those emails or picked files, and tells Google to
-            end its access. If Gmail and Drive use the same Google account, that happens
-            when you disconnect the second one.
+            Unify deletes its copy of those emails, events or picked files, and tells Google to
+            end its access. If Gmail, Drive and Calendar use the same Google account, that
+            happens when you disconnect the last one.
           </p>
           <p>
             <strong className="text-fg">Everything:</strong> press Delete my account at the

@@ -3,11 +3,11 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountSummary } from "@/app/api/accounts/route";
 import { ProviderBadge } from "@/components/provider-badge";
-import { DrivePicker } from "@/components/drive-picker";
+import { FilesSection } from "@/components/files-section";
 import { formatFullDate } from "@/lib/format";
 
 function statusText({ provider, syncStatus, emailCount, fileCount }: AccountSummary): string {
-  if (provider === "DRIVE") {
+  if (provider === "DRIVE" || provider === "UPLOAD") {
     const count = fileCount ?? 0;
     return `${count.toLocaleString()} file${count === 1 ? "" : "s"}`;
   }
@@ -17,6 +17,9 @@ function statusText({ provider, syncStatus, emailCount, fileCount }: AccountSumm
   if (syncStatus === "COMPLETED") return count;
   return emailCount > 0 ? `${count} so far…` : `Getting your ${unit}s…`;
 }
+
+const usesGoogle = ({ provider }: AccountSummary) =>
+  provider === "GMAIL" || provider === "DRIVE" || provider === "CALENDAR";
 
 export function AccountsPanel({
   accounts,
@@ -42,8 +45,8 @@ export function AccountsPanel({
     accounts.some(
       (a) =>
         a.id !== account.id &&
-        a.provider !== "OUTLOOK" &&
-        account.provider !== "OUTLOOK" &&
+        usesGoogle(a) &&
+        usesGoogle(account) &&
         a.accountEmail === account.accountEmail,
     );
 
@@ -55,7 +58,7 @@ export function AccountsPanel({
       });
       if (!res.ok) throw new Error("Disconnect failed");
       const { accessEnded } = (await res.json()) as { accessEnded: boolean };
-      if (account.provider !== "OUTLOOK" && !accessEnded && !sharesGoogle(account)) {
+      if (usesGoogle(account) && !accessEnded && !sharesGoogle(account)) {
         onError(
           "Unify deleted its copy, but Google didn't confirm that its access ended. You can remove Unify at myaccount.google.com/connections.",
         );
@@ -139,10 +142,16 @@ export function AccountsPanel({
                     confirmDialog.current?.showModal();
                   }}
                   disabled={disconnectingId === a.id}
-                  aria-label={`Disconnect ${a.accountEmail}`}
+                  aria-label={a.provider === "UPLOAD" ? "Remove all uploaded files" : `Disconnect ${a.accountEmail}`}
                   className="rounded px-1 py-0.5 text-fg-muted underline-offset-2 hover:text-danger hover:underline disabled:opacity-50"
                 >
-                  {disconnectingId === a.id ? "Disconnecting…" : "Disconnect"}
+                  {a.provider === "UPLOAD"
+                    ? disconnectingId === a.id
+                      ? "Removing…"
+                      : "Remove all"
+                    : disconnectingId === a.id
+                      ? "Disconnecting…"
+                      : "Disconnect"}
                 </button>
               </div>
             </li>
@@ -154,16 +163,13 @@ export function AccountsPanel({
             {resyncing ? "Checking…" : checkLabel}
           </button>
         )}
-        {accounts.some((a) => a.provider === "DRIVE") && (
-          <DrivePicker
-            onSaved={(message) => {
-              onNotice(message);
-              void refresh();
-            }}
-            onRemoved={() => void refresh()}
-            onError={onError}
-          />
-        )}
+        <FilesSection
+          drive={accounts.some((a) => a.provider === "DRIVE")}
+          revision={accounts.map((a) => `${a.id}:${a.fileCount}`).join()}
+          onChanged={() => void refresh()}
+          onNotice={onNotice}
+          onError={onError}
+        />
         <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
           <a href="/api/connect/gmail" className="font-medium text-accent hover:underline">
             Add Gmail
@@ -186,14 +192,21 @@ export function AccountsPanel({
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-6 text-fg"
       >
         <h2 id="disconnect-title" className="text-xl font-bold tracking-tight">
-          {asking?.provider === "DRIVE"
+          {asking?.provider === "UPLOAD"
+            ? "Remove all uploaded files?"
+            : asking?.provider === "DRIVE"
             ? "Disconnect Google Drive?"
             : asking?.provider === "CALENDAR"
               ? "Disconnect Google Calendar?"
               : "Disconnect this mailbox?"}
         </h2>
         <p className="mt-2 text-fg-muted">
-          {asking?.provider === "DRIVE" ? (
+          {asking?.provider === "UPLOAD" ? (
+            <>
+              Unify will delete its copy of every file you uploaded. The files on your device
+              aren&apos;t touched.
+            </>
+          ) : asking?.provider === "DRIVE" ? (
             <>
               Unify will delete its copy of the files you picked
               {asking.fileCount > 0
@@ -230,7 +243,7 @@ export function AccountsPanel({
             }}
             className="btn bg-danger text-white hover:bg-[#8f1d17]"
           >
-            Disconnect
+            {asking?.provider === "UPLOAD" ? "Remove all" : "Disconnect"}
           </button>
         </div>
       </dialog>

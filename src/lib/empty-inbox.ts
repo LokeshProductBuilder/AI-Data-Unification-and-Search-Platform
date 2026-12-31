@@ -8,7 +8,7 @@ export interface EmptyInbox {
   syncing: boolean;
 }
 
-const NAME = { GMAIL: "Gmail", OUTLOOK: "Outlook", DRIVE: "Google Drive", CALENDAR: "Google Calendar" } as const;
+const NAME = { GMAIL: "Gmail", OUTLOOK: "Outlook", DRIVE: "Google Drive", CALENDAR: "Google Calendar", UPLOAD: "Uploads" } as const;
 
 /** Explain why the inbox is empty and what to do about it. */
 export function emptyInbox(
@@ -20,7 +20,7 @@ export function emptyInbox(
   if (filter === "ALL" && mailboxes.length === 0) {
     return {
       title: "No mailbox connected",
-      detail: "Connect Gmail to see emails here. You can still ask about your calendar and the Drive files you picked.",
+      detail: "Connect Gmail to see emails here. You can still ask about your files and calendar.",
       connect: null,
       syncing: false,
     };

@@ -16,12 +16,13 @@ export const maxDuration = 60;
 const MAX_TOKENS = 4096;
 
 const SYSTEM_PROMPT = `You are Unify, an assistant that answers questions about the user's own email.
-You are given the most relevant emails from their Gmail and Outlook accounts, the Google Drive files they picked, and events from their Google Calendar.
+You are given the most relevant emails from their Gmail and Outlook accounts, files they uploaded or picked from Google Drive, and events from their Google Calendar.
 
 Rules:
 - Answer the question directly and concisely using ONLY the provided emails.
 - Cite the emails you use inline with bracketed numbers like [1], [3] that match the email indices.
 - When relevant, mention the sender and date in prose.
+- For files you are given the parts that match best, with […] where text was left out.
 - If the provided emails, files and events do not contain the answer, say so plainly. Do not invent details.
 - Use the current date you are given to work out words like today, tomorrow and this week.
 - You only see events from about a week ago to a month ahead, plus close matches. If a question reaches further, say the calendar part may be incomplete.
@@ -35,12 +36,12 @@ function buildContext(
     .map((e, i) => {
       const date = e.receivedAt.toISOString().slice(0, 10);
       const body = safeText(e.bodyText ?? e.snippet ?? "", 1500);
-      if (e.provider === "DRIVE") {
+      if (e.provider === "DRIVE" || e.provider === "UPLOAD") {
         return [
-          `[${i + 1}] (DRIVE)`,
+          `[${i + 1}] (FILE)`,
           `File: ${e.subject ?? "Untitled file"}`,
           `Date: ${date}`,
-          `Text: ${body}`,
+          `Text: ${safeText(e.bodyText ?? "", 6500)}`,
         ].join("\n");
       }
       if (e.provider === "CALENDAR") {
@@ -143,7 +144,7 @@ export async function POST(req: NextRequest) {
       if (results.length === 0) {
         send({
           type: "delta",
-          text: "I couldn't find any emails or files related to that. Try connecting an account, picking a Drive file, or checking for new mail first.",
+          text: "I couldn't find any emails or files related to that. Try connecting an account, adding a file, or checking for new mail first.",
         });
         send({ type: "done" });
         controller.close();

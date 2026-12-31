@@ -69,6 +69,7 @@ export async function endProviderAccess(
   account: Pick<ConnectedAccount, "provider" | "accessToken" | "refreshToken"> &
     Partial<Pick<ConnectedAccount, "userId" | "accountEmail">>,
 ): Promise<boolean> {
+  if (account.provider === "UPLOAD") return true; // Nothing outside Unify to end.
   if (account.provider === "OUTLOOK") return false;
   // Revoking ends everything that Google account granted, so it would also break
   // the other Google connections that use the same address.
@@ -77,7 +78,7 @@ export async function endProviderAccess(
       where: {
         userId: account.userId,
         accountEmail: account.accountEmail,
-        provider: { not: "OUTLOOK" },
+        provider: { in: ["GMAIL", "DRIVE", "CALENDAR"] },
       },
     });
     if (shared > 0) return false;

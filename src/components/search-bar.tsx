@@ -29,16 +29,27 @@ async function fetchSearches(): Promise<SearchHistoryItem[] | null> {
   }
 }
 
-const SUGGESTIONS = [
+const MAIL_SUGGESTIONS = [
   "What bills do I have coming up?",
   "Do I have any trips booked?",
   "What have I ordered recently?",
 ];
 
-const CALENDAR_SUGGESTION = "What's on my calendar this week?";
-
-/** `suggest` offers example questions, once there is something to ask about. */
-export function SearchBar({ suggest, calendar }: { suggest: boolean; calendar: boolean }) {
+/** The props say what there is to ask about, which picks the example questions. */
+export function SearchBar({
+  mail,
+  files,
+  calendar,
+}: {
+  mail: boolean;
+  files: boolean;
+  calendar: boolean;
+}) {
+  const suggestions = [
+    ...(files ? ["What are the main points in my files?"] : []),
+    ...(calendar ? ["What's on my calendar this week?"] : []),
+    ...(mail ? MAIL_SUGGESTIONS : []),
+  ].slice(0, 4);
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState("");
   const [sources, setSources] = useState<SearchCitation[]>([]);
@@ -226,9 +237,9 @@ export function SearchBar({ suggest, calendar }: { suggest: boolean; calendar: b
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ask about your email"
+                placeholder="Ask a question"
                 className="min-w-0 flex-1 bg-transparent py-2 text-lg placeholder:text-fg-subtle focus:outline-none sm:px-2"
-                aria-label="Ask about your email"
+                aria-label="Ask a question"
                 maxLength={500}
                 autoComplete="off"
               />
@@ -264,9 +275,9 @@ export function SearchBar({ suggest, calendar }: { suggest: boolean; calendar: b
             )}
           </form>
 
-          {suggest && !open && (
+          {suggestions.length > 0 && !open && (
             <ul aria-label="Example questions" className="mt-4 flex flex-wrap gap-2">
-              {(calendar ? [CALENDAR_SUGGESTION, ...SUGGESTIONS] : SUGGESTIONS).map((question) => (
+              {suggestions.map((question) => (
                 <li key={question}>
                   <button
                     type="button"

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export interface AccountSummary {
   id: string;
-  provider: "GMAIL" | "OUTLOOK" | "DRIVE" | "CALENDAR";
+  provider: "GMAIL" | "OUTLOOK" | "DRIVE" | "CALENDAR" | "UPLOAD";
   accountEmail: string;
   syncStatus: "IDLE" | "SYNCING" | "COMPLETED" | "FAILED";
   lastSyncedAt: string | null;

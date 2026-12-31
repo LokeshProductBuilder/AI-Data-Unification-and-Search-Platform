@@ -22,7 +22,7 @@ function when(iso: string | null): string {
   });
 }
 
-const PROBLEM_LABEL = { GMAIL: "Gmail", OUTLOOK: "Outlook", DRIVE: "Drive", CALENDAR: "Calendar" };
+const PROBLEM_LABEL = { GMAIL: "Gmail", OUTLOOK: "Outlook", DRIVE: "Drive", CALENDAR: "Calendar", UPLOAD: "Upload" };
 
 function mailboxLine(mailbox: MailboxStat | undefined, label: string): string {
   if (!mailbox) return `${label}: not connected`;
@@ -53,6 +53,7 @@ export default async function StatsPage() {
     ["Outlook connected", stats.outlook],
     ["Drive connected", stats.drive],
     ["Calendar connected", stats.calendar],
+    ["Uploaded a file", stats.uploads],
     ["Questions today", stats.questionsToday],
   ] as const;
 
@@ -115,6 +116,10 @@ export default async function StatsPage() {
                     <p>{mailboxLine(outlook, "Outlook")}</p>
                     <p>{mailboxLine(drive, "Drive")}</p>
                     <p>{mailboxLine(calendar, "Calendar")}</p>
+                    <p>
+                      Uploaded files:{" "}
+                      {person.mailboxes.find((m) => m.provider === "UPLOAD")?.fileCount ?? 0}
+                    </p>
                     {person.mailboxes
                       .filter((m) => m.syncError)
                       .map((m) => (

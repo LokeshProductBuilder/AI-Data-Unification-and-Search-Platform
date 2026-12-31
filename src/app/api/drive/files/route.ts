@@ -2,31 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/user";
 import { getValidAccessToken } from "@/lib/tokens";
-import { isDriveFileId, MAX_DRIVE_FILES, MAX_DRIVE_PICK, readPickedFile } from "@/lib/drive";
-import { openDriveFile, storeDriveFiles } from "@/lib/drive-store";
+import { isDriveFileId, MAX_DRIVE_PICK, readPickedFile } from "@/lib/drive";
+import { MAX_FILES, storeFiles } from "@/lib/file-store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-
-export async function GET() {
-  try {
-    const userId = await requireUserId();
-    const files = await prisma.driveFile.findMany({
-      where: { userId },
-      orderBy: { modifiedAt: "desc" },
-      select: { id: true, name: true, modifiedAt: true },
-    });
-    return NextResponse.json({
-      files: files.map((file) => {
-        const { id, name } = openDriveFile(file);
-        return { id, name, modifiedAt: file.modifiedAt.toISOString() };
-      }),
-    });
-  } catch (e) {
-    console.error("List Drive files failed:", e);
-    return NextResponse.json({ error: "Failed to load files" }, { status: 500 });
-  }
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -57,9 +37,9 @@ export async function POST(req: NextRequest) {
     });
     const known = new Set(existing.map((file) => file.externalId));
     const fresh = fileIds.filter((id) => !known.has(id));
-    if (already + fresh.length > MAX_DRIVE_FILES) {
+    if (already + fresh.length > MAX_FILES) {
       return NextResponse.json(
-        { error: `Unify can keep up to ${MAX_DRIVE_FILES} Drive files. Remove one first.` },
+        { error: `Unify can keep up to ${MAX_FILES} files. Remove one first.` },
         { status: 400 },
       );
     }
@@ -70,7 +50,7 @@ export async function POST(req: NextRequest) {
     for (const fileId of fileIds) {
       try {
         const file = await readPickedFile(accessToken, fileId);
-        if (file?.bodyText) picked.push(file);
+        if (file) picked.push(file);
         else skipped += 1;
       } catch (e) {
         console.error("Could not read a picked Drive file:", e);
@@ -78,7 +58,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const saved = await storeDriveFiles(userId, account.id, picked);
+    const saved = await storeFiles(userId, account.id, picked);
     return NextResponse.json({ saved, skipped });
   } catch (e) {
     console.error("Save Drive files failed:", e);

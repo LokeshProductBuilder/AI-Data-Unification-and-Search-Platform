@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { notFound } from "next/navigation";
 import { Brand } from "@/components/brand";
+import { WEBSITE_URL } from "@/lib/website";
 import { isOwner } from "@/lib/owner";
 import { loadOwnerStats, type MailboxStat } from "@/lib/owner-stats";
 import { cameFrom } from "@/lib/visits";
@@ -78,7 +79,7 @@ export default async function StatsPage() {
         <p className="mt-3 max-w-2xl text-fg-muted">
           Your own logins aren&apos;t included. To leave out your own visits too, open{" "}
           <a
-            href="https://lokeshproductbuilder.github.io/AI-Data-Unification-and-Search-Platform/?count=off"
+            href={`${WEBSITE_URL}?count=off`}
             className="font-medium text-accent underline underline-offset-2"
           >
             this link
